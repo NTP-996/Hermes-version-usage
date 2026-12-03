@@ -1,5 +1,5 @@
 # Minimal settings for an isolated version-lab home (copied to ~/.hermes-lab/<version>/home/config.yaml).
-# Local model only, no messaging platforms, no API keys: a lab gateway can never reach Discord or a paid
+# Local model only, no messaging platforms, no API keys: a lab gateway can never reach a messaging platform or a paid
 # provider, and the live ~/.hermes is never read or written.
 model:
   provider: custom

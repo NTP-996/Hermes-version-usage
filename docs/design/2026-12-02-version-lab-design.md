@@ -5,8 +5,8 @@
 The user wants to switch between Hermes versions in the dashboard and see whether a newer version spends
 more tokens. Hermes forbids running an older release on a database a newer one has upgraded (v0.23.6 moves
 `state.db` from schema 33 to 34; "Downgrading is unsupported", docs: updating.md, "Rolling back to an
-older release"). The user therefore chose **separate test installs**: the live Hermes (v0.23.4, Discord
-gateway, real sessions) is never touched; each tested version runs in its own folder with its own data, and
+older release"). The user therefore chose **separate test installs**: the live Hermes (its messaging
+platforms, real sessions) is never touched; each tested version runs in its own folder with its own data, and
 the dashboard runs the same test prompts on each and compares the tokens.
 
 ## Goals / non-goals / anti-goals
@@ -14,14 +14,14 @@ the dashboard runs the same test prompts on each and compares the tokens.
 - Goals: the three latest stable releases installed side by side; one click in the dashboard to run a fixed
   set of test prompts on a chosen version; a comparison of tokens per version (and the change vs the
   previous version) in the existing "Tokens by Hermes version" panel.
-- Non-goals: switching the live Hermes version; upgrading the live install; cloud providers (no credits).
-- Anti-goals (failure even if it "works"): a test version connecting to Discord with the user's token;
+- Non-goals: switching the live Hermes version; upgrading the live install; cloud providers (cost and repeatability).
+- Anti-goals (failure even if it "works"): a test version connecting to a messaging platform with the user's tokens;
   anything written into `~/.hermes` data or the live checkout's working tree; a test run that slows or
   breaks the live gateway.
 
 ## Facts it rests on (checked 2026-12-02)
 
-- Latest stable tags: v0.23.6 (today), v0.23.5, v0.23.4 (installed). Fetched into the checkout's git store.
+- Latest stable tags: v0.23.6 (today), v0.23.5, v0.23.4. Fetched into the checkout's git store.
 - `hermes chat --oneshot` connects to the gateway of its `HERMES_HOME`, starting a temporary one with
   `idle_exit=True` if none runs (`hermes_cli/gateway_client.py:connect_gateway`). Sockets and locks live in
   that home, so a separate home gets a separate, short-lived gateway.
@@ -50,7 +50,7 @@ the dashboard runs the same test prompts on each and compares the tokens.
      schemas).
   2. `read`: read a small fixture file and summarise it (one or two tool calls).
   3. `search`: find a word in a fixture folder (tool use).
-  Each prompt runs twice per version (6 sessions per version, roughly 10-15 min on this CPU). Runs are queued
+  Each prompt runs twice per version (6 sessions per version, roughly 10-15 min on a CPU-only machine). Runs are queued
   one at a time and never while another lab job runs.
 - **Plugin backend** (`version-usage`): `GET /lab` (installed versions, last results), `POST /lab/run`
   (queue the suite for one version; a detached runner process, status in `plugin-data/version-usage/lab/`),

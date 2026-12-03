@@ -10,7 +10,7 @@ from version_usage.timeline import VersionEntry
 def test_saved_entries_load_back(tmp_path: Path) -> None:
     path = tmp_path / "nested" / "timeline.json"
     entries = [
-        VersionEntry("v0.23.4", "8fc0374", 1795710389.0),
+        VersionEntry("v0.23.4", "ccc3333", 1795700000.0),
         VersionEntry("v0.24.0", "aaa111", 1796200000.0),
     ]
 

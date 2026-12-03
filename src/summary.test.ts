@@ -5,7 +5,7 @@ import { defaultSelection, hasOneRecordedVersion, parseSummary, reconcileSelecti
 function row(version: string, sessions: number, overrides: Record<string, unknown> = {}) {
   return {
     version,
-    since: version === "earlier install" ? null : 1795710389,
+    since: version === "earlier install" ? null : 1795700000,
     sessions,
     api_calls: sessions * 3,
     input_tokens: 1000 * sessions,
@@ -30,7 +30,7 @@ function payload(versions: unknown[], current = "v0.24.0") {
     current_version: current,
     versions,
     models: ["local/qwen2.5-3b-64k"],
-    timeline: [{ label: "v0.23.4", commit: "8fc0374", since: 1795710389 }],
+    timeline: [{ label: "v0.23.4", commit: "ccc3333", since: 1795700000 }],
     compared_metrics: ["tokens_per_session", "tokens_per_call", "cost_per_session"],
     flag_threshold_pct: 10,
     min_sessions_for_trend: 5,
@@ -49,7 +49,7 @@ describe("parseSummary", () => {
       ["v0.24.0", 3],
       ["v0.23.4", 9],
     ]);
-    expect(parsed.versions[1]?.since).toBe(1795710389);
+    expect(parsed.versions[1]?.since).toBe(1795700000);
   });
 
   it("rejects a response without a version list", () => {
