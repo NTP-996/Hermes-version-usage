@@ -1,0 +1,164 @@
+/** The "Version lab" card: run the same test prompts on each installed Hermes version, compare tokens. */
+
+import React from "react";
+
+import { formatPct, formatTokens, trend } from "./format";
+import { jobLabel, parseLab, runningVersion } from "./lab";
+import type { LabPromptStats, LabState } from "./lab";
+import type { HermesPluginSdk } from "./sdk";
+
+const LAB_URL = "/api/plugins/version-usage/lab";
+const POLL_MS = 5000;
+const FLAG_THRESHOLD_PCT = 10;
+const PROMPT_LABELS: Record<string, string> = {
+  plain: "Plain question",
+  read: "Read a file",
+  search: "Search a folder",
+};
+
+function errorText(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+function Cell({ stats }: { stats: LabPromptStats | undefined }): React.ReactElement {
+  if (!stats || stats.runs === 0) return <span className="vu-none">–</span>;
+  const tone = trend(stats.change_pct, FLAG_THRESHOLD_PCT) ?? "none";
+  return (
+    <span title={`${stats.runs} runs · ${formatTokens(stats.tokens_per_call)} tokens per API call`}>
+      {formatTokens(stats.tokens_per_session)}
+      {stats.change_pct !== null ? <span className={`vu-delta vu-${tone}`}> {formatPct(stats.change_pct)}</span> : null}
+    </span>
+  );
+}
+
+function LabTables({ lab, busy, onRun }: { lab: LabState; busy: boolean; onRun: (v: string) => void }) {
+  const promptText = (id: string) => lab.prompts.find((p) => p.id === id)?.text;
+  return (
+    <>
+      <div className="vu-table-wrap">
+        <table className="vu-table">
+          <thead>
+            <tr>
+              <th scope="col">Version</th>
+              <th scope="col">Status</th>
+              <th scope="col">Runs</th>
+              <th scope="col">
+                <span className="vu-sr">Action</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {lab.versions.map((v) => (
+              <tr key={v.version}>
+                <th scope="row">{v.version}</th>
+                <td>{jobLabel(v)}</td>
+                <td>{v.runs}</td>
+                <td>
+                  <button
+                    type="button"
+                    className="vu-button"
+                    disabled={!v.installed || busy}
+                    onClick={() => onRun(v.version)}
+                  >
+                    {v.runs ? "Run again" : "Run tests"}
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="vu-table-wrap">
+        <table className="vu-table">
+          <thead>
+            <tr>
+              <th scope="col">Test prompt (tokens / session)</th>
+              {lab.versions.map((v) => (
+                <th scope="col" key={v.version}>
+                  {v.version}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {lab.comparisons.map((c) => (
+              <tr key={c.prompt_id}>
+                <th scope="row" title={promptText(c.prompt_id)}>
+                  {PROMPT_LABELS[c.prompt_id] ?? c.prompt_id}
+                </th>
+                {lab.versions.map((v) => (
+                  <td key={v.version}>
+                    <Cell stats={c.versions[v.version]} />
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="vu-caption">
+        Average over {lab.runs_per_prompt} runs per prompt on the local qwen2.5-3b model; the change is against the
+        previous version that has runs. A run takes about a minute here, so a version takes ten or so.
+      </p>
+    </>
+  );
+}
+
+export function makeLabSection(sdk: HermesPluginSdk): React.ComponentType {
+  const { Card, CardContent } = sdk.components;
+
+  function LabSection(): React.ReactElement {
+    const [lab, setLab] = React.useState<LabState | null>(null);
+    const [error, setError] = React.useState<string | null>(null);
+    const [starting, setStarting] = React.useState(false);
+
+    const load = React.useCallback(() => {
+      sdk
+        .fetchJSON(LAB_URL)
+        .then((raw) => {
+          setLab(parseLab(raw));
+          setError(null);
+        })
+        .catch((e: unknown) => setError(errorText(e)));
+    }, []);
+
+    React.useEffect(load, [load]);
+    const running = lab ? runningVersion(lab) : null;
+    React.useEffect(() => {
+      if (running === null) return undefined;
+      const timer = window.setInterval(load, POLL_MS);
+      return () => window.clearInterval(timer);
+    }, [running, load]);
+
+    const run = (version: string) => {
+      setStarting(true);
+      sdk
+        .fetchJSON(`${LAB_URL}/run?version=${encodeURIComponent(version)}`, { method: "POST" })
+        .then(load)
+        .catch((e: unknown) => setError(errorText(e)))
+        .finally(() => setStarting(false));
+    };
+
+    return (
+      <Card className="vu-panel">
+        <CardContent className="vu-content">
+          <header className="vu-header">
+            <h3 className="vu-title">Version lab</h3>
+            <p className="vu-subtitle">
+              The same test prompts on separate installs of each Hermes version. Your live Hermes is never touched.
+            </p>
+            {running ? <span className="vu-muted">Testing {running}…</span> : null}
+          </header>
+          {error ? (
+            <p className="vu-error" role="alert">
+              {error}
+            </p>
+          ) : null}
+          {lab ? <LabTables lab={lab} busy={running !== null || starting} onRun={run} /> : null}
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return LabSection;
+}

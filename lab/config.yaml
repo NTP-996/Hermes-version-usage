@@ -1,0 +1,12 @@
+# Minimal settings for an isolated version-lab home (copied to ~/.hermes-lab/<version>/home/config.yaml).
+# Local model only, no messaging platforms, no API keys: a lab gateway can never reach Discord or a paid
+# provider, and the live ~/.hermes is never read or written.
+model:
+  provider: custom
+  base_url: http://127.0.0.1:11434/v1
+  default: local/qwen2.5-3b-64k
+agent:
+  max_turns: 30
+platforms: {}
+updates:
+  check: false

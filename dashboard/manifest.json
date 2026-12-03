@@ -1,0 +1,12 @@
+{
+  "name": "version-usage",
+  "label": "Hermes versions",
+  "description": "Token spending per Hermes version, shown at the top of the Analytics page.",
+  "icon": "BarChart3",
+  "version": "0.1.0",
+  "tab": { "path": "/version-usage", "position": "after:analytics", "hidden": true },
+  "slots": ["analytics:top"],
+  "entry": "dist/index.js",
+  "css": "dist/style.css",
+  "api": "plugin_api.py"
+}

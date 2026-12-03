@@ -1,0 +1,123 @@
+import { describe, expect, it } from "vitest";
+
+import { defaultSelection, hasOneRecordedVersion, parseSummary, reconcileSelection } from "./summary";
+
+function row(version: string, sessions: number, overrides: Record<string, unknown> = {}) {
+  return {
+    version,
+    since: version === "earlier install" ? null : 1795710389,
+    sessions,
+    api_calls: sessions * 3,
+    input_tokens: 1000 * sessions,
+    output_tokens: 100 * sessions,
+    cache_read_tokens: 0,
+    reasoning_tokens: 0,
+    estimated_cost_usd: 0,
+    actual_cost_usd: 0,
+    tokens_per_session: sessions ? 1100 : null,
+    tokens_per_call: sessions ? 366.7 : null,
+    cost_per_session: sessions ? 0 : null,
+    cache_read_per_session: sessions ? 0 : null,
+    change_pct: { tokens_per_session: null, tokens_per_call: null, cost_per_session: null },
+    flags: { tokens_per_session: null, tokens_per_call: null, cost_per_session: null },
+    low_sample: false,
+    ...overrides,
+  };
+}
+
+function payload(versions: unknown[], current = "v0.24.0") {
+  return {
+    current_version: current,
+    versions,
+    models: ["local/qwen2.5-3b-64k"],
+    timeline: [{ label: "v0.23.4", commit: "8fc0374", since: 1795710389 }],
+    compared_metrics: ["tokens_per_session", "tokens_per_call", "cost_per_session"],
+    flag_threshold_pct: 10,
+    min_sessions_for_trend: 5,
+    earlier_install_label: "earlier install",
+  };
+}
+
+describe("parseSummary", () => {
+  it("accepts the API response as-is", () => {
+    const raw = payload([row("v0.24.0", 3), row("v0.23.4", 9)]);
+
+    const parsed = parseSummary(raw);
+
+    expect(parsed.current_version).toBe("v0.24.0");
+    expect(parsed.versions.map((v) => [v.version, v.sessions])).toEqual([
+      ["v0.24.0", 3],
+      ["v0.23.4", 9],
+    ]);
+    expect(parsed.versions[1]?.since).toBe(1795710389);
+  });
+
+  it("rejects a response without a version list", () => {
+    expect(() => parseSummary({ ...payload([]), versions: "nope" })).toThrow(/versions/);
+  });
+
+  it("rejects a version row whose numbers are not numbers", () => {
+    expect(() => parseSummary(payload([row("v1", 2, { sessions: "two" })]))).toThrow(/sessions/);
+  });
+
+  it("rejects anything that is not an object", () => {
+    expect(() => parseSummary(null)).toThrow(/response/);
+  });
+});
+
+describe("defaultSelection", () => {
+  it("shows the running version compared with the newest older version that has sessions", () => {
+    const summary = parseSummary(
+      payload([row("v0.24.0", 0), row("v0.23.9", 0), row("v0.23.4", 7), row("earlier install", 2)]),
+    );
+
+    expect(defaultSelection(summary)).toEqual({ version: "v0.24.0", compareWith: "v0.23.4" });
+  });
+
+  it("has nothing to compare with when there is a single version", () => {
+    const summary = parseSummary(payload([row("v0.24.0", 4)]));
+
+    expect(defaultSelection(summary)).toEqual({ version: "v0.24.0", compareWith: null });
+  });
+});
+
+describe("reconcileSelection", () => {
+  const summary = parseSummary(payload([row("v0.24.0", 3), row("v0.23.9", 4), row("v0.23.4", 7)]));
+
+  it("keeps the user's picks while both versions are still listed", () => {
+    expect(reconcileSelection({ version: "v0.23.9", compareWith: "v0.23.4" }, summary)).toEqual({
+      version: "v0.23.9",
+      compareWith: "v0.23.4",
+    });
+  });
+
+  it("falls back to the default when a picked version disappeared under the new filter", () => {
+    expect(reconcileSelection({ version: "v0.22.0", compareWith: "v0.23.4" }, summary)).toEqual({
+      version: "v0.24.0",
+      compareWith: "v0.23.9",
+    });
+  });
+
+  it("drops only the comparison when that version disappeared", () => {
+    expect(reconcileSelection({ version: "v0.23.9", compareWith: "v0.22.0" }, summary)).toEqual({
+      version: "v0.23.9",
+      compareWith: null,
+    });
+  });
+
+  it("starts from the default without an earlier pick", () => {
+    expect(reconcileSelection(null, summary)).toEqual({ version: "v0.24.0", compareWith: "v0.23.9" });
+  });
+});
+
+describe("hasOneRecordedVersion", () => {
+  it("is true when only the earlier install accompanies the running version", () => {
+    expect(hasOneRecordedVersion(parseSummary(payload([row("v0.24.0", 4), row("earlier install", 2)])))).toBe(
+      true,
+    );
+  });
+
+  it("is false once a second recorded version exists", () => {
+    expect(hasOneRecordedVersion(parseSummary(payload([row("v0.24.0", 4), row("v0.23.4", 2)])))).toBe(false);
+  });
+});

@@ -1,0 +1,47 @@
+"""The persisted timeline file (plugin-data/version-usage/timeline.json)."""
+
+import json
+from pathlib import Path
+
+from version_usage.store import load_entries, save_entries, write_json
+from version_usage.timeline import VersionEntry
+
+
+def test_saved_entries_load_back(tmp_path: Path) -> None:
+    path = tmp_path / "nested" / "timeline.json"
+    entries = [
+        VersionEntry("v0.23.4", "8fc0374", 1795710389.0),
+        VersionEntry("v0.24.0", "aaa111", 1796200000.0),
+    ]
+
+    save_entries(path, entries)
+
+    assert load_entries(path) == entries
+
+
+def test_saving_replaces_the_file_without_leaving_temporary_files(tmp_path: Path) -> None:
+    path = tmp_path / "timeline.json"
+    save_entries(path, [VersionEntry("v1", "a", 1.0)])
+
+    save_entries(path, [VersionEntry("v2", "b", 2.0)])
+
+    assert load_entries(path) == [VersionEntry("v2", "b", 2.0)]
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["timeline.json"]
+
+
+def test_a_missing_or_corrupt_file_reads_as_empty(tmp_path: Path) -> None:
+    corrupt = tmp_path / "timeline.json"
+    corrupt.write_text("{not json")
+
+    assert load_entries(tmp_path / "absent.json") == []
+    assert load_entries(corrupt) == []
+
+
+def test_write_json_replaces_the_file_atomically(tmp_path: Path) -> None:
+    path = tmp_path / "lab" / "job.json"
+
+    write_json(path, {"state": "running", "done": 1})
+    write_json(path, {"state": "finished", "done": 6})
+
+    assert json.loads(path.read_text()) == {"state": "finished", "done": 6}
+    assert sorted(p.name for p in path.parent.iterdir()) == ["job.json"]

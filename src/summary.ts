@@ -1,0 +1,135 @@
+/** The /summary API response: types, runtime validation and default picker selection. */
+
+import type { Trend } from "./format";
+import { ResponseError, bool, list, num, numOrNull, obj, str } from "./validate";
+
+export type Metric = "tokens_per_session" | "tokens_per_call" | "cost_per_session";
+
+const METRICS: readonly Metric[] = ["tokens_per_session", "tokens_per_call", "cost_per_session"];
+
+export interface VersionRow {
+  version: string;
+  since: number | null;
+  sessions: number;
+  api_calls: number;
+  input_tokens: number;
+  output_tokens: number;
+  cache_read_tokens: number;
+  reasoning_tokens: number;
+  estimated_cost_usd: number;
+  actual_cost_usd: number;
+  tokens_per_session: number | null;
+  tokens_per_call: number | null;
+  cost_per_session: number | null;
+  cache_read_per_session: number | null;
+  change_pct: Record<Metric, number | null>;
+  flags: Record<Metric, Trend | null>;
+  low_sample: boolean;
+}
+
+export interface TimelineEntry {
+  label: string;
+  commit: string;
+  since: number;
+}
+
+export interface Summary {
+  current_version: string;
+  versions: VersionRow[];
+  models: string[];
+  timeline: TimelineEntry[];
+  compared_metrics: Metric[];
+  flag_threshold_pct: number;
+  min_sessions_for_trend: number;
+  earlier_install_label: string;
+}
+
+export interface Selection {
+  version: string;
+  compareWith: string | null;
+}
+
+function trendOrNull(value: unknown, path: string): Trend | null {
+  if (value === null || value === "up" || value === "down" || value === "flat") return value;
+  throw new ResponseError(path, "a trend");
+}
+
+function parseRow(raw: unknown, path: string): VersionRow {
+  const o = obj(raw, path);
+  const change = obj(o.change_pct, `${path}.change_pct`);
+  const flags = obj(o.flags, `${path}.flags`);
+  const lowSample = bool(o, "low_sample", path);
+  const changePct = {} as Record<Metric, number | null>;
+  const flagged = {} as Record<Metric, Trend | null>;
+  for (const metric of METRICS) {
+    changePct[metric] = numOrNull(change, metric, `${path}.change_pct`);
+    flagged[metric] = trendOrNull(flags[metric], `${path}.flags.${metric}`);
+  }
+  return {
+    version: str(o, "version", path),
+    since: numOrNull(o, "since", path),
+    sessions: num(o, "sessions", path),
+    api_calls: num(o, "api_calls", path),
+    input_tokens: num(o, "input_tokens", path),
+    output_tokens: num(o, "output_tokens", path),
+    cache_read_tokens: num(o, "cache_read_tokens", path),
+    reasoning_tokens: num(o, "reasoning_tokens", path),
+    estimated_cost_usd: num(o, "estimated_cost_usd", path),
+    actual_cost_usd: num(o, "actual_cost_usd", path),
+    tokens_per_session: numOrNull(o, "tokens_per_session", path),
+    tokens_per_call: numOrNull(o, "tokens_per_call", path),
+    cost_per_session: numOrNull(o, "cost_per_session", path),
+    cache_read_per_session: numOrNull(o, "cache_read_per_session", path),
+    change_pct: changePct,
+    flags: flagged,
+    low_sample: lowSample,
+  };
+}
+
+/** Validate the API response instead of trusting its shape; throws with the offending path. */
+export function parseSummary(raw: unknown): Summary {
+  const o = obj(raw, "response");
+  const metrics = list(o, "compared_metrics", "response").filter((m): m is Metric =>
+    METRICS.includes(m as Metric),
+  );
+  return {
+    current_version: str(o, "current_version", "response"),
+    versions: list(o, "versions", "response").map((row, i) => parseRow(row, `versions[${i}]`)),
+    models: list(o, "models", "response").filter((m): m is string => typeof m === "string"),
+    timeline: list(o, "timeline", "response").map((entry, i) => {
+      const e = obj(entry, `timeline[${i}]`);
+      return {
+        label: str(e, "label", `timeline[${i}]`),
+        commit: str(e, "commit", `timeline[${i}]`),
+        since: num(e, "since", `timeline[${i}]`),
+      };
+    }),
+    compared_metrics: metrics,
+    flag_threshold_pct: num(o, "flag_threshold_pct", "response"),
+    min_sessions_for_trend: num(o, "min_sessions_for_trend", "response"),
+    earlier_install_label: str(o, "earlier_install_label", "response"),
+  };
+}
+
+/** The running version, compared with the newest older version that has sessions. */
+export function defaultSelection(summary: Summary): Selection {
+  const rows = summary.versions;
+  const running = rows.findIndex((row) => row.version === summary.current_version);
+  const index = running >= 0 ? running : 0;
+  const version = rows[index]?.version ?? summary.current_version;
+  const older = rows.slice(index + 1).find((row) => row.sessions > 0);
+  return { version, compareWith: older?.version ?? null };
+}
+
+/** True while the only other row is the unrecorded earlier install (nothing to compare yet). */
+export function hasOneRecordedVersion(summary: Summary): boolean {
+  return summary.versions.filter((row) => row.version !== summary.earlier_install_label).length <= 1;
+}
+
+/** Keep the user's picks across filter changes when the versions are still listed. */
+export function reconcileSelection(previous: Selection | null, summary: Summary): Selection {
+  const listed = new Set(summary.versions.map((row) => row.version));
+  if (previous === null || !listed.has(previous.version)) return defaultSelection(summary);
+  const keepCompare = previous.compareWith !== null && listed.has(previous.compareWith);
+  return { version: previous.version, compareWith: keepCompare ? previous.compareWith : null };
+}

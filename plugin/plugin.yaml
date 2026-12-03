@@ -1,0 +1,5 @@
+manifest_version: 1
+name: version-usage
+version: "0.1.0"
+description: Token spending per Hermes version, shown at the top of the dashboard's Analytics page.
+kind: standalone

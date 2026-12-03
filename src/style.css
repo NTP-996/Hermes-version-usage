@@ -1,0 +1,221 @@
+/* hermes-version-usage: theme-aware via the dashboard's --color-* tokens; text never below 12px. */
+
+.vu-panel {
+  margin-bottom: 1rem;
+}
+
+.vu-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-top: 1rem;
+}
+
+.vu-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+}
+
+.vu-title {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-card-foreground);
+}
+
+.vu-subtitle,
+.vu-muted,
+.vu-caption {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--color-text-secondary, var(--color-muted-foreground));
+}
+
+.vu-error {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--color-destructive);
+}
+
+.vu-note {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.75rem;
+  color: var(--color-card-foreground);
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-warning, var(--color-ring));
+  border-radius: calc(var(--radius, 0.5rem) - 2px);
+}
+
+.vu-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+.vu-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  color: var(--color-text-secondary, var(--color-muted-foreground));
+}
+
+.vu-field select {
+  min-width: 10rem;
+  padding: 0.25rem 0.5rem;
+  font: inherit;
+  font-size: 0.8125rem;
+  color: var(--color-card-foreground);
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: calc(var(--radius, 0.5rem) - 2px);
+}
+
+.vu-field select:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 1px;
+}
+
+.vu-tiles-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.vu-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.5rem;
+}
+
+.vu-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: calc(var(--radius, 0.5rem) - 2px);
+}
+
+.vu-tile-label {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary, var(--color-muted-foreground));
+}
+
+.vu-tile-value {
+  font-size: 1.125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-card-foreground);
+}
+
+.vu-delta {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.vu-up {
+  color: var(--color-destructive);
+}
+
+.vu-down {
+  color: var(--color-success, var(--color-primary));
+}
+
+.vu-flat,
+.vu-few,
+.vu-none {
+  color: var(--color-text-secondary, var(--color-muted-foreground));
+}
+
+.vu-table-wrap {
+  overflow-x: auto;
+}
+
+.vu-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.vu-table th,
+.vu-table td {
+  padding: 0.375rem 0.5rem;
+  text-align: right;
+  white-space: nowrap;
+  color: var(--color-card-foreground);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.vu-table thead th {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-text-secondary, var(--color-muted-foreground));
+}
+
+.vu-table tr > :first-child {
+  text-align: left;
+}
+
+.vu-selected {
+  background: color-mix(in srgb, var(--color-accent) 35%, transparent);
+}
+
+.vu-badge {
+  margin-left: 0.5rem;
+  padding: 0 0.375rem;
+  font-size: 0.75rem;
+  color: var(--color-text-secondary, var(--color-muted-foreground));
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+}
+
+.vu-note code {
+  padding: 0 0.25rem;
+  font-size: 0.75rem;
+  color: inherit;
+  background: var(--color-muted);
+  border-radius: 4px;
+}
+
+.vu-footnote {
+  margin-top: 0.5rem;
+}
+
+.vu-button {
+  padding: 0.25rem 0.75rem;
+  font: inherit;
+  font-size: 0.75rem;
+  color: var(--color-card-foreground);
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: calc(var(--radius, 0.5rem) - 2px);
+  cursor: pointer;
+}
+
+.vu-button:hover:not(:disabled) {
+  border-color: var(--color-ring);
+}
+
+.vu-button:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 1px;
+}
+
+.vu-button:disabled {
+  cursor: not-allowed;
+  color: var(--color-text-secondary, var(--color-muted-foreground));
+}
+
+.vu-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

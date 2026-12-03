@@ -1,0 +1,12 @@
+/**
+ * The bundle's "react" (esbuild alias): the dashboard's own React instance from the plugin SDK, so the
+ * plugin never ships or mixes a second copy. Undefined outside the dashboard; index.tsx checks first.
+ */
+
+import type * as ReactNamespace from "react";
+
+import "./sdk";
+
+const React = window.__HERMES_PLUGIN_SDK__?.React as typeof ReactNamespace;
+
+export default React;
