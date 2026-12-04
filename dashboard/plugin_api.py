@@ -46,13 +46,14 @@ def _core(submodule: str) -> ModuleType:
 
 
 if TYPE_CHECKING:
-    from version_usage import aggregate, gitinfo, lab, store, timeline
+    from version_usage import aggregate, gitinfo, lab, run_env, store, timeline
 else:
     timeline = _core("timeline")
     aggregate = _core("aggregate")
     gitinfo = _core("gitinfo")
     store = _core("store")
     lab = _core("lab")
+    run_env = _core("run_env")
 
 LAB_VERSIONS = ("v0.23.4", "v0.23.5", "v0.23.6")
 _lab_lock = threading.Lock()
@@ -301,7 +302,7 @@ def lab_run(version: str = Query(..., description="one of the lab versions")) ->
                 [sys.executable, str(runner), "--version", version,
                  "--lab", str(_lab_root()), "--data-dir", str(_lab_data_dir())],
                 stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
-                start_new_session=True,
+                start_new_session=True, env=run_env.clean_env(os.environ),
             )  # fmt: skip
         _lab_children.append(child)
         total = len(lab.suite(_lab_root() / "fixtures")) * lab.RUNS_PER_PROMPT

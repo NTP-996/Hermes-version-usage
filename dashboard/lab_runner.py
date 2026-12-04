@@ -31,6 +31,7 @@ from version_usage.lab import (
     runs_to_jsonl,
     suite,
 )
+from version_usage.run_env import clean_env
 from version_usage.store import write_json
 
 MODEL = "local/qwen2.5-3b-64k"
@@ -39,12 +40,8 @@ RUN_TIMEOUT_SECONDS = 900
 
 
 def lab_env() -> dict[str, str]:
-    """This environment minus Hermes/Python variables inherited from the dashboard process."""
-    return {
-        k: v
-        for k, v in os.environ.items()
-        if not k.startswith(("HERMES_", "PYTHON", "VIRTUAL_ENV"))
-    }
+    """A short, fixed environment: no key, token or Hermes variable of the starting process."""
+    return clean_env(os.environ)
 
 
 def run_prompt(launcher: Path, prompt_text: str, cwd: Path) -> tuple[bool, str | None, str | None]:
