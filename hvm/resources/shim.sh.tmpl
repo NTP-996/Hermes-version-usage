@@ -1,0 +1,225 @@
+#!/bin/sh
+# hvm-shim v1
+# The hermes, hermes-acp and hermes-agent shim of hvm (Hermes version manager). hvm writes this
+# file (hvm setup, hvm doctor --fix) and would overwrite any change made here.
+#
+# It runs the Hermes chosen for the current folder, and decides with shell builtins only, so that
+# no process starts before Hermes does:
+#   1. HVM_BYPASS=1 runs the live install;
+#   2. else a non-empty HVM_HERMES_VERSION names the version;
+#   3. else the nearest regular file .hermes-version, from $PWD up to / (the physical path when
+#      $PWD holds . or ..), names it: its first line that is neither blank nor a comment, through
+#      at most 8 "extends <pin>" hops. Without one, the live install runs;
+#   4. "live" and the live checkout's own version (from its install-stamp.json) run the live
+#      install, a version installed under the hvm home (versions/<v>/.ready) runs isolated, and
+#      any other version is not installed here.
+# Exit codes: 2 a bad pin or version, 4 a version not installed here, 127 nothing to run.
+# A pin can be any file (a link, or an extends target such as a file of secrets), so a message
+# never repeats the version a pin holds unless it is shaped like a release (vX.Y.Z), as hvm does
+# (hvm.core.version.may_show).
+
+# No pathname expansion, and words split at spaces, tabs and newlines only.
+set -f
+unset IFS
+
+# The hvm home and the live Hermes checkout. hvm quoted both: a $ or ` in them is part of the path.
+# shellcheck disable=SC2016
+hvm_home=@HVM_HOME@
+# shellcheck disable=SC2016
+hvm_live=@LIVE_ROOT@
+hvm_cr='@CR@' # a carriage return, as ending each line of a pin saved with CRLF line ends
+hvm_nl='
+' # a newline
+
+case ${HVM_HOME-} in
+  /*) hvm_home=$HVM_HOME ;;
+esac
+hvm_tool=${0##*/}
+
+# hvm_fail CODE MESSAGE: print "hvm: MESSAGE" on stderr and exit with CODE. As in hvm's own
+# output, a carriage return prints as \r, and the other C0 controls but tab and newline, and DEL,
+# as \xNN, so a path or a stamp cannot send the terminal a control sequence. The shell reads one
+# byte at a time here, so C1 controls in UTF-8, bidi controls and invalid UTF-8 pass unchanged.
+hvm_fail() {
+  LC_ALL=C # bytes, in every shell; nothing runs after hvm_fail but exit
+  case $2 in
+    *[[:cntrl:]]*) ;;
+    *)
+      printf 'hvm: %s\n' "$2" >&2
+      exit "$1"
+      ;;
+  esac
+  hvm_rest=$2
+  printf 'hvm: ' >&2
+  while [ -n "$hvm_rest" ]; do
+    hvm_char=${hvm_rest%"${hvm_rest#?}"}
+    hvm_rest=${hvm_rest#?}
+    case $hvm_char in
+      [[:blank:]] | "$hvm_nl") printf '%s' "$hvm_char" ;;
+      "$hvm_cr") printf '\\r' ;;
+      [[:cntrl:]]) printf '\\x%02x' "'$hvm_char" ;;
+      *) printf '%s' "$hvm_char" ;;
+    esac
+  done >&2
+  printf '\n' >&2
+  exit "$1"
+}
+
+# hvm_words [WORD...]: hvm_word1 and hvm_word2 become the first two words, "" when missing.
+hvm_words() {
+  hvm_word1=${1-}
+  hvm_word2=${2-}
+}
+
+# hvm_directive PIN: hvm_words gets the words of PIN's directive, its first line that is neither
+# blank nor a comment, without one trailing CR. Fails when PIN has none or cannot be read. read
+# drops NUL bytes in dash, bash and busybox sh, as hvm does; zsh keeps them, so a pin with a NUL
+# byte, such as one saved as UTF-16, reads differently there.
+hvm_directive() {
+  while IFS= read -r hvm_line || [ -n "$hvm_line" ]; do
+    # shellcheck disable=SC2086 # split into words on purpose; set -f keeps * and ? literal
+    hvm_words ${hvm_line%"$hvm_cr"}
+    case $hvm_word1 in
+      '' | '#'*) ;;
+      *) return 0 ;;
+    esac
+  done <"$1"
+  return 1
+}
+
+# hvm_find_pin: hvm_pin becomes the nearest regular file .hermes-version, from the logical
+# working folder up to /. Fails when there is none.
+# A $PWD with . or .. in it is not used as it is: dash and busybox sh keep such a $PWD from the
+# environment, and cd -P . (a builtin) makes it the physical path, as hvm does. zsh starts with the
+# physical path instead; bash removes them as text, so where a symbolic link comes before .. it
+# looks above another folder than hvm does. When the folder has no name (it was deleted, say),
+# dash, zsh and busybox sh look only in /, bash above the $PWD it was given, and hvm commands stop.
+hvm_find_pin() {
+  hvm_dir=${PWD-}
+  case $hvm_dir in
+    */./* | */../* | */. | */..)
+      hvm_dir=/
+      cd -P . 2>/dev/null && hvm_dir=${PWD-}
+      ;;
+  esac
+  case $hvm_dir in
+    /*) ;;
+    *) hvm_dir=/ ;;
+  esac
+  while :; do
+    hvm_dir=${hvm_dir%/}
+    hvm_pin=$hvm_dir/.hermes-version
+    [ -f "$hvm_pin" ] && return 0
+    [ -n "$hvm_dir" ] || return 1
+    hvm_dir=${hvm_dir%/*}
+  done
+}
+
+# hvm_follow_pin: follow hvm_pin's extends chain. hvm_pin becomes the last pin, hvm_token the
+# version it names ("" for an "extends" without a target).
+hvm_follow_pin() {
+  hvm_directive "$hvm_pin" 2>/dev/null || hvm_fail 2 "invalid pin $hvm_pin"
+  hvm_hops=0
+  while [ "$hvm_word1" = extends ] && [ -n "$hvm_word2" ]; do
+    hvm_hops=$((hvm_hops + 1))
+    [ "$hvm_hops" -le 8 ] || hvm_fail 2 "extends chain too long ($hvm_pin)"
+    case $hvm_word2 in
+      /*) hvm_pin=$hvm_word2 ;;
+      \~/*) hvm_pin=$HOME/${hvm_word2#??} ;;
+      *) hvm_pin=${hvm_pin%/*}/$hvm_word2 ;;
+    esac
+    [ -f "$hvm_pin" ] || hvm_fail 2 "extended pin $hvm_pin not found"
+    hvm_directive "$hvm_pin" 2>/dev/null || hvm_fail 2 "invalid pin $hvm_pin"
+  done
+  if [ "$hvm_word1" = extends ]; then
+    hvm_token=
+  else
+    hvm_token=$hvm_word1
+  fi
+}
+
+# hvm_read_live_version STAMP: hvm_live_version becomes "v" followed by the value of the first
+# "displayVersion" line of the regular file STAMP; "" without one. Nothing is validated.
+hvm_read_live_version() {
+  hvm_live_version=
+  [ -f "$1" ] || return 0
+  while IFS= read -r hvm_line || [ -n "$hvm_line" ]; do
+    case $hvm_line in
+      *\"displayVersion\"*)
+        hvm_line=${hvm_line#*\"displayVersion\"}
+        hvm_line=${hvm_line#*\"}
+        hvm_live_version=v${hvm_line%%\"*}
+        return 0
+        ;;
+    esac
+  done <"$1"
+}
+
+# hvm_release_shaped VERSION: whether VERSION is v and three dot-separated runs of ASCII digits.
+hvm_release_shaped() {
+  case $1 in
+    v*[!0123456789.]* | v.* | *. | *..* | *.*.*.*) return 1 ;;
+    v*.*.*) return 0 ;;
+  esac
+  return 1
+}
+
+# hvm_resolve: hvm_state becomes live, or isolated with hvm_version the version to run. Exits for
+# a bad pin or version, and for a version that is not installed here.
+hvm_resolve() {
+  hvm_state=live
+  [ "${HVM_BYPASS-}" = 1 ] && return 0
+  if [ -n "${HVM_HERMES_VERSION-}" ]; then
+    hvm_token=$HVM_HERMES_VERSION
+    hvm_source=override
+  else
+    hvm_find_pin || return 0
+    hvm_follow_pin
+    hvm_source=$hvm_pin
+  fi
+  hvm_version=${hvm_token#hermes@}
+  case $hvm_version in
+    [0123456789]*) hvm_version=v$hvm_version ;;
+  esac
+  case $hvm_version in
+    '' | .* | *[!ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._+-]*)
+      [ "$hvm_source" = override ] && hvm_fail 2 "invalid version '$hvm_token' in override"
+      hvm_fail 2 "invalid version in $hvm_source"
+      ;;
+  esac
+  [ "$hvm_version" = live ] && return 0
+  hvm_read_live_version "$hvm_live/install-stamp.json" 2>/dev/null
+  [ "$hvm_version" = "$hvm_live_version" ] && return 0
+  if [ ! -e "$hvm_home/versions/$hvm_version/.ready" ]; then
+    hvm_live_is="only the live version (${hvm_live_version:-unknown}) is. Change the pin, or run\
+ with HVM_BYPASS=1."
+    if [ "$hvm_source" = override ] || hvm_release_shaped "$hvm_version"; then
+      hvm_fail 4 "Hermes $hvm_version is pinned by $hvm_source but is not installed here;\
+ $hvm_live_is"
+    fi
+    hvm_fail 4 "Hermes is pinned by $hvm_source to a version that is not installed here;\
+ $hvm_live_is"
+  fi
+  hvm_state=isolated
+}
+
+hvm_resolve
+case $hvm_tool in
+  hermes | hermes-acp | hermes-agent) ;;
+  *) hvm_fail 127 "unknown Hermes tool '$hvm_tool' (the hvm shim runs hermes, hermes-acp and\
+ hermes-agent)" ;;
+esac
+if [ "$hvm_state" = isolated ]; then
+  hvm_target=$hvm_home/versions/$hvm_version/bin/$hvm_tool
+elif [ "$hvm_tool" = hermes-acp ]; then
+  hvm_target=$hvm_live/.hermes/bin/hermes-acp
+else
+  hvm_target=$hvm_live/.hermes/bin/hermes
+  if [ "$hvm_tool" = hermes-agent ]; then
+    set -- --run-module run_agent "$@"
+  fi
+fi
+if [ ! -f "$hvm_target" ] || [ ! -x "$hvm_target" ]; then
+  hvm_fail 127 "cannot run $hvm_target: it is missing or not executable (run hvm doctor)"
+fi
+exec "$hvm_target" "$@"

@@ -6,14 +6,25 @@ requires-python = ">=3.12"
 dependencies = []
 
 [dependency-groups]
-dev = ["pytest>=8.3", "ruff>=0.8", "mypy>=1.13", "fastapi>=0.115"]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "fastapi>=0.115",
+    "pytest-cov==7.1.0",
+    "shellcheck-py==0.11.0.1",
+]
 
 [tool.uv]
 package = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["dashboard"]
+pythonpath = ["dashboard", "."]
+
+[tool.coverage.run]
+# Measure Python processes the tests start, such as `python -m hvm` for hvm run.
+patch = ["subprocess"]
 
 [tool.ruff]
 target-version = "py312"
@@ -23,13 +34,13 @@ line-length = 100
 select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["version_usage"]
+known-first-party = ["version_usage", "hvm"]
 
 [tool.mypy]
 strict = true
 python_version = "3.12"
-mypy_path = "dashboard"
-files = ["dashboard", "plugin", "tests"]
+mypy_path = ["dashboard", "."]
+files = ["dashboard", "plugin", "hvm", "tests"]
 
 # Hermes itself is not installed here; plugin_api.py imports it lazily at runtime.
 [[tool.mypy.overrides]]
