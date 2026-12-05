@@ -41,7 +41,7 @@ global standards → the tools' defaults.
 | Python environment | uv; pyenv as fallback | Miniconda: one environment file from conda-forge only, exact versions, a committed lock; Python at the minor version Hermes runs | Target, 01.5.2 (uv runs until then) |
 | Node versions | Volta | Volta | In force |
 | Rust toolchain | rustup with `rust-toolchain.toml`; clippy pedantic; no `unwrap` | The same | Target, 01.6.1 |
-| One pin for all languages | mise | Not used: Volta, conda and rustup each pin their language | Call |
+| One pin for all languages | mise | Not used: Volta, conda and rustup each pin their language | Call (R-039) |
 | Git hooks | Husky for Node; pre-commit for Python, Go and Rust | Husky for every language. Hooks call package scripts: fast checks on commit, the full gate on push | Directive; target 01.3 |
 | Lint and format | ESLint with Prettier; ruff with mypy; clippy with rustfmt | The same, plus functional lint rules for TypeScript | ruff and mypy in force; the rest target 01.4.2 and 01.6.1 |
 | Tests | TDD for critical logic; coverage at least 80 %; test pyramid | Test-first for all product code; coverage gate at 80 %; a black-box conformance suite judges any port | Test-first in force; the coverage gate is target 01.3.4 and 01.4.4 |

@@ -217,6 +217,8 @@ by mistake.
   are named.
 - Given an author e-mail that does not end in `users.noreply.github.com`, when committing, then it is refused.
 - Given the made-up test values (`example.invalid`, `FAKEKEY` and the like), when committing, then they pass.
+- Given a staged text file holding a raw byte-order mark or bidi control character, when committing, then it is
+  refused (LL-08); code that needs one builds it from an escape.
 - Given a typical commit, when the check runs, then it takes under one second.
 - Given the hook files, then they are POSIX `sh`, checked by shellcheck; a check longer than a few lines is a
   TypeScript script the hook calls.
