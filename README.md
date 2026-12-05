@@ -75,7 +75,7 @@ Design: [`docs/design/2026-12-04-compare-design.md`](docs/design/2026-12-04-comp
 |---|---|
 | Tokens by Hermes version (panel on the Analytics page) | Works today |
 | Version lab (fixed test prompts on side-by-side installs) | Works today; Compare will replace it |
-| Compare: prompt, trial runs, blind rating, reveal | Designed; paused until the workspace is rebuilt |
+| Compare: prompt, trial runs, blind rating, reveal | Designed; paused until the workspace is rebuilt and hvm R1 is finished (order: [TODO.md](TODO.md)) |
 | Views across prompts: charts, filters, data table | Planned |
 | hvm, a version manager for Hermes (release R1) | Built in Python on branch `hvm-r1`, not accepted; paused until the workspace is rebuilt |
 
