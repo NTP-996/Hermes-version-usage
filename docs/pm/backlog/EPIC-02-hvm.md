@@ -23,15 +23,17 @@ refinement. The order is in `TODO.md`.
 
 ## Feature 02.2: A conformance suite that judges any build
 
-The Python suite (2,659 tests) is the specification. Turned into black-box tests, it judges the Rust build too, and
-the 23 review findings become named cases, which is also their long-missing re-check.
+The specification is the Python build at `0c0be57` and its tests (`tests/hvm_tests`: 36 files, 2,592 of the suite's
+2,659 tests). Turned into black-box tests, they judge the Rust build too, and the 23 review findings become named
+cases, which is also their long-missing re-check. The R1 plan and the approved hvm plan do not include the fix
+round's calls (R-001 to R-008, R-033, R-034); where they differ, the code, the tests and those calls win until 02.2.3.
 
 | Id | Story | Value | Size | Depends on |
 |---|---|---|---|---|
 | 02.2.1 | Re-check the 23 review fixes against the acceptance criteria in `docs/handoff/2026-12-05/hvm-r1/brief-*.md` (the cut-off job can be run again: `workflows/hvm-r1-reverify.md`) | The reference can be trusted | ~3 | none; read-only, can run while owner decisions wait |
-| 02.2.2 | Fix what the re-check finds, and the known open points: `hvm/config.py:173` calls `Path.is_dir()` on a user path (the pattern of F3); the unverified comment at `_CHECKED_SHELLS` in `hvm/usecases/setup.py` | No known defect in the reference | ~2 | 02.2.1 |
+| 02.2.2 | Fix what the re-check finds, and the known open points: `hvm/config.py:173` calls `Path.is_dir()` on a user path (the pattern of F3); the unverified comment at `_CHECKED_SHELLS` (`hvm/usecases/setup.py:63-65`); the open items of `docs/handoff/2026-12-05/hvm-r1/build-reports.md`: the fish, elvish and PowerShell code never ran in a real shell; the drift wording in `live.py` `_move` and `core/doctor.py`; a reinstall leaves a moment with no `current` link and never prunes old `libexec` copies; `doctor` fails its `live` check when `~/.local/bin/hermes` is missing | No known defect in the reference | ~2 | 02.2.1 |
 | 02.2.3 | Bring the hvm design, the R1 plan and the README in line with what was built and fixed | The documents are the specification | ~2 | 02.2.1 |
-| 02.2.4 | Make the integration tests run against any executable: today they call `main()` in the test process through a helper (see `Hvm` in `tests/hvm_tests/integration/test_drift_cli.py`); two test files patch internals | One suite judges both builds | ~3 | 01.3.5 |
+| 02.2.4 | Make the integration tests run against any executable: today they call `main()` in the test process through a helper (see `Hvm` in `tests/hvm_tests/integration/test_drift_cli.py`), and the integration files import hvm's internals (for example `render_shim`, `render_cache`, `hvm.usecases.setup` and the ports) | One suite judges both builds | ~3 | 01.3.5 |
 | 02.2.5 | Map every review finding to a named test case | A fixed finding cannot come back unnoticed | ~1 | 02.2.1, 02.2.4 |
 
 ## Feature 02.3: R1 in Rust
@@ -39,7 +41,7 @@ the 23 review findings become named cases, which is also their long-missing re-c
 | Id | Story | Value | Size | Depends on |
 |---|---|---|---|---|
 | 02.3.1 | Core crate: versions, pin files with `extends`, resolution | The first behaviour in Rust | ~5 | 01.6.3, 02.1.2 |
-| 02.3.2 | `which` and the shim, with the shim's time budget measured against a baseline (target about 1 ms) | The first suite file green; `hermes` resolves without Python | ~5 | 02.3.1 |
+| 02.3.2 | `which` and the shim, with the shim's time budget measured against an interleaved baseline (R1's budget: 5 ms; a tighter target for Rust is a decision for 02.1.2) | The first suite file green; `hermes` resolves without Python | ~5 | 02.3.1 |
 | 02.3.3 | `pin` and `unpin` | | ~3 | 02.3.1 |
 | 02.3.4 | `list` (installed, current, available from the version index) | | ~3 | 02.3.1 |
 | 02.3.5 | `run --live` and `run --hermes X` | | ~3 | 02.3.2 |

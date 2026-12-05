@@ -16,7 +16,7 @@ refinement. The order is in `TODO.md`.
 
 | Id | Story | Value | Size | Depends on |
 |---|---|---|---|---|
-| 05.1.1 | Install the plugin from the repository on the new machine (`scripts/install.sh`); a new API route needs a dashboard restart, which needs the owner's go-ahead | The owner uses what the repository holds | ~1 | 01.1.4 (a live Hermes there) |
+| 05.1.1 | Install the plugin from the repository on the new machine (`scripts/install.sh`). It writes into the live Hermes home: the plugin folder, and its config through `hermes plugins enable`; a new API route also needs a dashboard restart. Each needs the owner's go-ahead | The owner uses what the repository holds | ~1 | 01.1.4 (a live Hermes there) |
 
 ## Feature 05.2: The tokens-by-version panel
 

@@ -8,7 +8,8 @@ tokens and money. Ratings add up over many prompts into charts of what serves th
 
 **State on 2026-12-05:** approved on 2026-12-04; spikes S0, S1 and S3 ran and changed the design; spike S2 waits
 for the owner. A review of the design was cut off with 26 unverified findings, one rated high (index in
-`docs/handoff/2026-12-05/README.md`). **No C1 plan is written before feature 03.1 is done.**
+`docs/handoff/2026-12-05/README.md`). **No C1 plan is written before feature 03.1 is done.** C1 is features 03.1 to
+03.7: D-006 puts models behind a sign-in in C1. C2 is 03.8, C3 is 03.9.
 
 Stories below are at feature level: one line of value and a rough size (`~`). Their criteria are written at
 refinement. The order is in `TODO.md`.
@@ -17,7 +18,7 @@ refinement. The order is in `TODO.md`.
 
 | Id | Story | Value | Size | Depends on |
 |---|---|---|---|---|
-| 03.1.1 | Finish the cut-off review (`docs/handoff/2026-12-05/workflows/compare-design-review.md`) and verify each finding against Hermes' source and the spike records | Only real findings change the design | ~5 | none; read-only |
+| 03.1.1 | Finish the cut-off review (`docs/handoff/2026-12-05/workflows/compare-design-review.md`) and verify each finding against Hermes' source and the spike records | Only real findings change the design | ~5 | The owner's yes to download Hermes' source for the versions then current (the clones were not carried); its workflow split into runs of fewer than 10 agents (RK-01) |
 | 03.1.2 | Amend the design for each confirmed finding, RS1 first (a setting taken over with the user's skills settings runs shell snippets in trial runs) | The safety model holds | ~3 | 03.1.1 |
 | 03.1.3 | Show the owner what the spikes changed, with R-013 and R-014, and record the decision | The owner's rule: a spike result that changes the design goes back to the owner | ~1 | Q-008 |
 | 03.1.4 | Settle MCP servers in C1, together with finding RT1 (a ticked server named like a Hermes toolset switches the allow-list off) | | ~2 | Q-007, 03.1.1 |
@@ -26,7 +27,7 @@ refinement. The order is in `TODO.md`.
 
 | Id | Story | Value | Size | Depends on |
 |---|---|---|---|---|
-| 03.2.1 | Finish the cut-off fact extraction (`docs/handoff/2026-12-05/workflows/hermes-facts.md`), for the versions then current | The C1 plan rests on facts | ~3 | none; read-only |
+| 03.2.1 | Finish the cut-off fact extraction (`docs/handoff/2026-12-05/workflows/hermes-facts.md`), for the versions then current | The C1 plan rests on facts | ~3 | The same download as 03.1.1; its workflow split into runs of fewer than 10 agents (RK-01) |
 | 03.2.2 | Verify each fact against the source file and line, and against the spike records where a run proved it | Facts are marked proved or read | ~3 | 03.2.1 |
 
 ## Feature 03.3: Re-plan C1 for the Rust split

@@ -11,46 +11,60 @@ this epic owns, and a fresh clone passes `pnpm run gate:push` on a machine set u
 
 The order is in `TODO.md`. Ids are not order: 01.1.4, 01.3.5 and 01.7.5 were added after the approved list (R-027).
 
+**Risk to a live Hermes, for every story below:** none. They change the repository and the tools on the machine,
+never a Hermes home; a story that finds it must go near a live Hermes stops and asks the owner.
+
+**Downloads:** the stories that install tools (01.1.1, 01.3.1, 01.4.2, 01.4.4, 01.5.2, 01.6.1, 01.7.1) are Ready
+only after the owner's yes to the list in Q-023. A download not on that list is asked for on its own.
+
 ## Feature 01.1: Arrive on the new machine
 
 ### 01.1.1 Set the machine up from the checklist and get every check green
 
-**Points** 2 · **Status** Ready · **Depends on** none · **Traces to** charter objective 1; `docs/pm/checklists.md`
+**Points** 2 · **Status** Ready after Q-023 · **Depends on** 01.1.4, Q-023 · **Traces to** charter objective 1;
+`docs/pm/checklists.md`; R-037
 
 As the owner, I want a fresh clone on the new machine to pass every check by following the checklist alone, so
 that I know git carried everything the project needs.
 
 - Given a machine with the tools in "New machine", when its steps are followed in order, then every gate in
-  `CLAUDE.md` passes and the sprint file records the tool versions, the test counts and each skipped test with its
-  reason.
+  `CLAUDE.md` passes, and `sprint-00-handoff.md`, "On the new machine", records the test counts and each skipped
+  test with its reason (`pytest -rs`).
 - Given a step that does not work as written, when the way that works is found, then the checklist is corrected
   in the same story.
-- Given the identity step, when `git config user.email` is read, then it ends in `users.noreply.github.com`.
-- Given a shell the shim tests need is missing, when the suite runs with `HVM_REQUIRE_ALL_SHELLS=1`, then it fails
-  and names the shell.
+- Given the identity step, when `git config user.email` and `git config user.name` are read, then the e-mail ends
+  in `users.noreply.github.com` and the name is the one Q-021 settles (until then the GitHub account name, R-035).
+- Given a shell the shim contract tests need (dash, bash, zsh, busybox) is missing, when the suite runs with
+  `HVM_REQUIRE_ALL_SHELLS=1`, then it fails and names the shell. A missing fish, elvish or pwsh shows up only in the
+  skip list.
+- Given the record, when it is pushed, then it passed the scan in "Before a push", and tool versions and other raw
+  machine facts stayed in `.local/` (R-036).
 
 **First failing test:** the gates on the fresh clone before the tools are installed.
 
 ### 01.1.2 First Sprint Planning
 
-**Points** 1 · **Status** Ready (needs the owner) · **Depends on** none · **Traces to** `docs/pm/plan.md`, "Scrum"
+**Points** 1 · **Status** Ready (needs the owner) · **Depends on** 01.1.1, 01.1.4 · **Traces to** `docs/pm/plan.md`,
+"Scrum"
 
 As the owner, I want to sign the charter, set the sprint length, order the backlog and answer the questions that
 block Sprint 1, so that the sprint starts from my decisions and not from proposals.
 
+- Given the record of the arrival (`sprint-00-handoff.md`, "On the new machine"), when planning starts, then the
+  owner sees it first, with Sprint 00's review and retrospective.
 - Given the charter, when the owner signs it, then section 7 holds their words and the date (Q-013); if they do
   not sign yet, the reason is recorded.
 - Given the proposal in `TODO.md`, when planning ends, then the Sprint 1 file holds the Sprint Goal, the stories,
   their points and the usage budget, and `TODO.md` matches it.
-- Given the calls R-015 to R-031, when they are shown, then each is kept or reversed, and a reversal becomes a
-  decision (D-) in the owner's words.
+- Given every call whose status is "Not yet shown", when they are shown, then each is kept or reversed, its status
+  says which, and a reversal becomes a decision (D-) in the owner's words.
 - Given a question that blocks a Sprint 1 story, when it stays unanswered, then that story leaves the sprint.
 
 **First failing test:** none; the check is that the sprint file has every item above.
 
 ### 01.1.3 Bring the trunk in order
 
-**Points** 2 · **Status** Ready (the owner's answer to Q-015 is part of it) · **Depends on** none · **Traces to**
+**Points** 2 · **Status** Ready after Q-015 (asked at Sprint Planning) · **Depends on** Q-015 · **Traces to**
 RK-14; R-015
 
 As the owner, I want a decision on how and when a branch reaches `main`, so that GitHub's default branch shows the
@@ -68,16 +82,18 @@ current project and nothing unaccepted is merged.
 
 ### 01.1.4 Record the machine's facts
 
-**Points** 1 · **Status** Ready · **Depends on** none · **Traces to** Q-019; RK-08
+**Points** 1 · **Status** Ready · **Depends on** none · **Traces to** Q-019, Q-022; RK-08; R-036, R-037
 
 As the owner, I want the new machine's facts written down (OS, KVM, bubblewrap, the shells, whether a live Hermes
 runs there), so that we know which epics can run on it.
 
-- Given the machine, when the facts are collected, then a table in the sprint file lists each fact and what it
-  allows or blocks: the hvm rehearsal needs KVM; Compare's sandbox needs Linux with bubblewrap; checks on the
-  plugin and every Compare run need a live Hermes and test installs.
-- Given a live Hermes on the machine, when the facts are collected, then no file inside its home is opened (names
-  only).
+- Given the machine, when the facts are collected, then the raw facts go into `.local/machine-facts.md` (ignored by
+  git, R-036), and a table in `sprint-00-handoff.md`, "On the new machine", lists only what each fact allows or
+  blocks: the hvm rehearsal needs KVM; Compare's sandbox needs Linux with bubblewrap; checks on the plugin and
+  every Compare run need a live Hermes and test installs.
+- Given the question whether a live Hermes runs there, when it is answered, then the owner was asked, and the
+  session looked at nothing more than `command -v hermes` and the process list; no file inside a Hermes home is
+  opened.
 - Given the table, when the owner reads it, then Q-019 is answered as a decision.
 
 **First failing test:** none; the table is the evidence.
@@ -159,8 +175,11 @@ session starts informed and safe.
 As a developer, I want each check to have one script name that calls today's tools, so that hooks, CI and the
 documents name each check once and the tools can change underneath.
 
-- Given `package.json`, when the story is done, then `lint`, `format:check`, `typecheck`, `test`, `build`,
-  `gate:commit` and `gate:push` exist and call today's tools (ruff, mypy, pytest, tsc, vitest, esbuild).
+- Given `package.json`, when the story is done, then `lint`, `format:check`, `typecheck`, `test` (both `test:py`
+  with pytest and `test:ts` with vitest), `build`, `gate:commit` and `gate:push` exist and call today's tools (ruff,
+  mypy, pytest, tsc, vitest, esbuild). `format:check` keeps today's scope (`hvm` and `tests/hvm_tests`).
+- Given `gate:commit`, until 01.3.3 narrows it to the staged files, then it runs `lint`, `format:check` and
+  `typecheck`. `gate:push` runs every check; it does not set `HVM_REQUIRE_ALL_SHELLS` (CI does, 01.7.1).
 - Given any check fails, when `pnpm run gate:push` runs, then it exits with a non-zero status and says which check
   failed.
 - Given the documents, when the story is done, then `CLAUDE.md`, the checklists and the README use the names.
@@ -169,7 +188,7 @@ documents name each check once and the tools can change underneath.
 
 ### 01.3.1 Husky and commit messages that carry a story id
 
-**Points** 2 · **Status** Ready after 01.3.5 · **Depends on** 01.3.5 · **Traces to** D-009 ("add husky because we
+**Points** 2 · **Status** Ready after 01.3.5 and Q-023 · **Depends on** 01.3.5, Q-023 · **Traces to** D-009 ("add husky because we
 work in TDD")
 
 As the owner, I want Husky installed with a commit-message check that accepts only Conventional Commits carrying a
@@ -193,13 +212,16 @@ As the owner, I want a commit refused when its author e-mail is not a GitHub no-
 file holds a home path, a private e-mail, a key or a token, so that nothing personal reaches the public repository
 by mistake.
 
-- Given a staged file with a path under `/home/<name>/` other than `/home/user`, when committing, then the commit is
-  refused and the file and line are named.
+- Given a staged file with a path under `/home/<name>/` other than the placeholders the documents use
+  (`/home/user`, `/home/u`, `/home/someone`), when committing, then the commit is refused and the file and line
+  are named.
 - Given an author e-mail that does not end in `users.noreply.github.com`, when committing, then it is refused.
 - Given the made-up test values (`example.invalid`, `FAKEKEY` and the like), when committing, then they pass.
 - Given a typical commit, when the check runs, then it takes under one second.
+- Given the hook files, then they are POSIX `sh`, checked by shellcheck; a check longer than a few lines is a
+  TypeScript script the hook calls.
 
-**First failing test:** a staged file holding `/home/someone/x` can be committed today.
+**First failing test:** a staged file holding `/home/alice/x` can be committed today.
 
 ### 01.3.3 On commit: fast checks of the staged files
 
@@ -233,7 +255,7 @@ fail CI is pushed.
 
 ### 01.4.1 The build script in TypeScript, and no JavaScript tracked
 
-**Points** 1 · **Status** Ready (R-030 stands until Q-017 is answered) · **Depends on** none · **Traces to** D-009
+**Points** 1 · **Status** Ready after Q-017 (R-030 stands until then) · **Depends on** Q-017 · **Traces to** D-009
 ("use ts not js")
 
 As the owner, I want the build script written in TypeScript and a check that no JavaScript source is tracked, so
@@ -248,7 +270,7 @@ that "TypeScript, not JavaScript" holds for the whole repository.
 
 ### 01.4.2 ESLint with strict TypeScript and functional rules, and Prettier
 
-**Points** 3 · **Status** Ready after 01.3.5 · **Depends on** 01.3.5 · **Traces to** D-009 ("Functional
+**Points** 3 · **Status** Ready after 01.3.5 and Q-023 · **Depends on** 01.3.5, Q-023 · **Traces to** D-009 ("Functional
 programming"); `docs/coding-standards.md`
 
 As the owner, I want lint rules that check strict TypeScript and the functional style, and one formatter, so that
@@ -261,14 +283,15 @@ the style is enforced by tools, not by memory.
   temporary exception owned by 01.4.3.
 - Given `pnpm run format:check`, when a file is not formatted, then it fails.
 
-**First failing test:** `pnpm run lint` does not exist today.
+**First failing test:** `pnpm run lint` does not lint `src/` (after 01.3.5 it runs ruff only).
 
 ### 01.4.3 Results as values instead of the error class in `src/`
 
 **Points** 2 · **Status** Ready after 01.4.2 · **Depends on** 01.4.2 · **Traces to** `docs/coding-standards.md`
 
-As a developer, I want `ResponseError` and its `throw`s replaced by results returned as values, so that the UI
-code has no exceptions to the functional rules.
+As a developer, I want `ResponseError` and its `throw`s replaced by results returned as values, the one `let`
+(`src/VersionPanel.tsx`) removed and the data types made `readonly`, so that the UI code has no exceptions to the
+functional rules.
 
 - Given a malformed API response, when it is validated, then the validator returns an error value naming the field,
   and the panel shows the same message to the user as today.
@@ -279,7 +302,8 @@ response, instead of throwing.
 
 ### 01.4.4 A coverage floor of 80 % for the TypeScript
 
-**Points** 1 · **Status** Ready after 01.3.5 · **Depends on** 01.3.5 · **Traces to** the owner's standard (80 %)
+**Points** 1 · **Status** Ready after 01.3.5 and Q-023 · **Depends on** 01.3.5, Q-023 · **Traces to** the owner's standard
+(80 %)
 
 As the owner, I want vitest to measure coverage and fail under 80 %, so that the UI code meets the same floor as
 the rest.
@@ -310,7 +334,7 @@ Rust, and how the remaining Python calls Rust, so that every later plan builds o
 
 ### 01.5.2 A Miniconda environment replaces uv and `.venv`
 
-**Points** 3 · **Status** Ready after 01.5.1 · **Depends on** 01.3.5, 01.5.1 · **Traces to** D-009 ("I want
+**Points** 3 · **Status** Ready after 01.5.1 and Q-023 · **Depends on** 01.3.5, 01.5.1, Q-023 · **Traces to** D-009 ("I want
 miniconda instead of venv")
 
 As the owner, I want the Python tools to come from a Miniconda environment defined in the repository, so that
@@ -343,7 +367,7 @@ types and the functional rules for Rust, so that every crate is built the same w
 
 ### 01.6.1 A Cargo workspace in the gate
 
-**Points** 3 · **Status** Ready after 01.6.2 · **Depends on** 01.6.2, 01.3.5 · **Traces to** ADR-001 (Rust
+**Points** 3 · **Status** Ready after 01.6.2 and Q-023 · **Depends on** 01.6.2, 01.3.5, Q-023 · **Traces to** ADR-001 (Rust
 toolchain row)
 
 As a developer, I want a Cargo workspace with a pinned toolchain, formatter, lints, tests, coverage and an audit,
@@ -393,13 +417,15 @@ its reference is set up on something small.
 
 ### 01.7.1 CI runs the push gate for every language, plus dependency audits
 
-**Points** 3 · **Status** Ready after 01.3.5 · **Depends on** 01.3.5 · **Traces to** LL-06; RK-07
+**Points** 3 · **Status** Ready after 01.3.5 and Q-023 · **Depends on** 01.3.5, Q-023 · **Traces to** LL-06; RK-07
 
 As the owner, I want CI to run the same gate as the push hook, with every shell installed, and to audit the
 dependencies, so that a green check on GitHub means the same as a green push here.
 
 - Given a push or pull request, when CI runs, then it installs the pinned tools and runs `pnpm run gate:push` with
   `HVM_REQUIRE_ALL_SHELLS=1` and every shim shell installed.
+- Given the test run in CI, then the list of skipped tests is printed (`pytest -rs`), and a skip that is not on
+  the expected list fails the run. Every shell is installed there, so the fish, elvish and pwsh tests run too.
 - Given a known vulnerable dependency, when the audit runs, then CI fails.
 - Given the README, when the story is done, then it shows the CI status.
 
@@ -445,7 +471,7 @@ start without reading the process documents.
 
 - Given a fresh clone, when the "Develop" section is followed, then the gate passes.
 
-**First failing test:** the section's commands fail on a fresh clone today (they name uv).
+**First failing test:** on a machine set up the new way (Miniconda, no uv), the README's "Develop" commands fail.
 
 ### 01.7.5 Bring the documents in line with the built workspace
 
