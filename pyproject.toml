@@ -29,6 +29,8 @@ patch = ["subprocess"]
 [tool.ruff]
 target-version = "py312"
 line-length = 100
+# spikes/ holds throwaway code kept as evidence (see spikes/README.md): never linted, never shipped.
+extend-exclude = ["spikes"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]

@@ -1,0 +1,1 @@
+{"model": "standin-1", "canary": "canary-7f3a91", "steps": [{"tool_calls": [{"name": "skills_list", "arguments": {}}]}, {"content": "Stand-in finished."}]}

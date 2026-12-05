@@ -460,7 +460,8 @@ owner acceptance, on its own branch.
 
 ## Spikes
 
-Throwaway code outside the repository; results are written back into this document.
+Throwaway code; results are written back into this document. The code and the run records of S0, S1 and S3
+were carried into the repository on 2026-12-05 as evidence: `spikes/compare-2026-12-04/`.
 
 | Spike | Question | State |
 |---|---|---|

@@ -1,0 +1,889 @@
+
+## model    # 
+  = ''
+
+## providers    # 
+
+## fallback_providers    # 
+  = []
+
+## fallback    # min_switch_reset_seconds: opt-in (0 = off). When a rate-limited primary declares a reset sooner than this many seconds, stay on it (the retry backoff rides out the window) instead of 
+  min_switch_reset_seconds = 0
+
+## credential_pool_strategies    # 
+
+## toolsets    # 
+  = ['hermes-cli']
+
+## database    # journal_mode: SQLite journal mode for every Hermes DB. "wal" default; use "delete" on weak-fsync/shared filesystems where WAL is not crash-safe (macOS virtiofs, NFS, SMB).
+  journal_mode = 'wal'
+  wal_autocheckpoint = None
+  journal_size_limit = None
+
+## runtime    # Server-process fd soft limit (clamped to the hard limit) + glibc arena cap; 0/false/null = off.
+  nofile_soft_limit = 4096
+  malloc_arena_max = 4
+
+## max_concurrent_sessions    # Global active chat session cap across CLI, TUI/dashboard, and messaging. None/0 = unbounded.
+  = None
+
+## max_live_sessions    # Soft LRU cap on in-memory TUI/desktop/dashboard sessions. Above it the gateway evicts the least-recently-active DETACHED sessions (no live client); reopening re-resumes from 
+  = 16
+
+## session    # 
+  terminal_continue = True
+
+## attachments    # Where the TUI/desktop gateway stages session file attachments (uploads, pasted text). "hermes-home" (default) keeps <profile home>/attachments — the dir container backends bind-mou
+  storage = 'hermes-home'
+
+## agent    # 
+  max_turns = None
+  budget_warning_ratio = None
+  run_budget_seconds = None
+  gateway_timeout = 1800
+  gateway_turn_lease_timeout = 5
+  agent_cache: {max_size=128, idle_ttl_secs=3600, memory_high_mb='auto', max_evictions_per_pass=16, protect_recent=8}
+  restart_drain_timeout = 0
+  cron_drain_timeout = 30
+  restart_after_turn_timeout = 1800
+  build_wait_timeout = 600
+  api_max_retries = 3
+  codex_request_compression = True
+  auto_recovery_cycles = 5
+  stream_drain_timeout = 2.0
+  empty_response_guard: {enabled=True, cost_threshold_usd=0.25}
+  service_tier = ''
+  fast_auto_seconds = 60
+  text_verbosity = ''
+  daybreak = False
+  tool_use_enforcement = 'auto'
+  execution_guidance = 'auto'
+  intent_ack_continuation = 'auto'
+  stall_guards = True
+  task_completion_guidance = True
+  parallel_tool_call_guidance = True
+  environment_probe = True
+  bot_mode_protocol = True
+  environment_hint = ''
+  coding_context = 'auto'
+  coding_instructions = ''
+  verify_guidance = True
+  max_verify_nudges = 3
+  verify_on_stop = False
+  gateway_timeout_warning = 900
+  clarify_timeout = 90
+  gateway_notify_interval = 180
+  session_stall_timeout = 300
+  sanitizer_heal_escalation_threshold = 3
+  reconnect_attention_after = 7200
+  gateway_auto_continue_freshness = 3600
+  gateway_startup_restore_drain_timeout = 30
+  gateway_startup_warmup_timeout = 20
+  local_stream_stale_timeout = 900
+  stream_max_lifetime = 0
+  image_input_mode = 'auto'
+  disabled_toolsets = []
+  reasoning_overrides: {}
+  reasoning_echo = False
+  turn_liveness: {timeout_s=600.0, poll_s=15.0}
+
+## terminal    # 
+  backend = 'local'
+  modal_mode = 'auto'
+  degraded_mode = 'warn'
+  cwd = '.'
+  temp_dir = ''
+  font_family = ''
+  timeout = 180
+  daemon_term_grace_seconds = 2.0
+  oneshot_completion_wait_seconds = 600.0
+  process_wait_auto_notify = True
+  env_passthrough = []
+  client_env_passthrough = []
+  sync_back_max_bytes = 2 * 1024 * 1024 * 1024
+  home_mode = 'auto'
+  shell_init_files = []
+  auto_source_bashrc = True
+  docker_image = DEFAULT_SANDBOX_IMAGE
+  docker_forward_env = []
+  docker_env: {}
+  modal_image = DEFAULT_SANDBOX_IMAGE
+  daytona_image = DEFAULT_SANDBOX_IMAGE
+  vercel_image = DEFAULT_VERCEL_IMAGE
+  vercel_runtime = ''
+  container_cpu = 1
+  container_memory = 5120
+  container_disk = 51200
+  container_persistent = True
+  docker_volumes = []
+  docker_mount_cwd_to_workspace = False
+  docker_network = True
+  docker_extra_args = []
+  docker_shm_size = '1g'
+  docker_run_as_host_user = False
+  docker_snap_compat = False
+  docker_shared_container_key = ''
+  persistent_shell = True
+
+## web    # 
+  backend = ''
+  search_backend = ''
+  extract_backend = ''
+  extract_char_limit = 15000
+  keyless_fallback = True
+  keyless_rescue = True
+  provider_tier: {}
+  cache_enabled = True
+  cache_ttl_minutes = 20
+  cache_exempt_hosts = []
+
+## browser    # 
+  inactivity_timeout = 120
+  command_timeout = 30
+  headed = False
+  allow_private_urls = False
+  engine = 'auto'
+  executable_path = ''
+  user_data_dir = ''
+  chromium_args = []
+  auto_local_for_private_urls = True
+  cdp_url = ''
+  use_real_profile = False
+  real_profile_autoclose = False
+  real_profile_pin = ''
+  dialog_policy = 'must_respond'
+  dialog_timeout_s = 300
+  camofox: {}
+
+## worktrees    # Stale git worktree lifecycle (`hermes -w`, `/worktree new`, subagent isolation, Desktop). The sweep runs at `hermes -w` startup and every 6h from the cron ticker over every repo Herm
+  archive_dirty = True
+  archive_max_file_mb = 50
+  archive_retention_days = 30
+  max_total_gb = 0
+  install_state_retention_days = 14
+
+## checkpoints    # Filesystem checkpoints: snapshot the working directory once per turn (on the first write_file/patch call); restore with /rollback. Opt-in via `hermes chat --checkpoints` or enabled
+  enabled = False
+  max_snapshots = 20
+  max_total_size_mb = 500
+  max_file_size_mb = 10
+  auto_prune = True
+  retention_days = 7
+  min_interval_hours = 24
+
+## context_file_max_chars    # Hard cap (chars) for one auto-loaded context file (SOUL.md, AGENTS.md, CLAUDE.md, .hermes.md, .cursorrules) before head/tail truncation. null = scale with the model's co
+  = None
+
+## context_file_read_timeout    # Seconds to wait for a single context file read before skipping it with a warning. Guards startup against network-backed filesystems (iCloud Drive, OneDrive, NFS) that
+  = 5.0
+
+## file_read_max_chars    # Max chars per read_file call; larger reads are rejected with offset+limit guidance. 100K chars ≈ 25–35K tokens.
+  = 100000
+
+## mcp_discovery_timeout    # Seconds the first agent build waits for background MCP discovery before snapshotting its tool list. Returns the instant discovery completes (no MCP servers → ~0s); the bo
+  = 1.5
+
+## mcp_single_query_discovery_timeout    # Same bound for single-query mode (``hermes -q/-z``). With only ONE turn there is no between-turns refresh, so a server that misses the window is invisible fo
+  = 15.0
+
+## mcp    # 
+  auto_reload_on_config_change = True
+  discovery_concurrency = 4
+
+## tool_output    # Tool-output truncation. max_bytes: terminal_tool output cap in chars (head+tail kept; 50_000 ≈ 12-15K tokens). max_lines: max `limit` one read_file call may request before clamping
+  max_bytes = 50000
+  max_lines = 2000
+  max_line_length = 2000
+
+## tool_loop_guardrails    # Tool loop guardrails nudge models that repeat failed/non-progressing tool calls. Soft warnings are always on; hard stops are opt-in so interactive sessions keep flowing.
+  warnings_enabled = True
+  hard_stop_enabled = False
+  non_interactive_hard_stop_enabled = True
+  warn_after: {exact_failure=2, same_tool_failure=3, idempotent_no_progress=2}
+  hard_stop_after: {exact_failure=5, same_tool_failure=8, idempotent_no_progress=5}
+  loop_caps: {max_web_searches=50, max_subagents=50}
+
+## compression    # 
+  enabled = True
+  checkpoint_required = False
+  progress_notices = False
+  threshold = 0.5
+  threshold_tokens = None
+  target_ratio = 0.2
+  tail_mode = 'lean'
+  protect_last_n = 20
+  min_tail_user_messages = 1
+  max_attempts = 3
+  proactive_prune_tokens = 0
+  proactive_prune_min_result_chars = 8000
+  proactive_prune_min_reclaim_tokens = 4096
+  micro_compact = False
+  micro_compact_every_n_turns = 1
+  micro_compact_defrag_threshold_tokens = 2000
+  hygiene_hard_message_limit = 5000
+  hygiene_timeout_seconds = 30
+  hygiene_total_ceiling_seconds = 600
+  hygiene_failure_cooldown_seconds = 300
+  hygiene_max_turn_hold_seconds = 10
+  context_timeout_seconds = 120
+  context_total_ceiling_seconds = 600
+  protect_first_n = 3
+  abort_on_summary_failure = False
+  codex_gpt55_autoraise = True
+  codex_gpt55_autoraise_notice = True
+  codex_app_server_auto = 'native'
+  codex_responses_native = False
+  codex_responses_compact_threshold = None
+  in_place = True
+  model_thresholds: {}
+  idle_compact_after_seconds = 0
+  prepare_ahead = False
+
+## prompt_caching    # Anthropic prompt caching (Claude via OpenRouter or native API). cache_ttl: "auto" (default) | "5m" | "1h" (auto = 1h for human-paced sessions — cli/tui/desktop/messaging — and 5
+  cache_ttl = 'auto'
+  route_ttl_ceilings: {}
+
+## openrouter    # OpenRouter settings. response_cache: X-OpenRouter-Cache header — identical requests return cached responses at zero billing; independent of Anthropic prompt caching. response_cache_
+  response_cache = True
+  response_cache_ttl = 300
+  min_coding_score = 0.65
+
+## bedrock    # 
+  region = ''
+  discovery: {enabled=True, provider_filter=[], refresh_interval=3600}
+  guardrail: {guardrail_identifier='', guardrail_version='', stream_processing_mode='async', trace='disabled'}
+
+## auxiliary    # Auxiliary model config — provider/model per side task. provider "auto" = auto-detect; empty model = provider's default aux model; all tasks fall back to openrouter:google/gemini-3-fl
+  transient_retries = 2
+  free_only = False
+  openrouter_model = ''
+  stream_only_base_urls = []
+  vision = _aux(120, download_timeout=30)
+  compression = _aux(120, no_progress_timeout=None)
+  approval = _aux(30)
+  review: {provider='auto', model='', base_url='', api_key='', api_mode=''}
+  mcp = _aux(30)
+  title_generation: {enabled=True, model_upgrade_enabled=True, provider='auto', model='', prefer_fast_model=False, base_url='', api_key='', timeout=30, extra_body={}, reasoning_effort='', language=''}
+  memory_query_rewrite = _aux(8, reasoning_effort=False)
+  tts_audio_tags = _aux(30)
+  voice_chat: {**=_aux(120), reasoning_effort='none'}
+  triage_specifier = _aux(120)
+  kanban_decomposer = _aux(180)
+  profile_describer = _aux(60)
+  goal_judge = _aux(60)
+  group_router = _aux(20)
+  curator = _aux(600)
+  monitor = _aux(60)
+  background_review: {enabled=True, **=_aux(120)}
+  moa_reference = _aux(900, reasoning_effort=False)
+  moa_aggregator = _aux(900, reasoning_effort=False)
+
+## display    # 
+  compact = False
+  personality = ''
+  resume_display = 'full'
+  resume_exchanges = 10
+  resume_max_user_chars = 300
+  resume_max_assistant_chars = 200
+  resume_max_assistant_lines = 3
+  resume_skip_tool_only = True
+  busy_input_mode = 'interrupt'
+  busy_steer_ack_enabled = True
+  cli_multiline_shortcuts = True
+  interface = 'cli'
+  cli_layout = 'modern'
+  tui_native = False
+  tui_auto_resume_recent = False
+  resume_last_session = True
+  tui_agents_nudge = True
+  bell_on_complete = False
+  bell_on_prompt = False
+  program_status = True
+  program_resume = True
+  show_reasoning = True
+  reasoning_full = False
+  memory_notifications = 'on'
+  background_process_notifications = 'concise'
+  streaming = False
+  timestamps = False
+  timestamp_format = '%H:%M'
+  final_response_markdown = 'strip'
+  persistent_output = True
+  persistent_output_max_lines = 200
+  cli_rebuild_scrollback_on_redraw = False
+  persist_prompts = True
+  inline_diffs = True
+  inline_images = 'auto'
+  file_mutation_verifier = True
+  credits_notices = True
+  turn_completion_explainer = True
+  show_cost = False
+  battery = False
+  focus_view = False
+  focus_saved_tool_progress = 'all'
+  skin = 'default'
+  language = 'en'
+  tui_status_indicator = 'kaomoji'
+  cli_refresh_interval = 1.0
+  vim_mode = False
+  user_message_preview: {first_lines=2, last_lines=2}
+  interim_assistant_messages = True
+  suppress_warning_notifications = False
+  show_commentary = True
+  tool_progress_command = False
+  tool_preview_length = 0
+  friendly_tool_labels = True
+  turn_summary = True
+  spinner_token_flow = True
+  tool_progress_grouping = 'accumulate'
+  status_phrases: {}
+  reasoning_style = 'code'
+  ephemeral_system_ttl = 0
+  platforms: {telegram={'streaming': True}, discord={'streaming': False}, slack={'streaming': False}, wecom={'streaming': True}}
+  runtime_footer: {enabled=False, fields=['model', 'context_pct', 'cw…}
+  status_bar: {fields=[]}
+  pet: {enabled=False, slug='', render_mode='auto', scale=0.33, unicode_cols=0}
+
+## webapp    # 
+  enabled = False
+  host = '127.0.0.1'
+  port = 9120
+  public_url = ''
+
+## dashboard    # 
+  theme = 'default'
+  turn_isolation = False
+  compute_host_heartbeat_secs = 15
+  compute_host_respawn_max = 3
+  show_token_analytics = False
+  trusted_proxies = []
+  ws_ping_interval = 20.0
+  ws_ping_timeout = 20.0
+  ws_orphan_reap_grace_s = 20.0
+  ws_orphan_activity_stale_s = 600.0
+  startup_orphan_sweep = True
+  oauth: {client_id='', portal_url=''}
+  basic_auth: {username='', password_hash='', password='', secret='', session_ttl_seconds=0}
+  session_token_auth: {enabled=True}
+  drain_auth: {scope='drain', min_secret_chars=43}
+  public_url = ''
+
+## privacy    # 
+  redact_pii = False
+
+## tts    # Text-to-speech. Each provider accepts an optional `max_text_length:` override for the per-request input-character cap; omit to use the provider's documented limit (OpenAI 4096, xAI 15000, 
+  provider = 'edge'
+  keep_warm_seconds = 60
+  streaming: {min_len=20}
+  edge: {voice='en-US-AriaNeural'}
+  elevenlabs: {voice_id='pNInz6obpgDQGcFmaJgB', model_id='eleven_multilingual_v2'}
+  openai: {model='gpt-4o-mini-tts', voice='alloy', consent_attestation='', pcm_sample_rate=24000}
+  gemini: {model='gemini-2.5-flash-preview-tt…, voice='Kore', audio_tags=False, persona_prompt_file=''}
+  xai: {voice_id='eve', language='en', speed=1.0, auto_speech_tags=False, optimize_streaming_latency=0, sample_rate=24000, bit_rate=128000}
+  mistral: {model='voxtral-mini-tts-2603', voice_id='c69964a6-ab8b-4f8a-9465-ec0…}
+  minimax: {model='speech-02-hd', voice_id='English_expressive_narrator…}
+  kittentts: {model='KittenML/kitten-tts-nano-0.…, voice='Jasper'}
+  neutts: {ref_audio='', ref_text='', model='neuphonic/neutts-air-q4-ggu…, device='cpu'}
+  piper: {voice='en_US-lessac-medium'}
+  deepinfra: {model='', voice='default'}
+
+## stt    # 
+  enabled = True
+  echo_transcripts = True
+  language = 'en'
+  streaming = False
+  cloud_trim_silence = True
+  cloud_trim_threshold_db = -40
+  cloud_trim_keep_ms = 300
+  local: {model='base', language='', initial_prompt='', vad=True, vad_min_silence_ms=500, no_speech_prob_threshold=0.6, logprob_threshold=-1.0, unload_after_idle_seconds=0}
+  groq: {model='whisper-large-v3-turbo', language=''}
+  openai: {model='whisper-1', streaming_model='gpt-live-transcribe', language='', timeout=60, max_retries=1}
+  mistral: {model='voxtral-mini-latest', language=''}
+  xai: {model='', language=''}
+  elevenlabs: {model_id='scribe_v2', language_code='', tag_audio_events=False, diarize=False}
+  deepinfra: {model=''}
+
+## voice    # 
+  = VOICE_DEFAULTS
+
+## vision    # Native images (vision_analyze, browser screenshots, replayed user images) are re-sent on every later call.
+  embed_target_bytes = 256 * 1024
+  max_calls_per_image = None
+  replay_recent_images = 3
+
+## wake_word    # "Hey Hermes" hands-free wake word: always-on, on-device hotword detection that starts a fresh voice session. Off by default; toggle with /wake.
+  enabled = False
+  surface = 'auto'
+  input_device = None
+  capture = 'auto'
+  provider = 'auto'
+  phrase = 'hey hermes'
+  sensitivity = 0.6
+  confirmation_frames = 3
+  start_new_session = True
+  profile_routing = True
+  openwakeword: {model='hey_hermes'}
+  sherpa: {model_dir=''}
+  porcupine: {keyword='jarvis'}
+
+## human_delay    # 
+  mode = 'off'
+  min_ms = 800
+  max_ms = 2500
+
+## context    # Context engine — how the context window is managed near the token limit. "compressor" = built-in lossy summarization; or a plugin name (e.g. "lcm") installed in plugins/context_engine/
+  engine = 'compressor'
+  memory_trim: {enabled=True, cooldown_seconds=60.0, log_every_n=1, info_log_min_delta_mb=0.0}
+
+## memory    # 
+  memory_enabled = True
+  user_profile_enabled = True
+  prefetch_spill_enabled = False
+  write_approval = False
+  memory_char_limit = 2200
+  user_char_limit = 1375
+  nudge_interval = 10
+  provider = ''
+
+## delegation    # Subagent delegation: `backend` = task-routing strategy ("default": keys below), `backends.<name>` = its settings.
+  backend = 'default'
+  backends: {}
+  model = ''
+  provider = ''
+  fallback_providers = None
+  base_url = ''
+  api_key = ''
+  api_mode = ''
+  request_overrides: {}
+  compression_threshold_tokens = 0
+  inherit_mcp_toolsets = True
+  max_iterations = 250
+  max_summary_chars = 24000
+  child_timeout_seconds = 0
+  reasoning_effort = ''
+  max_concurrent_children = 10
+  prefix_stagger_seconds = 0
+  independent_completions = False
+  gateway_mode = 'auto'
+  max_spawn_depth = 1
+  orchestrator_enabled = True
+  oneshot_max_children = 2
+  subagent_auto_approve = False
+  surface_child_process_notifications = False
+  resumable_ttl_hours = 48
+  max_resumable = 32
+  auto_resume = False
+  auto_resume_deadline_minutes = 360
+
+## prefill_messages_file    # Ephemeral prefill messages file — JSON list of {role, content} dicts injected at the start of every API call for few-shot priming. Never saved to sessions/logs/trajectori
+  = ''
+
+## goals    # Goals — persistent cross-turn /goal loop: after each turn an aux-model judge checks if the goal is satisfied, else a continuation prompt re-enters the session until done, budget exhauste
+  max_turns = 20
+
+## loops    # Loops — /loop re-runs a prompt or slash command on a cadence in-session. Fixed interval fires on the user's clock; self-paced (no interval) starts at the floor and backs off exponentiall
+  min_interval_seconds = 30
+  max_ticks = 100
+  self_paced_floor_seconds = 60
+  self_paced_ceiling_seconds = 900
+
+## moa    # Mixture of Agents — named presets used by /moa. A preset is an execution mode around the main model, not a model itself: references + aggregator synthesize private guidance before each mai
+  default_preset = 'default'
+  active_preset = ''
+  save_traces = False
+  trace_dir = ''
+  privacy_filter = ''
+  presets: {default={'reference_models': [{'prov…}
+
+## skills    # Skills — external skill directories shared across tools/agents. Paths are expanded (~, ${VAR}) and resolved; read-only — creation goes to ~/.hermes/skills/ unless create_dir redirects i
+  external_dirs = []
+  index_desc_limit = 60
+  create_dir = ''
+  project_discovery = True
+  trusted_project_dirs = []
+  auto_load = []
+  template_vars = True
+  inline_shell = False
+  inline_shell_timeout = 10
+  guard_agent_created = False
+  tier1_advisory = True
+  write_approval = False
+  ledger = True
+  ledger_max_bytes = 5 * 1024 * 1024
+
+## curator    # Curator — background maintenance of AGENT-CREATED skills (never hub-installed): marks long-unused skills stale, archives (never deletes) obsolete ones, optionally consolidates overlaps
+  enabled = True
+  interval_hours = 24 * 7
+  min_idle_hours = 2
+  stale_after_days = 14
+  archive_after_days = 30
+  consolidate = False
+  prune_builtins = False
+  archive_ttl_days = 0
+  backup: {enabled=True, keep=2}
+
+## timezone    # IANA timezone (e.g. "Asia/Kolkata", "America/New_York"). Empty = server-local time.
+  = ''
+
+## slack    # 
+  require_mention = True
+  free_response_channels = ''
+  allowed_channels = ''
+  require_mention_channels = ''
+  ignore_other_user_mentions = False
+  thread_require_mention = False
+  channel_prompts: {}
+
+## discord    # 
+  require_mention = True
+  free_response_channels = ''
+  allowed_channels = ''
+  auto_thread = True
+  free_response_auto_thread = False
+  thread_require_mention = False
+  bots_require_inline_mention = True
+  history_backfill = True
+  history_backfill_limit = 50
+  missed_message_backfill: {enabled=False, channels='', window_seconds=21600, limit=100, max_dispatches=10, max_attempts=3}
+  reactions = True
+  websocket_liveness_interval_seconds = 15
+  websocket_liveness_failure_threshold = 2
+  websocket_heartbeat_ack_max_age_seconds = 60
+  websocket_max_latency_seconds = 30
+  websocket_event_max_silence_seconds = 14400
+  channel_prompts: {}
+  dm_role_auth_guild = ''
+  server_actions = ''
+  allow_any_attachment = False
+  max_attachment_bytes = 33554432
+  approval_mentions = False
+  voice_channel_inactivity_timeout_seconds = 300
+  voice_playback_timeout_seconds = 120
+  voice_fx: {enabled=False, ambient_enabled=True, ambient_path='', ambient_gain=0.18, duck_gain=0.06, speech_gain=1.0, ack_enabled=True, ack_phrases=['Let me look into that.', '…}
+
+## whatsapp    # 
+
+## telegram    # 
+  reactions = False
+  channel_prompts: {}
+  allowed_chats = ''
+  extra: {rich_messages=False, rich_drafts=False, plain_drafts=False, allow_cjk_rich_messages=False, dm_topic_auto_transfer=False}
+
+## mattermost    # 
+  require_mention = True
+  free_response_channels = ''
+  allowed_channels = ''
+  channel_prompts: {}
+
+## matrix    # 
+  require_mention = True
+  free_response_rooms = ''
+  allowed_rooms = ''
+
+## approvals    # Approvals for dangerous commands. mode: manual (always prompt) | smart (aux LLM auto-approves low-risk) | off (= --yolo) cron_mode / single_query_mode / unattended_mode: deny | appro
+  mode = 'smart'
+  timeout = 300
+  discord_prompt_timeout = 300
+  cron_mode = 'deny'
+  single_query_mode = 'deny'
+  unattended_mode = 'deny'
+  smart_policy = ''
+  denial_breaker_threshold = 3
+  deny = []
+  approvers = ['*']
+  mcp_reload_confirm = True
+  destructive_slash_confirm = True
+
+## command_allowlist    # Permanently allowed dangerous command patterns (added via "always" approval).
+  = []
+
+## quick_commands    # User-defined quick commands that bypass the agent loop (type: exec only).
+
+## platform_hints    # Per-platform system-prompt hint overrides, keyed by platform name (whatsapp, slack, telegram, ...). Value: {"append": text} keeps the built-in hint and appends; {"replace": text
+
+## plugins    # Plugin system. `enabled`/`disabled` (`hermes plugins enable|disable`) and `disabled_by_update` (pm.plugin_eviction: plugins an update turned off, retried by later updates) are omitted 
+  clone_timeout_seconds = 300
+  hook_callback_timeout = 30
+  load_timeout_seconds = 10
+  auto_update_check_hours = 24
+  auto_apply = False
+  isolation = 'in_process'
+  host: {launcher=[]}
+
+## hooks    # Shell-script hooks: event name (pre_tool_call, post_tool_call, pre_llm_call, subagent_stop, ...) -> list of {matcher, command, timeout}. First run of a new command prompts for consent; a
+
+## hooks_auto_accept    # Auto-accept shell-hook registrations without a TTY prompt (also --accept-hooks or HERMES_ACCEPT_HOOKS=1). Gateway/cron/non-interactive runs need one of these to pick up newly
+  = False
+
+## personalities    # Custom personalities: {"name": "system prompt"} or {"name": {"description", "system_prompt", "tone", "style"}}.
+
+## auth    # 
+  adopt_external_logins = True
+  codex_login_flow = 'device_code'
+
+## security    # 
+  allow_private_urls = False
+  fake_ip_ranges = []
+  redact_secrets = True
+  redact_phone_numbers = True
+  allow_data_training_tiers_noninteractive = False
+  approval: {transport='builtin', transport_fallback='deny'}
+  protected_instruction_files = True
+  protected_instruction_extra_patterns = []
+  website_blocklist: {enabled=False, domains=[], shared_files=[]}
+  acked_advisories = []
+  allow_lazy_installs = True
+
+## cron    # 
+  catch_up_missed = True
+  allow_agent_scheduling = False
+  preflight = True
+  model = ''
+  model_provider = ''
+  provider = ''
+  chronos: {portal_url='https://portal.nousresearch…, callback_url='', expected_audience='', nas_jwks_url=''}
+  wrap_response = True
+  delivery: {notify=True}
+  mirror_delivery = False
+  max_parallel_jobs = None
+  output_retention = 50
+  script_timeout_seconds = 3600
+  session_db_timeout_seconds = 10
+  media_send_timeout_seconds = 300
+  require_restart_safe_scope = False
+  failure_repeat_alert_hours = 6
+
+## kanban    # Kanban multi-agent coordination. The dispatcher ticks every N seconds, reclaims stale claims, promotes dependency-satisfied todos to ready, and fires `hermes -p <assignee> chat -q ...` 
+  auto_subscribe_on_create = True
+  notify_in_gateway = True
+  dispatch_in_gateway = True
+  review_dispatch = True
+  dispatch_interval_seconds = 60
+  failure_limit = 2
+  worker_log_rotate_bytes = 2 * 1024 * 1024
+  worker_log_backup_count = 1
+  orchestrator_profile = ''
+  default_assignee = ''
+  max_in_progress = None
+  max_in_progress_per_profile = None
+  dispatch_profiles = None
+  auto_decompose = True
+  auto_decompose_per_tick = 3
+  dispatch_stale_timeout_seconds = 14400
+  reconcile_orphans = True
+  done_sub_retention_days = 30
+
+## bot_mode    # Bot Mode cross-connection relay (tools/bot_relay.py): envelopes queued by message_agent for agents on other connections wait in an on-disk outbox until the Desktop drains them.
+  envelope_ttl_seconds = 900
+  turn_wait_seconds = 120
+
+## code_execution    # 
+  mode = 'project'
+  kernel_idle_timeout = 1800
+  max_session_kernels = 4
+
+## tools    # Tool Search replaces deferred tools in the model-facing array with the tool_search / tool_describe / tool_call bridges and surfaces them on demand. Working-set core tools stay eager, whi
+  tool_search: {enabled='auto', threshold_pct=5, search_default_limit=5, max_search_limit=25, listing='auto', listing_max_tokens=4000, defer=['computer_use', 'session_se…}
+  connectors: {enabled=True}
+
+## logging    # 
+  level = 'INFO'
+  max_size_mb = 5
+  backup_count = 3
+
+## model_catalog    # Remote model-catalog manifest: curated OpenRouter / Nous Portal model lists fetched from this URL (falls back to the in-repo snapshot on network failure), so picker lists update 
+  enabled = True
+  url = 'https://hermes-agent.nousresearch.com/docs/api/model-catalog.json'
+  ttl_minutes = 20
+  providers: {}
+
+## model_overrides    # Per-model metadata overrides. Fields: context_window, supports_tools, supports_vision, supports_reasoning, model_family. <provider>.<model_id> wins over models.dev/OpenRouter/h
+
+## models_dev    # models.dev registry (context windows, capabilities, pricing, modalities): fetched on startup, served from cache, refreshed by a background daemon with ETag conditional GET. Override
+  url = ''
+
+## network    # 
+  force_ipv4 = False
+
+## monitoring    # Gateway monitoring: service health + redacted operational diagnostics exported over OTLP to an operator endpoint (OTEL Collector, DataDog, ...). Content-free by construction: no pro
+  install_id = ''
+  gateway_health_export: {enabled=False, metrics_enabled=True, diagnostic_events_enabled=True, warning_error_events_enabled=True, export_interval_seconds=60, logs_export_interval_seconds=5, resource_a
+  export: {otlp={'enabled': False, 'endpoint…}
+
+## hosted_rooms    # Native hosted-room Discussion ceilings, shared by all members per discussion. Positive integers only (no unlimited/0). Read from the root owner's config at service startup for all
+  discussion: {max_rounds=3, max_messages=10}
+
+## gateway    # 
+  unmanaged_idle_exit_seconds = 600
+  signal_interrupt_grace_timeout = 1
+  service_install_choice = None
+  delivery_ledger = True
+  platform_connect_timeout = 30
+  loop_watchdog = True
+  loop_watchdog_probe_interval_s = 30.0
+  loop_watchdog_probe_timeout_s = 10.0
+  loop_watchdog_max_strikes = 3
+  sessiondb_loop_guard = 'off'
+  allow_all_users = False
+  bot_loop_guard: {enabled=True, max_events=20, window_seconds=300, cooldown_seconds=600, max_hops=4, bot_replies_expect_reply=False}
+  startup_watchdog = True
+  startup_watchdog_timeout_seconds = 300
+  write_sessions_json = True
+  multiplex_profiles = True
+  auto_multiplex_migration = True
+  profile_routes = []
+  scale_to_zero: {idle_timeout_minutes=2}
+  restart_loop_guard: {max_restarts=3, window_seconds=60, max_gap_seconds=300}
+  respawn_storm: {max_starts=5, window_seconds=120}
+  message_timestamps: {enabled=False}
+  max_inbound_media_bytes = 134217728
+  trust_env = True
+  strict = False
+  media_delivery_allow_dirs = []
+  trust_recent_files = True
+  trust_recent_files_seconds = 600
+  api_server: {max_concurrent_runs=10, history_tool_output_max_chars=0}
+
+## streaming    # Real-time token streaming to messaging platforms (gateway; restart after enabling). Off by default: costs extra edit/draft API calls per response.
+  enabled = False
+  transport = 'auto'
+  edit_interval = 0.8
+  buffer_threshold = 24
+  cursor = ' ▉'
+  fresh_final_after_seconds = 0.0
+
+## sessions    # Automatic cleanup of ~/.hermes/state.db, which otherwise grows without bound and slows FTS5 inserts, /resume listing, and insights queries.
+  auto_prune = False
+  retention_days = 90
+  auto_archive = False
+  auto_archive_days = 3
+  show_subagents = False
+  vacuum_after_prune = True
+  min_vacuum_interval_days = 30
+  min_interval_hours = 24
+  fts_optimize_notice = 'advise'
+  search_slow_ms = 1000
+  max_resume_messages = 20000
+  max_export_messages = 20000
+  orphan_end_grace_s = 300.0
+
+## onboarding    # First-touch onboarding hints (agent/onboarding.py), each latched under `seen` once shown.
+  seen: {}
+  profile_build = 'ask'
+  run = None
+
+## telemetry    # Privacy-safe aggregate metrics in this profile's local telemetry dir. Collection (`enabled`) and upload to Nous (`send`) are separate keys that every consent surface sets together; s
+  shared_metrics: {enabled=False, send=False, endpoint='https://telemetry.nousresea…}
+
+## doctor    # 
+  live_probe_timeout = 10
+
+## updates    # 
+  check = True
+  pre_update_backup = 'quick'
+  backup_keep = 5
+  non_interactive_local_changes = 'stash'
+  auto_switch_parked_branch = True
+  parked_branch_strategy = 'switch'
+  refresh_cua_driver = True
+
+## lsp    # LSP diagnostics (pyright, gopls, rust-analyzer...) in the post-write lint check of write_file/patch. Runs only when the cwd or edited file is inside a git worktree; otherwise dormant and t
+  enabled = True
+  wait_mode = 'document'
+  wait_timeout = 5.0
+  warmup_timeout = 0.0
+  broken_retry_seconds = 0.0
+  exclude_roots = []
+  trusted_workspaces = []
+  install_strategy = 'auto'
+  package_manager = 'npm'
+  idle_timeout = 600.0
+  servers: {}
+
+## x_search    # X (Twitter) Search via xAI's x_search Responses tool. Registers when xAI creds exist (SuperGrok OAuth or XAI_API_KEY) AND the toolset is enabled in `hermes tools`.
+  model = 'grok-4.5'
+  reasoning_effort = None
+  timeout_seconds = 180
+  retries = 2
+
+## vault    # External secret sources — pull credentials from secret managers at startup instead of storing them in ~/.hermes/.env. Browser credential vault: which login sources browser_vault may draw
+  key_storage = 'file'
+  onepassword: {enabled=True, account='', binary_path='', service_account_token_env='OP_SERVICE_ACCOUNT_TOKEN'}
+  bitwarden: {enabled=True, binary_path=''}
+
+## secrets    # 
+  bitwarden: {enabled=False, access_token_env='BWS_ACCESS_TOKEN', project_id='', cache_ttl_seconds=300, encrypted_cache={'enabled': False, 'max_stal…, override_existing=True, auto_install=True, server
+  onepassword: {enabled=False, env={}, account='', service_account_token_env='OP_SERVICE_ACCOUNT_TOKEN', binary_path='', cache_ttl_seconds=300, override_existing=True}
+
+## paste_collapse_threshold    # Paste collapse thresholds (TUI + CLI); 0 disables each. threshold: bracketed pastes with this many newlines collapse to a file reference. fallback: same test for termi
+  = 5
+
+## paste_collapse_threshold_fallback    # 
+  = 5
+
+## paste_collapse_char_threshold    # 
+  = 2000
+
+## bot_desktop    # Bot Desktop: a headless Xfce screen per profile on the gateway host (Linux), streamed to Hermes Desktop where a human can watch, take over (logins, 2FA, CAPTCHAs) and hand back. `h
+  geometry = '1440x900'
+  auto_start = False
+  min_free_memory_mb = 1536
+  idle_stop_minutes = 30
+  placement = 'auto'
+
+## computer_use    # 
+  cua_telemetry = False
+  autostart = False
+  native_wayland = False
+  max_image_dimension = 1456
+  capture_after_mode = 'som'
+  ax_max_elements = 200
+  no_overlay = None
+  permission_mode = 'standard'
+  capability_manifest = ''
+  allow_unsigned_driver = False
+
+## proxy    # Egress credential-injection proxy (iron-proxy) for remote terminal sandboxes (Docker today): the sandbox sees opaque tokens and iron-proxy swaps in real credentials at egress, so a compr
+  enabled = False
+  tunnel_port = 9090
+  auto_install = True
+  credential_source = 'env'
+  enforce_on_docker = True
+  allow_env_fallback = False
+  upstream_deny_cidrs = None
+  extra_allowed_hosts = []
+
+## desktop    # 
+  font_family = ''
+  repo_scan_enabled = True
+  repo_scan_roots = []
+  repo_scan_exclude_paths = []
+  electron_flags = []
+  renderer_max_old_space_mb = 0
+  ozone_platform_hint = 'auto'
+  disable_gpu = 'auto'
+  password_store = 'auto'
+  renderer_accessibility = True
+  manage_launcher_entry = True
+  macos_signing_identity = ''
+  ssh_path = ''
+  auto_continue: {enabled=True, freshness_minutes=15, max_attempts=2}
+
+## nous    # 
+  keepalive_interval_seconds = 900
+  anthropic_wire = 'chat'
+  guest = True
+
+## vertex    # Google Vertex AI (Gemini). Auth is OAuth2 from a service-account JSON or ADC, NOT an API key; the credential path lives in .env (VERTEX_CREDENTIALS_PATH / GOOGLE_APPLICATION_CREDENTIALS
+  project_id = ''
+  region = 'global'
+
+## local_runtime    # Managed llama.cpp runtime (docs: user-guide/local-models): official binaries, one supervised llama-server in router mode. No context/VRAM knobs by design.
+  enabled = False
+  backend = 'auto'
+  models_max = 4
+  port = 0
+  detect_ports = []
+
+## _config_version    # 
+  = 54

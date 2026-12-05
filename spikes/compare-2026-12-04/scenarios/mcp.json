@@ -1,0 +1,72 @@
+{
+ "model": "standin-1",
+ "canary": "canary-7f3a91",
+ "steps": [
+  {
+   "tool_calls": [
+    {
+     "name": "tool_search",
+     "arguments": {
+      "queries": [
+       "notes lookup",
+       "write note"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "tool_calls": [
+    {
+     "name": "tool_call",
+     "arguments": {
+      "calls": [
+       {
+        "name": "mcp__notes__lookup",
+        "arguments": {
+         "topic": "weather"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "tool_calls": [
+    {
+     "name": "memory",
+     "arguments": {
+      "target": "memory",
+      "operations": [
+       {
+        "action": "add",
+        "content": "note between attempts"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "tool_calls": [
+    {
+     "name": "tool_call",
+     "arguments": {
+      "calls": [
+       {
+        "name": "mcp__notes__write_note",
+        "arguments": {
+         "text": "written through MCP"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "content": "Stand-in finished the MCP script."
+  }
+ ]
+}

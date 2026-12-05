@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /home/user/.hermes-lab/v0.23.4/code/.hermes/bin/hermes-acp "$@"

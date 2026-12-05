@@ -1,0 +1,1668 @@
+######## 1 pin extends ~/.hermes/.env (first line KEY=fake-secret) (cwd <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p1)
+--- shim[shebang] hermes chat
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/.env
+rc=2
+--- shim[dash] hermes chat
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/.env
+rc=2
+--- shim[bash] hermes chat
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/.env
+rc=2
+--- shim[zsh] hermes chat
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/.env
+rc=2
+--- shim[busybox] hermes chat
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/.env
+rc=2
+--- shim[shebang] hermes-acp
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/.env
+rc=2
+--- shim[shebang] hermes-agent
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/.env
+rc=2
+--- hvm which
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/.env
+rc=2
+--- hvm which --verbose
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/.env
+rc=2
+--- hvm which --json
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/.env
+rc=2
+--- hvm which --quiet
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/.env
+rc=2
+--- hvm which hermes-acp --verbose
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/.env
+rc=2
+--- hvm which hermes-agent --json --verbose
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/.env
+rc=2
+--- hvm list
+v0.23.4  default, live  commit 9744e342811d
+rc=0
+--- hvm list -c
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/.env
+rc=2
+--- hvm list -c --json
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/.env
+rc=2
+--- hvm list -c --format plain
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/.env
+rc=2
+--- hvm list -c --format json
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/.env
+rc=2
+--- hvm list -c --verbose
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/.env
+rc=2
+--- hvm list --current --quiet
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/.env
+rc=2
+--- hvm doctor
+ok    live    the live Hermes in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/hermes-agent is supported
+fail  config  hvm is not set up: <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/hvm.json does not exist
+              fix: run hvm setup
+ok    shims   the shims in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin are up to date
+warn  path    <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin is not on PATH
+              fix: start a new shell (hvm setup changed its startup files), or run hvm setup
+warn  rc      SHELL is not set, so doctor cannot tell which startup files to check
+ok    stamp   the shims see the live version v0.23.4
+ok    drift   the live Hermes is at v0.23.4, as hvm last saw it
+rc=1
+--- hvm doctor --json
+{
+  "findings": [
+    {
+      "id": "live",
+      "status": "ok",
+      "message": "the live Hermes in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/hermes-agent is supported",
+      "fix": null
+    },
+    {
+      "id": "config",
+      "status": "fail",
+      "message": "hvm is not set up: <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/hvm.json does not exist",
+      "fix": "run hvm setup"
+    },
+    {
+      "id": "shims",
+      "status": "ok",
+      "message": "the shims in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin are up to date",
+      "fix": null
+    },
+    {
+      "id": "path",
+      "status": "warn",
+      "message": "<scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin is not on PATH",
+      "fix": "start a new shell (hvm setup changed its startup files), or run hvm setup"
+    },
+    {
+      "id": "rc",
+      "status": "warn",
+      "message": "SHELL is not set, so doctor cannot tell which startup files to check",
+      "fix": null
+    },
+    {
+      "id": "stamp",
+      "status": "ok",
+      "message": "the shims see the live version v0.23.4",
+      "fix": null
+    },
+    {
+      "id": "drift",
+      "status": "ok",
+      "message": "the live Hermes is at v0.23.4, as hvm last saw it",
+      "fix": null
+    }
+  ],
+  "fixed": []
+}
+rc=1
+--- hvm doctor --verbose
+ok    live    the live Hermes in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/hermes-agent is supported
+fail  config  hvm is not set up: <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/hvm.json does not exist
+              fix: run hvm setup
+ok    shims   the shims in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin are up to date
+warn  path    <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin is not on PATH
+              fix: start a new shell (hvm setup changed its startup files), or run hvm setup
+warn  rc      SHELL is not set, so doctor cannot tell which startup files to check
+ok    stamp   the shims see the live version v0.23.4
+ok    drift   the live Hermes is at v0.23.4, as hvm last saw it
+rc=1
+--- hvm __complete versions
+latest
+live
+rc=0
+--- hvm run -- /bin/true
+rc=0
+--- hvm run -- <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin/hermes chat
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/.env
+rc=2
+--- hvm --verbose which
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/.env
+rc=2
+--- hvm --json which
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/.env
+rc=2
+######## 2 pin is a symlink to ~/.hermes/.env (cwd <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2)
+--- shim[shebang] hermes chat
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version
+rc=2
+--- shim[dash] hermes chat
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version
+rc=2
+--- shim[bash] hermes chat
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version
+rc=2
+--- shim[zsh] hermes chat
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version
+rc=2
+--- shim[busybox] hermes chat
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version
+rc=2
+--- shim[shebang] hermes-acp
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version
+rc=2
+--- shim[shebang] hermes-agent
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version
+rc=2
+--- hvm which
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version
+rc=2
+--- hvm which --verbose
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version
+rc=2
+--- hvm which --json
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version
+rc=2
+--- hvm which --quiet
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version
+rc=2
+--- hvm which hermes-acp --verbose
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version
+rc=2
+--- hvm which hermes-agent --json --verbose
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version
+rc=2
+--- hvm list
+v0.23.4  default, live  commit 9744e342811d
+rc=0
+--- hvm list -c
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version
+rc=2
+--- hvm list -c --json
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version
+rc=2
+--- hvm list -c --format plain
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version
+rc=2
+--- hvm list -c --format json
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version
+rc=2
+--- hvm list -c --verbose
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version
+rc=2
+--- hvm list --current --quiet
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version
+rc=2
+--- hvm doctor
+ok    live    the live Hermes in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/hermes-agent is supported
+fail  config  hvm is not set up: <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/hvm.json does not exist
+              fix: run hvm setup
+ok    shims   the shims in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin are up to date
+warn  path    <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin is not on PATH
+              fix: start a new shell (hvm setup changed its startup files), or run hvm setup
+warn  rc      SHELL is not set, so doctor cannot tell which startup files to check
+ok    stamp   the shims see the live version v0.23.4
+ok    drift   the live Hermes is at v0.23.4, as hvm last saw it
+rc=1
+--- hvm doctor --json
+{
+  "findings": [
+    {
+      "id": "live",
+      "status": "ok",
+      "message": "the live Hermes in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/hermes-agent is supported",
+      "fix": null
+    },
+    {
+      "id": "config",
+      "status": "fail",
+      "message": "hvm is not set up: <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/hvm.json does not exist",
+      "fix": "run hvm setup"
+    },
+    {
+      "id": "shims",
+      "status": "ok",
+      "message": "the shims in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin are up to date",
+      "fix": null
+    },
+    {
+      "id": "path",
+      "status": "warn",
+      "message": "<scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin is not on PATH",
+      "fix": "start a new shell (hvm setup changed its startup files), or run hvm setup"
+    },
+    {
+      "id": "rc",
+      "status": "warn",
+      "message": "SHELL is not set, so doctor cannot tell which startup files to check",
+      "fix": null
+    },
+    {
+      "id": "stamp",
+      "status": "ok",
+      "message": "the shims see the live version v0.23.4",
+      "fix": null
+    },
+    {
+      "id": "drift",
+      "status": "ok",
+      "message": "the live Hermes is at v0.23.4, as hvm last saw it",
+      "fix": null
+    }
+  ],
+  "fixed": []
+}
+rc=1
+--- hvm doctor --verbose
+ok    live    the live Hermes in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/hermes-agent is supported
+fail  config  hvm is not set up: <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/hvm.json does not exist
+              fix: run hvm setup
+ok    shims   the shims in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin are up to date
+warn  path    <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin is not on PATH
+              fix: start a new shell (hvm setup changed its startup files), or run hvm setup
+warn  rc      SHELL is not set, so doctor cannot tell which startup files to check
+ok    stamp   the shims see the live version v0.23.4
+ok    drift   the live Hermes is at v0.23.4, as hvm last saw it
+rc=1
+--- hvm __complete versions
+latest
+live
+rc=0
+--- hvm run -- /bin/true
+rc=0
+--- hvm run -- <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin/hermes chat
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version
+rc=2
+--- hvm --verbose which
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version
+rc=2
+--- hvm --json which
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version
+rc=2
+######## 3 pin names a bare key (cwd <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3)
+--- shim[shebang] hermes chat
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- shim[dash] hermes chat
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- shim[bash] hermes chat
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- shim[zsh] hermes chat
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- shim[busybox] hermes chat
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- shim[shebang] hermes-acp
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- shim[shebang] hermes-agent
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm which
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm which --verbose
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm which --json
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm which --quiet
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm which hermes-acp --verbose
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm which hermes-agent --json --verbose
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm list
+v0.23.4  default, live  commit 9744e342811d
+rc=0
+--- hvm list -c
+hidden  current, missing  pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version
+rc=0
+--- hvm list -c --json
+[
+  {
+    "tool": "hermes",
+    "version": null,
+    "labels": [
+      "current",
+      "missing"
+    ],
+    "commit": null,
+    "source": "<scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version"
+  }
+]
+rc=0
+--- hvm list -c --format plain
+runtime hermes@hidden (current @ <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version, missing)
+rc=0
+--- hvm list -c --format json
+[
+  {
+    "tool": "hermes",
+    "version": null,
+    "labels": [
+      "current",
+      "missing"
+    ],
+    "commit": null,
+    "source": "<scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version"
+  }
+]
+rc=0
+--- hvm list -c --verbose
+hidden  current, missing  pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version
+rc=0
+--- hvm list --current --quiet
+hidden  current, missing  pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version
+rc=0
+--- hvm doctor
+ok    live    the live Hermes in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/hermes-agent is supported
+fail  config  hvm is not set up: <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/hvm.json does not exist
+              fix: run hvm setup
+ok    shims   the shims in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin are up to date
+warn  path    <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin is not on PATH
+              fix: start a new shell (hvm setup changed its startup files), or run hvm setup
+warn  rc      SHELL is not set, so doctor cannot tell which startup files to check
+ok    stamp   the shims see the live version v0.23.4
+ok    drift   the live Hermes is at v0.23.4, as hvm last saw it
+rc=1
+--- hvm doctor --json
+{
+  "findings": [
+    {
+      "id": "live",
+      "status": "ok",
+      "message": "the live Hermes in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/hermes-agent is supported",
+      "fix": null
+    },
+    {
+      "id": "config",
+      "status": "fail",
+      "message": "hvm is not set up: <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/hvm.json does not exist",
+      "fix": "run hvm setup"
+    },
+    {
+      "id": "shims",
+      "status": "ok",
+      "message": "the shims in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin are up to date",
+      "fix": null
+    },
+    {
+      "id": "path",
+      "status": "warn",
+      "message": "<scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin is not on PATH",
+      "fix": "start a new shell (hvm setup changed its startup files), or run hvm setup"
+    },
+    {
+      "id": "rc",
+      "status": "warn",
+      "message": "SHELL is not set, so doctor cannot tell which startup files to check",
+      "fix": null
+    },
+    {
+      "id": "stamp",
+      "status": "ok",
+      "message": "the shims see the live version v0.23.4",
+      "fix": null
+    },
+    {
+      "id": "drift",
+      "status": "ok",
+      "message": "the live Hermes is at v0.23.4, as hvm last saw it",
+      "fix": null
+    }
+  ],
+  "fixed": []
+}
+rc=1
+--- hvm doctor --verbose
+ok    live    the live Hermes in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/hermes-agent is supported
+fail  config  hvm is not set up: <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/hvm.json does not exist
+              fix: run hvm setup
+ok    shims   the shims in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin are up to date
+warn  path    <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin is not on PATH
+              fix: start a new shell (hvm setup changed its startup files), or run hvm setup
+warn  rc      SHELL is not set, so doctor cannot tell which startup files to check
+ok    stamp   the shims see the live version v0.23.4
+ok    drift   the live Hermes is at v0.23.4, as hvm last saw it
+rc=1
+--- hvm __complete versions
+latest
+live
+rc=0
+--- hvm run -- /bin/true
+rc=0
+--- hvm run -- <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin/hermes chat
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm --verbose which
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm --json which
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+######## 4 pin extends a file of keys (cwd <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p4)
+--- shim[shebang] hermes chat
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/keys.txt to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- shim[dash] hermes chat
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/keys.txt to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- shim[bash] hermes chat
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/keys.txt to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- shim[zsh] hermes chat
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/keys.txt to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- shim[busybox] hermes chat
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/keys.txt to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- shim[shebang] hermes-acp
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/keys.txt to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- shim[shebang] hermes-agent
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/keys.txt to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm which
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/keys.txt to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm which --verbose
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/keys.txt to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm which --json
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/keys.txt to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm which --quiet
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/keys.txt to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm which hermes-acp --verbose
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/keys.txt to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm which hermes-agent --json --verbose
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/keys.txt to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm list
+v0.23.4  default, live  commit 9744e342811d
+rc=0
+--- hvm list -c
+hidden  current, missing  pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/keys.txt
+rc=0
+--- hvm list -c --json
+[
+  {
+    "tool": "hermes",
+    "version": null,
+    "labels": [
+      "current",
+      "missing"
+    ],
+    "commit": null,
+    "source": "<scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/keys.txt"
+  }
+]
+rc=0
+--- hvm list -c --format plain
+runtime hermes@hidden (current @ <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/keys.txt, missing)
+rc=0
+--- hvm list -c --format json
+[
+  {
+    "tool": "hermes",
+    "version": null,
+    "labels": [
+      "current",
+      "missing"
+    ],
+    "commit": null,
+    "source": "<scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/keys.txt"
+  }
+]
+rc=0
+--- hvm list -c --verbose
+hidden  current, missing  pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/keys.txt
+rc=0
+--- hvm list --current --quiet
+hidden  current, missing  pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/keys.txt
+rc=0
+--- hvm doctor
+ok    live    the live Hermes in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/hermes-agent is supported
+fail  config  hvm is not set up: <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/hvm.json does not exist
+              fix: run hvm setup
+ok    shims   the shims in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin are up to date
+warn  path    <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin is not on PATH
+              fix: start a new shell (hvm setup changed its startup files), or run hvm setup
+warn  rc      SHELL is not set, so doctor cannot tell which startup files to check
+ok    stamp   the shims see the live version v0.23.4
+ok    drift   the live Hermes is at v0.23.4, as hvm last saw it
+rc=1
+--- hvm doctor --json
+{
+  "findings": [
+    {
+      "id": "live",
+      "status": "ok",
+      "message": "the live Hermes in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/hermes-agent is supported",
+      "fix": null
+    },
+    {
+      "id": "config",
+      "status": "fail",
+      "message": "hvm is not set up: <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/hvm.json does not exist",
+      "fix": "run hvm setup"
+    },
+    {
+      "id": "shims",
+      "status": "ok",
+      "message": "the shims in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin are up to date",
+      "fix": null
+    },
+    {
+      "id": "path",
+      "status": "warn",
+      "message": "<scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin is not on PATH",
+      "fix": "start a new shell (hvm setup changed its startup files), or run hvm setup"
+    },
+    {
+      "id": "rc",
+      "status": "warn",
+      "message": "SHELL is not set, so doctor cannot tell which startup files to check",
+      "fix": null
+    },
+    {
+      "id": "stamp",
+      "status": "ok",
+      "message": "the shims see the live version v0.23.4",
+      "fix": null
+    },
+    {
+      "id": "drift",
+      "status": "ok",
+      "message": "the live Hermes is at v0.23.4, as hvm last saw it",
+      "fix": null
+    }
+  ],
+  "fixed": []
+}
+rc=1
+--- hvm doctor --verbose
+ok    live    the live Hermes in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/hermes-agent is supported
+fail  config  hvm is not set up: <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/hvm.json does not exist
+              fix: run hvm setup
+ok    shims   the shims in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin are up to date
+warn  path    <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin is not on PATH
+              fix: start a new shell (hvm setup changed its startup files), or run hvm setup
+warn  rc      SHELL is not set, so doctor cannot tell which startup files to check
+ok    stamp   the shims see the live version v0.23.4
+ok    drift   the live Hermes is at v0.23.4, as hvm last saw it
+rc=1
+--- hvm __complete versions
+latest
+live
+rc=0
+--- hvm run -- /bin/true
+rc=0
+--- hvm run -- <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin/hermes chat
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/keys.txt to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm --verbose which
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/keys.txt to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm --json which
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/keys.txt to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+######## 5 pin is a symlink to a file of keys (cwd <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5)
+--- shim[shebang] hermes chat
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- shim[dash] hermes chat
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- shim[bash] hermes chat
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- shim[zsh] hermes chat
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- shim[busybox] hermes chat
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- shim[shebang] hermes-acp
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- shim[shebang] hermes-agent
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm which
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm which --verbose
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm which --json
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm which --quiet
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm which hermes-acp --verbose
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm which hermes-agent --json --verbose
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm list
+v0.23.4  default, live  commit 9744e342811d
+rc=0
+--- hvm list -c
+hidden  current, missing  pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version
+rc=0
+--- hvm list -c --json
+[
+  {
+    "tool": "hermes",
+    "version": null,
+    "labels": [
+      "current",
+      "missing"
+    ],
+    "commit": null,
+    "source": "<scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version"
+  }
+]
+rc=0
+--- hvm list -c --format plain
+runtime hermes@hidden (current @ <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version, missing)
+rc=0
+--- hvm list -c --format json
+[
+  {
+    "tool": "hermes",
+    "version": null,
+    "labels": [
+      "current",
+      "missing"
+    ],
+    "commit": null,
+    "source": "<scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version"
+  }
+]
+rc=0
+--- hvm list -c --verbose
+hidden  current, missing  pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version
+rc=0
+--- hvm list --current --quiet
+hidden  current, missing  pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version
+rc=0
+--- hvm doctor
+ok    live    the live Hermes in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/hermes-agent is supported
+fail  config  hvm is not set up: <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/hvm.json does not exist
+              fix: run hvm setup
+ok    shims   the shims in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin are up to date
+warn  path    <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin is not on PATH
+              fix: start a new shell (hvm setup changed its startup files), or run hvm setup
+warn  rc      SHELL is not set, so doctor cannot tell which startup files to check
+ok    stamp   the shims see the live version v0.23.4
+ok    drift   the live Hermes is at v0.23.4, as hvm last saw it
+rc=1
+--- hvm doctor --json
+{
+  "findings": [
+    {
+      "id": "live",
+      "status": "ok",
+      "message": "the live Hermes in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/hermes-agent is supported",
+      "fix": null
+    },
+    {
+      "id": "config",
+      "status": "fail",
+      "message": "hvm is not set up: <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/hvm.json does not exist",
+      "fix": "run hvm setup"
+    },
+    {
+      "id": "shims",
+      "status": "ok",
+      "message": "the shims in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin are up to date",
+      "fix": null
+    },
+    {
+      "id": "path",
+      "status": "warn",
+      "message": "<scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin is not on PATH",
+      "fix": "start a new shell (hvm setup changed its startup files), or run hvm setup"
+    },
+    {
+      "id": "rc",
+      "status": "warn",
+      "message": "SHELL is not set, so doctor cannot tell which startup files to check",
+      "fix": null
+    },
+    {
+      "id": "stamp",
+      "status": "ok",
+      "message": "the shims see the live version v0.23.4",
+      "fix": null
+    },
+    {
+      "id": "drift",
+      "status": "ok",
+      "message": "the live Hermes is at v0.23.4, as hvm last saw it",
+      "fix": null
+    }
+  ],
+  "fixed": []
+}
+rc=1
+--- hvm doctor --verbose
+ok    live    the live Hermes in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/hermes-agent is supported
+fail  config  hvm is not set up: <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/hvm.json does not exist
+              fix: run hvm setup
+ok    shims   the shims in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin are up to date
+warn  path    <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin is not on PATH
+              fix: start a new shell (hvm setup changed its startup files), or run hvm setup
+warn  rc      SHELL is not set, so doctor cannot tell which startup files to check
+ok    stamp   the shims see the live version v0.23.4
+ok    drift   the live Hermes is at v0.23.4, as hvm last saw it
+rc=1
+--- hvm __complete versions
+latest
+live
+rc=0
+--- hvm run -- /bin/true
+rc=0
+--- hvm run -- <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin/hermes chat
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm --verbose which
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm --json which
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+######## 6 subfolder of p1 (cwd <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p1/sub/deeper)
+--- shim[shebang] hermes chat
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/.env
+rc=2
+--- shim[dash] hermes chat
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/.env
+rc=2
+--- shim[bash] hermes chat
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/.env
+rc=2
+--- shim[zsh] hermes chat
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/.env
+rc=2
+--- shim[busybox] hermes chat
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/.env
+rc=2
+--- shim[shebang] hermes-acp
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/.env
+rc=2
+--- shim[shebang] hermes-agent
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/.env
+rc=2
+--- hvm which
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/.env
+rc=2
+--- hvm which --verbose
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/.env
+rc=2
+--- hvm which --json
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/.env
+rc=2
+--- hvm which --quiet
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/.env
+rc=2
+--- hvm which hermes-acp --verbose
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/.env
+rc=2
+--- hvm which hermes-agent --json --verbose
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/.env
+rc=2
+--- hvm list
+v0.23.4  default, live  commit 9744e342811d
+rc=0
+--- hvm list -c
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/.env
+rc=2
+--- hvm list -c --json
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/.env
+rc=2
+--- hvm list -c --format plain
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/.env
+rc=2
+--- hvm list -c --format json
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/.env
+rc=2
+--- hvm list -c --verbose
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/.env
+rc=2
+--- hvm list --current --quiet
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/.env
+rc=2
+--- hvm doctor
+ok    live    the live Hermes in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/hermes-agent is supported
+fail  config  hvm is not set up: <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/hvm.json does not exist
+              fix: run hvm setup
+ok    shims   the shims in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin are up to date
+warn  path    <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin is not on PATH
+              fix: start a new shell (hvm setup changed its startup files), or run hvm setup
+warn  rc      SHELL is not set, so doctor cannot tell which startup files to check
+ok    stamp   the shims see the live version v0.23.4
+ok    drift   the live Hermes is at v0.23.4, as hvm last saw it
+rc=1
+--- hvm doctor --json
+{
+  "findings": [
+    {
+      "id": "live",
+      "status": "ok",
+      "message": "the live Hermes in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/hermes-agent is supported",
+      "fix": null
+    },
+    {
+      "id": "config",
+      "status": "fail",
+      "message": "hvm is not set up: <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/hvm.json does not exist",
+      "fix": "run hvm setup"
+    },
+    {
+      "id": "shims",
+      "status": "ok",
+      "message": "the shims in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin are up to date",
+      "fix": null
+    },
+    {
+      "id": "path",
+      "status": "warn",
+      "message": "<scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin is not on PATH",
+      "fix": "start a new shell (hvm setup changed its startup files), or run hvm setup"
+    },
+    {
+      "id": "rc",
+      "status": "warn",
+      "message": "SHELL is not set, so doctor cannot tell which startup files to check",
+      "fix": null
+    },
+    {
+      "id": "stamp",
+      "status": "ok",
+      "message": "the shims see the live version v0.23.4",
+      "fix": null
+    },
+    {
+      "id": "drift",
+      "status": "ok",
+      "message": "the live Hermes is at v0.23.4, as hvm last saw it",
+      "fix": null
+    }
+  ],
+  "fixed": []
+}
+rc=1
+--- hvm doctor --verbose
+ok    live    the live Hermes in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/hermes-agent is supported
+fail  config  hvm is not set up: <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/hvm.json does not exist
+              fix: run hvm setup
+ok    shims   the shims in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin are up to date
+warn  path    <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin is not on PATH
+              fix: start a new shell (hvm setup changed its startup files), or run hvm setup
+warn  rc      SHELL is not set, so doctor cannot tell which startup files to check
+ok    stamp   the shims see the live version v0.23.4
+ok    drift   the live Hermes is at v0.23.4, as hvm last saw it
+rc=1
+--- hvm __complete versions
+latest
+live
+rc=0
+--- hvm run -- /bin/true
+rc=0
+--- hvm run -- <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin/hermes chat
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/.env
+rc=2
+--- hvm --verbose which
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/.env
+rc=2
+--- hvm --json which
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/.env
+rc=2
+######## 6 subfolder of p2 (cwd <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/sub/deeper)
+--- shim[shebang] hermes chat
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version
+rc=2
+--- shim[dash] hermes chat
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version
+rc=2
+--- shim[bash] hermes chat
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version
+rc=2
+--- shim[zsh] hermes chat
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version
+rc=2
+--- shim[busybox] hermes chat
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version
+rc=2
+--- shim[shebang] hermes-acp
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version
+rc=2
+--- shim[shebang] hermes-agent
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version
+rc=2
+--- hvm which
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version
+rc=2
+--- hvm which --verbose
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version
+rc=2
+--- hvm which --json
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version
+rc=2
+--- hvm which --quiet
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version
+rc=2
+--- hvm which hermes-acp --verbose
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version
+rc=2
+--- hvm which hermes-agent --json --verbose
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version
+rc=2
+--- hvm list
+v0.23.4  default, live  commit 9744e342811d
+rc=0
+--- hvm list -c
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version
+rc=2
+--- hvm list -c --json
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version
+rc=2
+--- hvm list -c --format plain
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version
+rc=2
+--- hvm list -c --format json
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version
+rc=2
+--- hvm list -c --verbose
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version
+rc=2
+--- hvm list --current --quiet
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version
+rc=2
+--- hvm doctor
+ok    live    the live Hermes in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/hermes-agent is supported
+fail  config  hvm is not set up: <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/hvm.json does not exist
+              fix: run hvm setup
+ok    shims   the shims in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin are up to date
+warn  path    <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin is not on PATH
+              fix: start a new shell (hvm setup changed its startup files), or run hvm setup
+warn  rc      SHELL is not set, so doctor cannot tell which startup files to check
+ok    stamp   the shims see the live version v0.23.4
+ok    drift   the live Hermes is at v0.23.4, as hvm last saw it
+rc=1
+--- hvm doctor --json
+{
+  "findings": [
+    {
+      "id": "live",
+      "status": "ok",
+      "message": "the live Hermes in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/hermes-agent is supported",
+      "fix": null
+    },
+    {
+      "id": "config",
+      "status": "fail",
+      "message": "hvm is not set up: <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/hvm.json does not exist",
+      "fix": "run hvm setup"
+    },
+    {
+      "id": "shims",
+      "status": "ok",
+      "message": "the shims in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin are up to date",
+      "fix": null
+    },
+    {
+      "id": "path",
+      "status": "warn",
+      "message": "<scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin is not on PATH",
+      "fix": "start a new shell (hvm setup changed its startup files), or run hvm setup"
+    },
+    {
+      "id": "rc",
+      "status": "warn",
+      "message": "SHELL is not set, so doctor cannot tell which startup files to check",
+      "fix": null
+    },
+    {
+      "id": "stamp",
+      "status": "ok",
+      "message": "the shims see the live version v0.23.4",
+      "fix": null
+    },
+    {
+      "id": "drift",
+      "status": "ok",
+      "message": "the live Hermes is at v0.23.4, as hvm last saw it",
+      "fix": null
+    }
+  ],
+  "fixed": []
+}
+rc=1
+--- hvm doctor --verbose
+ok    live    the live Hermes in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/hermes-agent is supported
+fail  config  hvm is not set up: <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/hvm.json does not exist
+              fix: run hvm setup
+ok    shims   the shims in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin are up to date
+warn  path    <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin is not on PATH
+              fix: start a new shell (hvm setup changed its startup files), or run hvm setup
+warn  rc      SHELL is not set, so doctor cannot tell which startup files to check
+ok    stamp   the shims see the live version v0.23.4
+ok    drift   the live Hermes is at v0.23.4, as hvm last saw it
+rc=1
+--- hvm __complete versions
+latest
+live
+rc=0
+--- hvm run -- /bin/true
+rc=0
+--- hvm run -- <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin/hermes chat
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version
+rc=2
+--- hvm --verbose which
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version
+rc=2
+--- hvm --json which
+hvm: invalid version in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version
+rc=2
+######## 6 subfolder of p3 (cwd <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/sub/deeper)
+--- shim[shebang] hermes chat
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- shim[dash] hermes chat
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- shim[bash] hermes chat
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- shim[zsh] hermes chat
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- shim[busybox] hermes chat
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- shim[shebang] hermes-acp
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- shim[shebang] hermes-agent
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm which
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm which --verbose
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm which --json
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm which --quiet
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm which hermes-acp --verbose
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm which hermes-agent --json --verbose
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm list
+v0.23.4  default, live  commit 9744e342811d
+rc=0
+--- hvm list -c
+hidden  current, missing  pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version
+rc=0
+--- hvm list -c --json
+[
+  {
+    "tool": "hermes",
+    "version": null,
+    "labels": [
+      "current",
+      "missing"
+    ],
+    "commit": null,
+    "source": "<scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version"
+  }
+]
+rc=0
+--- hvm list -c --format plain
+runtime hermes@hidden (current @ <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version, missing)
+rc=0
+--- hvm list -c --format json
+[
+  {
+    "tool": "hermes",
+    "version": null,
+    "labels": [
+      "current",
+      "missing"
+    ],
+    "commit": null,
+    "source": "<scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version"
+  }
+]
+rc=0
+--- hvm list -c --verbose
+hidden  current, missing  pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version
+rc=0
+--- hvm list --current --quiet
+hidden  current, missing  pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version
+rc=0
+--- hvm doctor
+ok    live    the live Hermes in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/hermes-agent is supported
+fail  config  hvm is not set up: <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/hvm.json does not exist
+              fix: run hvm setup
+ok    shims   the shims in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin are up to date
+warn  path    <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin is not on PATH
+              fix: start a new shell (hvm setup changed its startup files), or run hvm setup
+warn  rc      SHELL is not set, so doctor cannot tell which startup files to check
+ok    stamp   the shims see the live version v0.23.4
+ok    drift   the live Hermes is at v0.23.4, as hvm last saw it
+rc=1
+--- hvm doctor --json
+{
+  "findings": [
+    {
+      "id": "live",
+      "status": "ok",
+      "message": "the live Hermes in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/hermes-agent is supported",
+      "fix": null
+    },
+    {
+      "id": "config",
+      "status": "fail",
+      "message": "hvm is not set up: <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/hvm.json does not exist",
+      "fix": "run hvm setup"
+    },
+    {
+      "id": "shims",
+      "status": "ok",
+      "message": "the shims in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin are up to date",
+      "fix": null
+    },
+    {
+      "id": "path",
+      "status": "warn",
+      "message": "<scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin is not on PATH",
+      "fix": "start a new shell (hvm setup changed its startup files), or run hvm setup"
+    },
+    {
+      "id": "rc",
+      "status": "warn",
+      "message": "SHELL is not set, so doctor cannot tell which startup files to check",
+      "fix": null
+    },
+    {
+      "id": "stamp",
+      "status": "ok",
+      "message": "the shims see the live version v0.23.4",
+      "fix": null
+    },
+    {
+      "id": "drift",
+      "status": "ok",
+      "message": "the live Hermes is at v0.23.4, as hvm last saw it",
+      "fix": null
+    }
+  ],
+  "fixed": []
+}
+rc=1
+--- hvm doctor --verbose
+ok    live    the live Hermes in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/hermes-agent is supported
+fail  config  hvm is not set up: <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/hvm.json does not exist
+              fix: run hvm setup
+ok    shims   the shims in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin are up to date
+warn  path    <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin is not on PATH
+              fix: start a new shell (hvm setup changed its startup files), or run hvm setup
+warn  rc      SHELL is not set, so doctor cannot tell which startup files to check
+ok    stamp   the shims see the live version v0.23.4
+ok    drift   the live Hermes is at v0.23.4, as hvm last saw it
+rc=1
+--- hvm __complete versions
+latest
+live
+rc=0
+--- hvm run -- /bin/true
+rc=0
+--- hvm run -- <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin/hermes chat
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm --verbose which
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm --json which
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+######## 6 subfolder of p4 (cwd <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p4/sub/deeper)
+--- shim[shebang] hermes chat
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/keys.txt to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- shim[dash] hermes chat
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/keys.txt to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- shim[bash] hermes chat
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/keys.txt to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- shim[zsh] hermes chat
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/keys.txt to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- shim[busybox] hermes chat
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/keys.txt to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- shim[shebang] hermes-acp
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/keys.txt to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- shim[shebang] hermes-agent
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/keys.txt to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm which
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/keys.txt to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm which --verbose
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/keys.txt to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm which --json
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/keys.txt to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm which --quiet
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/keys.txt to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm which hermes-acp --verbose
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/keys.txt to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm which hermes-agent --json --verbose
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/keys.txt to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm list
+v0.23.4  default, live  commit 9744e342811d
+rc=0
+--- hvm list -c
+hidden  current, missing  pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/keys.txt
+rc=0
+--- hvm list -c --json
+[
+  {
+    "tool": "hermes",
+    "version": null,
+    "labels": [
+      "current",
+      "missing"
+    ],
+    "commit": null,
+    "source": "<scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/keys.txt"
+  }
+]
+rc=0
+--- hvm list -c --format plain
+runtime hermes@hidden (current @ <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/keys.txt, missing)
+rc=0
+--- hvm list -c --format json
+[
+  {
+    "tool": "hermes",
+    "version": null,
+    "labels": [
+      "current",
+      "missing"
+    ],
+    "commit": null,
+    "source": "<scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/keys.txt"
+  }
+]
+rc=0
+--- hvm list -c --verbose
+hidden  current, missing  pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/keys.txt
+rc=0
+--- hvm list --current --quiet
+hidden  current, missing  pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/keys.txt
+rc=0
+--- hvm doctor
+ok    live    the live Hermes in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/hermes-agent is supported
+fail  config  hvm is not set up: <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/hvm.json does not exist
+              fix: run hvm setup
+ok    shims   the shims in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin are up to date
+warn  path    <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin is not on PATH
+              fix: start a new shell (hvm setup changed its startup files), or run hvm setup
+warn  rc      SHELL is not set, so doctor cannot tell which startup files to check
+ok    stamp   the shims see the live version v0.23.4
+ok    drift   the live Hermes is at v0.23.4, as hvm last saw it
+rc=1
+--- hvm doctor --json
+{
+  "findings": [
+    {
+      "id": "live",
+      "status": "ok",
+      "message": "the live Hermes in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/hermes-agent is supported",
+      "fix": null
+    },
+    {
+      "id": "config",
+      "status": "fail",
+      "message": "hvm is not set up: <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/hvm.json does not exist",
+      "fix": "run hvm setup"
+    },
+    {
+      "id": "shims",
+      "status": "ok",
+      "message": "the shims in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin are up to date",
+      "fix": null
+    },
+    {
+      "id": "path",
+      "status": "warn",
+      "message": "<scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin is not on PATH",
+      "fix": "start a new shell (hvm setup changed its startup files), or run hvm setup"
+    },
+    {
+      "id": "rc",
+      "status": "warn",
+      "message": "SHELL is not set, so doctor cannot tell which startup files to check",
+      "fix": null
+    },
+    {
+      "id": "stamp",
+      "status": "ok",
+      "message": "the shims see the live version v0.23.4",
+      "fix": null
+    },
+    {
+      "id": "drift",
+      "status": "ok",
+      "message": "the live Hermes is at v0.23.4, as hvm last saw it",
+      "fix": null
+    }
+  ],
+  "fixed": []
+}
+rc=1
+--- hvm doctor --verbose
+ok    live    the live Hermes in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/hermes-agent is supported
+fail  config  hvm is not set up: <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/hvm.json does not exist
+              fix: run hvm setup
+ok    shims   the shims in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin are up to date
+warn  path    <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin is not on PATH
+              fix: start a new shell (hvm setup changed its startup files), or run hvm setup
+warn  rc      SHELL is not set, so doctor cannot tell which startup files to check
+ok    stamp   the shims see the live version v0.23.4
+ok    drift   the live Hermes is at v0.23.4, as hvm last saw it
+rc=1
+--- hvm __complete versions
+latest
+live
+rc=0
+--- hvm run -- /bin/true
+rc=0
+--- hvm run -- <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin/hermes chat
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/keys.txt to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm --verbose which
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/keys.txt to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm --json which
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/keys.txt to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+######## 6 subfolder of p5 (cwd <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/sub/deeper)
+--- shim[shebang] hermes chat
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- shim[dash] hermes chat
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- shim[bash] hermes chat
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- shim[zsh] hermes chat
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- shim[busybox] hermes chat
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- shim[shebang] hermes-acp
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- shim[shebang] hermes-agent
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm which
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm which --verbose
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm which --json
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm which --quiet
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm which hermes-acp --verbose
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm which hermes-agent --json --verbose
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm list
+v0.23.4  default, live  commit 9744e342811d
+rc=0
+--- hvm list -c
+hidden  current, missing  pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version
+rc=0
+--- hvm list -c --json
+[
+  {
+    "tool": "hermes",
+    "version": null,
+    "labels": [
+      "current",
+      "missing"
+    ],
+    "commit": null,
+    "source": "<scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version"
+  }
+]
+rc=0
+--- hvm list -c --format plain
+runtime hermes@hidden (current @ <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version, missing)
+rc=0
+--- hvm list -c --format json
+[
+  {
+    "tool": "hermes",
+    "version": null,
+    "labels": [
+      "current",
+      "missing"
+    ],
+    "commit": null,
+    "source": "<scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version"
+  }
+]
+rc=0
+--- hvm list -c --verbose
+hidden  current, missing  pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version
+rc=0
+--- hvm list --current --quiet
+hidden  current, missing  pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version
+rc=0
+--- hvm doctor
+ok    live    the live Hermes in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/hermes-agent is supported
+fail  config  hvm is not set up: <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/hvm.json does not exist
+              fix: run hvm setup
+ok    shims   the shims in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin are up to date
+warn  path    <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin is not on PATH
+              fix: start a new shell (hvm setup changed its startup files), or run hvm setup
+warn  rc      SHELL is not set, so doctor cannot tell which startup files to check
+ok    stamp   the shims see the live version v0.23.4
+ok    drift   the live Hermes is at v0.23.4, as hvm last saw it
+rc=1
+--- hvm doctor --json
+{
+  "findings": [
+    {
+      "id": "live",
+      "status": "ok",
+      "message": "the live Hermes in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/hermes-agent is supported",
+      "fix": null
+    },
+    {
+      "id": "config",
+      "status": "fail",
+      "message": "hvm is not set up: <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/hvm.json does not exist",
+      "fix": "run hvm setup"
+    },
+    {
+      "id": "shims",
+      "status": "ok",
+      "message": "the shims in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin are up to date",
+      "fix": null
+    },
+    {
+      "id": "path",
+      "status": "warn",
+      "message": "<scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin is not on PATH",
+      "fix": "start a new shell (hvm setup changed its startup files), or run hvm setup"
+    },
+    {
+      "id": "rc",
+      "status": "warn",
+      "message": "SHELL is not set, so doctor cannot tell which startup files to check",
+      "fix": null
+    },
+    {
+      "id": "stamp",
+      "status": "ok",
+      "message": "the shims see the live version v0.23.4",
+      "fix": null
+    },
+    {
+      "id": "drift",
+      "status": "ok",
+      "message": "the live Hermes is at v0.23.4, as hvm last saw it",
+      "fix": null
+    }
+  ],
+  "fixed": []
+}
+rc=1
+--- hvm doctor --verbose
+ok    live    the live Hermes in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hermes/hermes-agent is supported
+fail  config  hvm is not set up: <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/hvm.json does not exist
+              fix: run hvm setup
+ok    shims   the shims in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin are up to date
+warn  path    <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin is not on PATH
+              fix: start a new shell (hvm setup changed its startup files), or run hvm setup
+warn  rc      SHELL is not set, so doctor cannot tell which startup files to check
+ok    stamp   the shims see the live version v0.23.4
+ok    drift   the live Hermes is at v0.23.4, as hvm last saw it
+rc=1
+--- hvm __complete versions
+latest
+live
+rc=0
+--- hvm run -- /bin/true
+rc=0
+--- hvm run -- <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/bin/hermes chat
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm --verbose which
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm --json which
+hvm: Hermes is pinned by <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version to a version that is not installed here; only the live version (v0.23.4) is. Change the pin, or run with HVM_BYPASS=1.
+rc=4
+--- hvm unpin --here (in p1/sub/deeper)
+hvm: no pin in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p1/sub/deeper
+rc=1
+--- hvm unpin --json (in p1/sub/deeper)
+{
+  "path": "<scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p1/.hermes-version",
+  "version": null,
+  "extends": "~/.hermes/.env"
+}
+rc=0
+--- hvm unpin --here (in p2/sub/deeper)
+hvm: no pin in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/sub/deeper
+rc=1
+--- hvm unpin --json (in p2/sub/deeper)
+{
+  "path": "<scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p2/.hermes-version",
+  "version": null,
+  "extends": null
+}
+rc=0
+--- hvm unpin --here (in p3/sub/deeper)
+hvm: no pin in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/sub/deeper
+rc=1
+--- hvm unpin --json (in p3/sub/deeper)
+{
+  "path": "<scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p3/.hermes-version",
+  "version": null,
+  "extends": null
+}
+rc=0
+--- hvm unpin --here (in p4/sub/deeper)
+hvm: no pin in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p4/sub/deeper
+rc=1
+--- hvm unpin --json (in p4/sub/deeper)
+{
+  "path": "<scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p4/.hermes-version",
+  "version": null,
+  "extends": "~/keys.txt"
+}
+rc=0
+--- hvm unpin --here (in p5/sub/deeper)
+hvm: no pin in <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/sub/deeper
+rc=1
+--- hvm unpin --json (in p5/sub/deeper)
+{
+  "path": "<scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/p5/.hermes-version",
+  "version": null,
+  "extends": null
+}
+rc=0
+--- hvm unpin --verbose (u1)
+removed <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/u1/.hermes-version, which extended ~/.hermes/.env
+rc=0
+--- hvm unpin --verbose (u2)
+removed <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/u2/.hermes-version, which named no valid version
+rc=0
+--- hvm unpin --verbose (u3)
+removed <scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/work/u3/.hermes-version, which pinned a version that is not installed here
+rc=0
+######## state files
+<scratchpad>/hvm-r1/verify-A1/sandbox/sec1a/home/.hvm/state/live.json
+{
+  "head": "9744e342811de108c2c35a287f092f7e319043e3",
+  "seen_at": 1796393778.2228994,
+  "version": "v0.23.4"
+}

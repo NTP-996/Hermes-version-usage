@@ -6,3 +6,5 @@ __pycache__/
 .ruff_cache/
 dashboard/dist/
 .coverage
+# unpacked spike evidence (spikes/*/records.tar.xz); keep only the archive in git
+spikes/*/records/

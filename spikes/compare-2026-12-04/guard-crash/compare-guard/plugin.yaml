@@ -1,0 +1,10 @@
+name: compare-guard
+version: "0.0.1"
+description: "Compare trial runs: blocks every tool outside the allow-list and records what a run did. Spike code."
+author: "hermes-version-usage"
+provides_hooks:
+  - pre_tool_call
+  - post_tool_call
+  - post_api_request
+  - api_request_error
+  - subagent_start
