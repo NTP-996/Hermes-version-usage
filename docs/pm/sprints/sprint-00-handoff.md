@@ -29,7 +29,8 @@ Sprint 00 closes when both stories are Done. The first Sprint Planning (01.1.2) 
 | 4. `CLAUDE.md` and the README | Standing orders; the README's "Project documents" section | `d2e2a01` |
 | 4a. Formats for EPIC-01 | The formats found in the owner's earlier projects, for the stories that start from them | `c2c6527` |
 | 5. Verification | The checks below; the cold-start review's findings fixed: privacy, rules and decision log, backlog and `TODO.md`, README, banners and hand-off notes, standards and registers | `0f1eae5`, `42304ec`, `cc0f8f7`, `2eb19e1`, `ad7e0f3`, `1a883db`, `8826707`, `bba178f`, `9c79651` |
-| 5a. Re-check of those fixes | Five fresh readers checked the fixes ("Re-check of the cold-start fixes" below); their findings fixed: the arrival steps and one table of downloads, readiness and dependencies, a figure that gave a count back, the decision log and registers, banners and notes, the refinements recorded as R-040 | `5cf788c`, `2cbb27c`, `da8f15d`, `3e79fe4`, `40d7fd1`, `3f80fa6`, `b49e7b2`, and this record |
+| 5a. Re-check of those fixes | Five fresh readers checked the fixes ("Re-check of the cold-start fixes" below); their findings fixed: the arrival steps and one table of downloads, readiness and dependencies, one more detail of the old machine, the decision log and registers, banners and notes, the refinements recorded as R-040 | `5cf788c`, `2cbb27c`, `da8f15d`, `3e79fe4`, `40d7fd1`, `3f80fa6`, `b49e7b2`, `0c45378` (the record) |
+| 5b. Final check of those fixes | Two fresh readers checked them ("Final check of the re-check's fixes" below); their findings fixed: tests never write to a live Hermes; no gate and no download before the owner's yes; the owner's install inside the session's step 4; the public facts table names only what was checked; the decision log, three status lines and the registers; the README's status table and a job banner | `0159ecd`, `ff6df16`, `1ccf6a7`, `3bfa731`, and this record |
 
 ## Daily Scrum
 
@@ -38,7 +39,7 @@ up in "Work done"; each session on the new machine adds its notes here.
 
 | Date | Start: next, and what blocks it | End: done (commits); next; blocked |
 |---|---|---|
-| 2026-12-05, old machine | Fix what the re-check of the cold-start fixes found; nothing blocks it | Done (row 5a); next: the hand-over message, then 01.1.4 and 01.1.1 on the new machine; blocked: the downloads wait for Q-023 |
+| 2026-12-05, old machine | Fix what the re-check of the cold-start fixes found, then what the final check found; nothing blocks it | Done (rows 5a and 5b); next: the hand-over message, then 01.1.4 and 01.1.1 on the new machine; blocked: the downloads wait for Q-023 |
 
 ## Differences from the approved plan
 
@@ -51,6 +52,7 @@ up in "Work done"; each session on the new machine adds its notes here.
   first message for the new session names both (R-037).
 - The cold-start review ran twice, and its findings led to calls R-032 to R-039 and questions Q-022 and Q-023.
 - Its fixes were checked again by five fresh readers; their findings led to call R-040 and to the fixes in row 5a.
+- Those fixes got a final check by two fresh readers; their findings led to the fixes in row 5b and extended R-040.
 - From `5cf788c` on, the commits made on the old machine carry the GitHub account name as author (R-035); the
   earlier ones carry the local user name (Q-021).
 
@@ -61,20 +63,20 @@ up in "Work done"; each session on the new machine adds its notes here.
 | 2026-12-05 | The independent privacy read failed in all seven agents on a usage limit | Resumed after the model was changed; all seven finished | RK-01 |
 | 2026-12-05 | Pushes happened before the privacy read finished | Fixed in the next commit; the old versions stay in history (Q-020) | RK-02 |
 | 2026-12-05 | The first cold-start review stopped in all seven agents on a usage limit; nothing was saved | Run again with four readers that wrote their findings to files as they went; the session ran the set-up and the id checks itself | RK-01 |
-| 2026-12-05 | The cold-start review's privacy reader found more personal details in pushed files, and the re-check found one more (a figure that gave a count back) | Fixed in `42304ec` and `da8f15d`; the public history keeps the old wording (Q-020) | RK-02 |
+| 2026-12-05 | The cold-start review's privacy reader found more personal details in pushed files, and the re-check found one more detail of the old machine | Fixed in `42304ec` and `da8f15d`; the public history keeps the old wording, and two fix messages point to it (Q-020) | RK-02 |
 | 2026-12-05 | On the fresh clone, `pnpm install --frozen-lockfile --offline` failed: one locked package was not in this machine's package store | Not downloaded (a download needs the owner's yes). The lockfile resolved, and `pnpm run check` passes on the working tree; in the clone it is unverified | RK-07 |
 
 ## Verification
 
 | Check | Result |
 |---|---|
-| The gates on the working tree, run again after the re-check's fixes | All pass: ruff check; ruff format check (81 files); mypy (100 source files); pytest 2,659 passed and 6 skipped (fish, elvish, pwsh not installed); `pnpm run check` (tsc, vitest with 46 tests, build) |
+| The gates on the working tree, run again after the final check's fixes | All pass: ruff check; ruff format check (81 files); mypy (100 source files); pytest 2,659 passed and 6 skipped (fish, elvish, pwsh not installed); `pnpm run check` (tsc, vitest with 46 tests, build) |
 | Pattern scan of every new and changed file | Only known false positives (an SSH remote, example paths and made-up test values) |
 | Independent privacy read of the carried material (7 readers) | 60 findings; the real ones fixed in `523171b`, the rest kept with reasons (R-031); history question Q-020 |
 | Path-derived keys and user-name fragments, in every tracked file and every unpacked run record | None left |
-| Cold-start review: fresh agents with only a clean clone of the pushed branch | Run twice (see Impediments). The second run's four readers (the rules and the readiness of the first stories; claims against the repository; privacy; the state of each track) reported about 100 findings, which were consolidated and fixed in `42304ec` to `8826707` (calls R-032 to R-039, questions Q-022 and Q-023). The re-check of those fixes has its own section below |
+| Cold-start review: fresh agents with only a clean clone of the pushed branch | Run twice (see Impediments). The second run's four readers (the rules and the readiness of the first stories; claims against the repository; privacy; the state of each track) reported about 100 findings, which were consolidated and fixed in `42304ec` to `8826707` (calls R-032 to R-039, questions Q-022 and Q-023). The re-check of those fixes and the final check of the re-check's fixes have their own sections below |
 | Set-up of a fresh clone, at `c2c6527`, by the checklist as it was before `cc0f8f7` (which copied the identity from the last commit) | Identity set in the repository; `uv sync --frozen --offline`; ruff, ruff format (81 files), mypy (100 files) and pytest (2,659 passed, 6 skipped: fish, elvish and pwsh not installed) pass. `pnpm install` could not run offline (Impediments) |
-| Id and link checks over every document, after the re-check's fixes | No duplicate or missing id: Q-001 to Q-023, D-001 to D-010, R-001 to R-040, RK-01 to RK-14, LL-01 to LL-08; 5 epics, 34 features, 121 stories. Every id reference and every relative link resolves |
+| Id and link checks over every document, after the final check's fixes | No duplicate or missing id: Q-001 to Q-023, D-001 to D-010, R-001 to R-040, RK-01 to RK-14, LL-01 to LL-08; 5 epics, 34 features, 121 stories. Every id reference and every relative link resolves |
 | Line coverage over `hvm`, `dashboard` and `plugin` | 95 % (3,308 statements, 181 missed), measured after the cold-start fixes; no code changed since |
 | Commit identity | From `5cf788c` on: author and committer are the GitHub account name with the no-reply address (R-035); every commit message scanned before its push |
 | Raw byte-order marks and bidi characters in tracked files | Only in two spike scripts, kept as evidence (LL-08) |
@@ -98,14 +100,41 @@ The high finding: the owner's answer to Q-019 would have gone into the public lo
 machine facts; its entry now says only what the answer allows or blocks (R-036). The medium ones: the arrival steps
 were out of order (the identity came after the first possible commit, and the owner's steps were mixed with the
 session's); 01.1.1 and 01.1.4 waited for each other; Q-023's list lacked downloads the checklist needs; 01.5.1 was
-Ready although Q-018 blocks it; the proposed Sprint Goal promised a hook Sprint 1 does not build; a load figure
-still gave a hardware count back; the coding standards claimed more shellchecking than the tests do; the lab
-scripts' comments understate what they write into the live checkout; a download rule still asked for a yes each
-time; the first stories lacked a first failing test and a privacy criterion, and 01.1.1 asked for a run with a shell
-missing; and story criteria had changed with no entry in the change log (now R-040). Every finding was fixed in row
-5a's commits, or answered there. The privacy reader also noted a test value in code with the shape of a common local
-path; it stays, because the hand-off changes no code. The lab scripts' comments are code too; the backlog and the
-banners say what the scripts really do (EPIC-05, feature 05.3).
+Ready although Q-018 blocks it; the proposed Sprint Goal promised a hook Sprint 1 does not build; a pushed file
+still held one more detail of the old machine; the coding standards claimed more shellchecking than the tests do;
+the lab scripts' comments understate what they write into the live checkout; a download rule still asked for a yes
+each time; the first stories lacked a first failing test and a privacy criterion, and 01.1.1 asked for a run with a
+shell missing; and story criteria had changed with no entry in the change log (now R-040). Row 5a's commits fixed or
+answered every finding, though the final check below found some of those fixes incomplete. The privacy reader also
+noted a test value in code with the shape of a common local path; it stays, because the hand-off changes no code.
+The lab scripts' comments are code too; the backlog and the banners say what the scripts really do (EPIC-05, feature
+05.3).
+
+## Final check of the re-check's fixes
+
+Two fresh agents, each with only a clean clone of `0c45378`, checked the re-check's fixes. One judged each of the
+re-check's findings, and each earlier finding the re-check had found only partly fixed, and read the whole diff for new
+problems. The other played the new session through the arrival, and read every added line and commit message for
+personal details. Each wrote its notes to a file as it went.
+
+| Reader | Earlier findings: fixed, partly fixed, answered | New findings: high, medium, low |
+|---|---|---|
+| The fixes (114 items) | 106, 4, 4 | 0, 1, 8 |
+| Cold start and privacy (the re-check's high and medium findings and its privacy note, judged again: 14 items) | 10, 2, 2 | 0, 2, 10 |
+
+The medium findings: the rule for a live Hermes let tests write into the plugin's data folder there, although the
+coding standards say tests never touch the real home (now only lab and trial runs leave results there, in the plugin's
+own data folder); before the owner's yes to the downloads, the arrival would have run gates that download (now no gate
+runs before the yes, and a documents-only commit names the gates as not run); and the public facts table invited raw
+values (its column is now "Checked", the push scan names the OS and its version, and the privacy read of the facts
+uses R-036). The partly fixed ones: R-040 lacked some refinements; the documents-only exception did not say when it
+ends; the README's status table disagreed with its text; nothing said why the scan patterns are not committed; and
+the owner's install came before the yes it needs. The low ones were small disagreements between documents (three
+status lines, the count of privacy slips, the start order in `CLAUDE.md`, when 01.1.4 is Done, 01.1.1's first failing
+test, a job banner that contradicted its script) and this record's claim that every re-check finding was fixed. Row
+5b's commits fixed them all, except two that only the owner can settle: one more pushed commit message says how the old
+detail could be worked out (now listed in Q-020), and one more commit before `5cf788c` carries the local user name
+(Q-021).
 
 ## On the new machine
 
