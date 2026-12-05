@@ -100,6 +100,8 @@ every session follows epic → feature → story.
 
 **First failing test:** a recorded dry run: the request "just fix this quickly" with no story is not built.
 
+**Format to start from:** `docs/handoff/2026-12-05/README.md`, "Formats found in the owner's earlier projects".
+
 ### 01.2.2 Commands for the Scrum events
 
 **Points** 3 · **Status** Ready · **Depends on** none · **Traces to** `docs/pm/plan.md`, "Scrum"
@@ -180,6 +182,8 @@ story id, so that every commit traces to a story.
 - Given bookkeeping (sprint file, backlog status), when committing with the scope `pm`, then it is accepted.
 
 **First failing test:** a commit with the message `fix stuff` succeeds today.
+
+**Format to start from:** `docs/handoff/2026-12-05/README.md`, "Formats found in the owner's earlier projects".
 
 ### 01.3.2 Identity and privacy checks on every commit
 
@@ -351,6 +355,8 @@ run by the same script names as the other languages, so that Rust work starts te
 - Given a crate from 01.6.2 with one test, when the gate runs, then the test runs; a clippy warning fails the gate.
 
 **First failing test:** the crate's first test, before its code.
+
+**Format to start from:** `docs/handoff/2026-12-05/README.md`, "Formats found in the owner's earlier projects".
 
 ### 01.6.4 Decision record: how binaries are built and reach a user's machine
 

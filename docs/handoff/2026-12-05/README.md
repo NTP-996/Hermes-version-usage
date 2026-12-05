@@ -110,6 +110,34 @@ the same way (`hermes-facts/`, `workflows/hermes-facts.md`).
   repository's own public GitHub Actions, with a build attestation. The rules that bear on listing this plugin are
   in EPIC-05.
 
+## Formats found in the owner's earlier projects
+
+The owner's other projects on the old machine already used most of the way of working adopted here. Only their
+formats were reused; the projects are not named, and the new machine may not have them. What EPIC-01 can start
+from:
+
+- **Backlog:** one file per epic (`EPIC-NN-<name>.md`), story ids `NN.F.S`, and commits that cite the story id.
+- **A gate skill** (story 01.2.1): a project skill that runs before any implementation code is written, scaffolded
+  or changed, also on requests to "just quickly" change something. It confirms the work is a Ready story under a
+  feature and an epic, and that a change of scope is logged first.
+- **`CLAUDE.md` as a one-page index of standing orders**, with the precedence of the standards stated, and `verify`
+  commands that run the checks (story 01.2.3).
+- **Process:** Definition of Ready and Done; a decision log; ADRs with a status; PMBOK tailored for one person, with
+  role hats and one home per fact.
+- **Rust with Husky** (stories 01.3.1 to 01.3.4, 01.6.1), from an earlier Rust project:
+  - `rust-toolchain.toml`: a pinned channel; components rustfmt, clippy, rust-src and rust-analyzer; profile
+    minimal.
+  - `rustfmt.toml`: edition 2024, `max_width` 100, Unix newlines. The owner's global standards show edition 2021;
+    story 01.6.1 settles which one applies.
+  - `clippy.toml`: an `msrv`, and a cognitive-complexity threshold of 25.
+  - `.husky/pre-commit`: fast checks only (`cargo fmt --check`, and lint-staged for the frontend files).
+  - `.husky/pre-push`: the full gate: fmt, clippy with `-D warnings`, `cargo test --lib --bins`, and the frontend
+    checks.
+  - `package.json`: `"prepare": "husky"`, the lint and test scripts that the hooks call, a lint-staged block, and
+    the Volta pins.
+
+No earlier project used Scrum sprints or conda: those two parts are new here.
+
 ## What is in this folder
 
 | Path | What it is |
