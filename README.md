@@ -7,8 +7,9 @@ and MCP servers change what a model does. This plugin runs your prompt through y
 Hermes versions you pick, lets you rate the answers without knowing which is which, and shows what each one
 cost in time, tokens and money.
 
-> **Status.** The comparison described here ("Compare") is being built. The token panel and the Version lab
-> work today. See [Status](#status) for what you get if you install now.
+> **Status.** The comparison described here ("Compare") is designed; its build resumes after the project's
+> workspace is rebuilt. The token panel and the Version lab work today. See [Status](#status) for what you get
+> if you install now.
 
 ## How it works
 
@@ -71,7 +72,7 @@ Design: [`docs/design/2026-12-04-compare-design.md`](docs/design/2026-12-04-comp
 |---|---|
 | Tokens by Hermes version (panel on the Analytics page) | Works today |
 | Version lab (fixed test prompts on side-by-side installs) | Works today; Compare will replace it |
-| Compare: prompt, trial runs, blind rating, reveal | In progress |
+| Compare: prompt, trial runs, blind rating, reveal | Designed; paused until the workspace is rebuilt |
 | Views across prompts: charts, filters, data table | Planned |
 
 Further out: dashboards for cost and speed, and a version manager for Hermes.
@@ -169,3 +170,18 @@ the Plugins page's rescan.
 
 Changes are written test-first; the checks above must pass, and commit messages follow
 [Conventional Commits](https://www.conventionalcommits.org/).
+
+## Project documents
+
+The project is run with Scrum and PMBOK 8, tailored for one owner. Work is broken down epic → feature → user
+story, and no code is written before its story is Ready.
+
+| Document | What it holds |
+|---|---|
+| [`CLAUDE.md`](CLAUDE.md) | Standing orders for Claude Code sessions: the gate, the commands, what is never done |
+| [`TODO.md`](TODO.md) | The order of work and what waits for the owner |
+| [`docs/pm/`](docs/pm/) | Charter, plan, backlog, sprints, Definition of Ready and Done, decision log, risks, lessons, checklists |
+| [`docs/adr/`](docs/adr/), [`docs/coding-standards.md`](docs/coding-standards.md) | The workspace standards and the coding rules |
+| [`docs/design/`](docs/design/), [`docs/superpowers/plans/`](docs/superpowers/plans/) | Designs, and the implementation plans built from them |
+| [`docs/handoff/2026-12-05/`](docs/handoff/2026-12-05/) | The state of the work when the project moved to another machine |
+| [`spikes/`](spikes/) | Throwaway code kept as evidence for the designs |
