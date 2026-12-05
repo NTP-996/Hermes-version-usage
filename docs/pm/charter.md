@@ -48,9 +48,10 @@ its tooling and its process documents.
 usual context to the model's provider, as normal Hermes use does, and nothing else leaves the machine); hosting a
 service; Windows before hvm R5 designs it; switching Hermes versions from the dashboard before hvm R3.
 
-**Constraints:** the live Hermes is never touched by tests, lab or trial runs; nothing personal goes into the
-public repository; Python only where Hermes loads code into its own process; Rust for the rest, TypeScript for the
-UI (ADR-001).
+**Constraints:** tests, lab runs and trial runs never write to the live Hermes outside the plugin's own data folder
+(where the Version lab keeps its results; the lab's install and remove scripts write git metadata into the live
+checkout, only with the owner's yes); nothing personal goes into the public repository; Python only where Hermes
+loads code into its own process; Rust for the rest, TypeScript for the UI (ADR-001).
 
 **Assumptions:** Hermes keeps its plugin interfaces between minor versions, checked per version; the owner is
 available for Sprint Planning and Sprint Review each week.
@@ -61,23 +62,24 @@ Targets are set by the owner at Sprint Planning; none is invented here.
 
 | Milestone | Done when | Target | Actual |
 |---|---|---|---|
-| MS0 Hand-off | The repository alone lets a new session continue (`docs/pm/sprints/sprint-00-handoff.md`) | 2026-12-05 | |
+| MS0 Hand-off | The repository alone lets a new session continue (`docs/pm/sprints/sprint-00-handoff.md`) | 2026-12-05 for the documents; the arrival on the new machine closes it (R-037) | |
 | MS1 Workspace ready | EPIC-01 done | | |
 | MS2 hvm R1 accepted | EPIC-02 features 02.1 to 02.4 | | |
 | MS3 Compare C1 accepted | EPIC-03 features 03.1 to 03.7 (D-006 puts models behind a sign-in in C1) | | |
 | MS4 Compare C2 and C3 accepted | EPIC-03 features 03.8 and 03.9 | | |
-| MS5 Cost & speed M1 to M3 accepted | EPIC-04 | | |
+| MS5 Cost & speed M1 to M3 accepted | EPIC-04 features 04.1 to 04.4 | | |
 | MS6 hvm R0 rehearsed, R2 to R5 accepted | EPIC-02 features 02.5 to 02.9 | | |
 | MS7 Public release | EPIC-05 feature 05.4 | | |
 
-Milestones are named MS so that they are not confused with Cost & speed's releases M1 to M3. The order after MS1
-is the owner's (`docs/pm/change-log.md`, D-007 and Q-004).
+EPIC-04 feature 04.5 (optional checks on saved prompts) and EPIC-05 features 05.1 to 05.3 run alongside and belong
+to no milestone. Milestones are named MS so that they are not confused with Cost & speed's releases M1 to M3. The
+order after MS1 is the owner's (`docs/pm/change-log.md`, D-007 and Q-004).
 
 ## 5. High-level risks
 
 The register is `docs/pm/risks.md`. The largest at chartering: usage limits cut off long jobs (it happened again
-and again: RK-01 holds the count); personal details reach the public repository (it happened once, Q-020); the Rust port delays Compare,
-which carries the value; Compare's safety model has an unverified finding rated high.
+and again: RK-01 holds the count); personal details reach the public repository (it happened twice: Q-020, R-032);
+the Rust port delays Compare, which carries the value; Compare's safety model has an unverified finding rated high.
 
 ## 6. Stakeholders
 
