@@ -7,9 +7,11 @@
 > no JavaScript files). Before running it again, fix the paths: placeholders such as `<repo>`,
 > `<scratchpad>` and `/home/user` stand for folders of the machine it was written on.
 > It starts 8 agents (one per group and one for the documents), under the limit of fewer than 10. Jobs like it
-> were cut off by usage limits again and again (RK-01). Its agents keep writing to their scratch folders as they go
-> (its rules forbid writes to the repository); the session copies their results into the repository as soon as the
-> job ends or stops.
+> were cut off by usage limits again and again (RK-01), and as written its agents return their verdicts only when
+> they finish, so a cut-off run loses every verdict not yet returned. Before running it again (story 02.2.1), add to
+> each agent's prompt: append each verdict to a file in your scratch folder as soon as you have it. The session
+> copies those files into the repository and commits them while the job runs, and as soon as it stops (the job's
+> rules forbid its agents to write to the repository).
 > The briefs it reads are now `docs/handoff/2026-12-05/hvm-r1/brief-A.md` to `brief-C.md`. The findings files,
 > the pre-fix snapshot and the reproduction scripts it names were lost; `hvm-r1/review-findings.md` holds the
 > findings in full.
