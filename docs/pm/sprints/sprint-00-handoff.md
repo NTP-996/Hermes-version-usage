@@ -30,7 +30,8 @@ Sprint 00 closes when both stories are Done. The first Sprint Planning (01.1.2) 
 | 4a. Formats for EPIC-01 | The formats found in the owner's earlier projects, for the stories that start from them | `c2c6527` |
 | 5. Verification | The checks below; the cold-start review's findings fixed: privacy, rules and decision log, backlog and `TODO.md`, README, banners and hand-off notes, standards and registers | `0f1eae5`, `42304ec`, `cc0f8f7`, `2eb19e1`, `ad7e0f3`, `1a883db`, `8826707`, `bba178f`, `9c79651` |
 | 5a. Re-check of those fixes | Five fresh readers checked the fixes ("Re-check of the cold-start fixes" below); their findings fixed: the arrival steps and one table of downloads, readiness and dependencies, one more detail of the old machine, the decision log and registers, banners and notes, the refinements recorded as R-040 | `5cf788c`, `2cbb27c`, `da8f15d`, `3e79fe4`, `40d7fd1`, `3f80fa6`, `b49e7b2`, `0c45378` (the record) |
-| 5b. Final check of those fixes | Two fresh readers checked them ("Final check of the re-check's fixes" below); their findings fixed: tests never write to a live Hermes; no gate and no download before the owner's yes; the owner's install inside the session's step 4; the public facts table names only what was checked; the decision log, three status lines and the registers; the README's status table and a job banner | `0159ecd`, `ff6df16`, `1ccf6a7`, `3bfa731`, and this record |
+| 5b. Final check of those fixes | Two fresh readers checked them ("Final check of the re-check's fixes" below); their findings fixed: tests never write to a live Hermes; no gate and no download before the owner's yes; the owner's install inside the session's step 4; the public facts table names only what was checked; the decision log, three status lines and the registers; the README's status table and a job banner | `0159ecd`, `ff6df16`, `1ccf6a7`, `3bfa731`, `8a6a018` (the record) |
+| 5c. Check of those fixes | Two more fresh readers checked them (end of "Final check of the re-check's fixes" below); their findings fixed: the push scan stays the session's own after 01.3.2, where fish, elvish and pwsh must be installed, the failure cases in the arrival's record, the Definition of Done for stories without code, 01.3.4's dependency, Q-022 and LL-06, a complete R-040, and the re-verify job's banner | `1f14677`, `63082ca`, `6a267fd`, and this record |
 
 ## Daily Scrum
 
@@ -39,7 +40,7 @@ up in "Work done"; each session on the new machine adds its notes here.
 
 | Date | Start: next, and what blocks it | End: done (commits); next; blocked |
 |---|---|---|
-| 2026-12-05, old machine | Fix what the re-check of the cold-start fixes found, then what the final check found; nothing blocks it | Done (rows 5a and 5b); next: the hand-over message, then 01.1.4 and 01.1.1 on the new machine; blocked: the downloads wait for Q-023 |
+| 2026-12-05, old machine | Fix what the re-check of the cold-start fixes found, then what the final check and its check found; nothing blocks it | Done (rows 5a to 5c); next: the hand-over message, then 01.1.4 and 01.1.1 on the new machine; blocked: the downloads wait for Q-023 |
 
 ## Differences from the approved plan
 
@@ -53,6 +54,7 @@ up in "Work done"; each session on the new machine adds its notes here.
 - The cold-start review ran twice, and its findings led to calls R-032 to R-039 and questions Q-022 and Q-023.
 - Its fixes were checked again by five fresh readers; their findings led to call R-040 and to the fixes in row 5a.
 - Those fixes got a final check by two fresh readers; their findings led to the fixes in row 5b and extended R-040.
+- A check of row 5b's fixes by two more fresh readers led to the fixes in row 5c.
 - From `5cf788c` on, the commits made on the old machine carry the GitHub account name as author (R-035); the
   earlier ones carry the local user name (Q-021).
 
@@ -135,6 +137,16 @@ test, a job banner that contradicted its script) and this record's claim that ev
 5b's commits fixed them all, except two that only the owner can settle: one more pushed commit message says how the old
 detail could be worked out (now listed in Q-020), and one more commit before `5cf788c` carries the local user name
 (Q-021).
+
+Two more fresh agents then checked row 5b's fixes on a clean clone of `8a6a018`, in the same two roles. The fixes
+reader judged all 27 items (the 21 new findings and the 6 partly fixed ones): 24 fixed, 3 answered. The cold-start
+and privacy reader judged the 17 items named above again: 15 fixed, 2 answered (the two only the owner can settle),
+and found nothing to report in the added lines and commit messages. No high or medium finding; 8 low ones: the push
+scan read as if it ended once 01.3.2's hook exists; the shell tests find fish, elvish and pwsh only in `/usr/bin` and
+`/bin`; the Definition of Done did not say what evidence a story without code gives; 01.3.4's status left out
+01.3.1; Q-022 and LL-06 still put the shells in 01.1.4 (both readers found this); R-040 still lacked some
+refinements and missed one commit; and the re-verify job's banner promised saved verdicts that its agents do not
+save. Row 5c's commits fixed them all.
 
 ## On the new machine
 
