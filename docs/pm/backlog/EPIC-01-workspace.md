@@ -9,7 +9,8 @@ only where Hermes needs it and on Miniconda, Rust foundations, and CI that runs 
 **Done when:** every story below is Done and Accepted, `docs/coding-standards.md` has no "target" row left that
 this epic owns, and a fresh clone passes `pnpm run gate:push` on a machine set up from the checklist alone.
 
-The order is in `TODO.md`. Ids are not order: 01.1.4, 01.3.5 and 01.7.5 were added after the approved list (R-027).
+The order is in `TODO.md`. Ids are not order: 01.1.4, 01.3.5 and 01.7.5 were added after the approved list (R-027),
+and 01.1.5 at the owner's request (D-011).
 
 **Risk to a live Hermes, for every story below:** none. They change the repository and the tools on the machine,
 never a Hermes home; a story that finds it must go near a live Hermes stops and asks the owner.
@@ -111,6 +112,38 @@ so that we know which epics can run on it. The shells are installed and checked 
   before (RK-02).
 
 **First failing test:** the table under "On the new machine" in `sprint-00-handoff.md` is empty today.
+
+### 01.1.5 No detail of the owner's set-up in `main`'s current documents
+
+**Points** 1 · **Status** Ready after Q-020 and Q-022 · **Depends on** Q-020, Q-022 (01.1.3 may close it first) ·
+**Traces to** D-011; Q-020; `sprint-00-handoff.md`, "Final verification"; RK-02; R-041
+
+As the owner, I want GitHub's default branch to show no detail of my set-up in its current files, so that a visitor
+learns nothing about my machine from `main` while `hvm-r1` waits to reach it.
+
+- Given `main`'s lab design and lab plan (`docs/design/2026-12-02-version-lab-design.md`,
+  `docs/superpowers/plans/2026-12-02-version-lab.md`), when each place in them that `9913b85` and `9764148`
+  reworded on `hvm-r1` is compared with `main`'s, then both branches read the same, word for word, so that
+  01.1.3's merge does not conflict there. Both branches hold the same install script, which gives every version
+  its own copy, so the new wording is true on `main` too.
+- Given the owner's answer to Q-022, when it rules out hardware details, then no current document on either branch
+  says what hardware the old machine had, with the same wording on both branches; when it allows them, the record
+  says so.
+- Given the fix, when it is made, then it is one commit on a new branch from `origin/main` that changes only the
+  documents of criteria 1 and 2 (an edit to `main`'s README conflicts with 01.1.3's merge: take `hvm-r1`'s side
+  there), its message names the kind of detail and never how to work it out, and it passed the scan in "Before
+  a push".
+- Given that branch, when it is pushed and merged, then the owner's yes to both is in the change log before the
+  story is pulled: a decision that, for this one commit, sets aside `CLAUDE.md`'s "commit on `hvm-r1`" and R-015 (a
+  change request after the first baseline); the owner opens or merges the pull request, and the session never
+  pushes to `main` itself.
+- Given 01.1.3 brings `hvm-r1` to `main` first, when that merge is done, then this story closes with the merge as
+  its evidence, once any hardware wording that Q-022 rules out is fixed on `hvm-r1`.
+- Given the owner would rather wait for 01.1.3, or keep the detail on `main`, when they say so, then that is a
+  decision (D-) and the story is Dropped, with the reason.
+
+**First failing test:** the places that `9913b85` and `9764148` reworded on `hvm-r1` read differently on
+`origin/main` today (three places in two files).
 
 ## Feature 01.2: Scrum in the workspace
 

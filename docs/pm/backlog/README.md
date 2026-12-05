@@ -13,7 +13,7 @@ possible to build well.
 
 | Epic | What it delivers | Stories | Points | State on 2026-12-05 |
 |---|---|---|---|---|
-| [EPIC-01](EPIC-01-workspace.md) Workspace and way of working | The project runs anywhere from a clone, with Scrum, hooks for test-first work, TypeScript only, Rust foundations, Miniconda and CI | 28, written in full | 63 | Not started; first in the order |
+| [EPIC-01](EPIC-01-workspace.md) Workspace and way of working | The project runs anywhere from a clone, with Scrum, hooks for test-first work, TypeScript only, Rust foundations, Miniconda and CI | 29, written in full | 64 | Not started; first in the order |
 | [EPIC-02](EPIC-02-hvm.md) hvm version manager | Pins per folder, isolated installs, a live switch that can always go back | Feature level | | R1 built in Python, not re-checked, not accepted; paused |
 | [EPIC-03](EPIC-03-compare.md) Compare | A prompt run through the user's own setup on chosen models and versions, rated blind | Feature level | | Designed and spiked; review cut off; paused |
 | [EPIC-04](EPIC-04-cost-speed.md) Cost & speed | Exact cost and speed by version and model, with error bars and recommendations | Feature level | | Designed; M1 plan not reviewed; paused |

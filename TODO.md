@@ -20,11 +20,12 @@ which the owner installs the system packages (step 4).
 
 **Sprint 1 is not planned yet.** The first Sprint Planning (story 01.1.2) starts from this proposal:
 
-- **Sprint Goal (proposed):** the questions that block the work are answered, the trunk is in order, every commit
-  traces to a story and passes the identity and privacy checks, and CI runs the full gate (`pnpm run gate:push`) on
-  every push. The hooks that run the checks locally follow in the next sprint (01.3.3, 01.3.4).
-- **Stories (12 points):** 01.1.2 (1) · 01.1.3 (2) · 01.3.5 (1) · 01.2.1 (1) · 01.3.1 (2) · 01.3.2 (2) ·
-  01.7.1 (3).
+- **Sprint Goal (proposed):** the questions that block the work are answered, the trunk is in order and `main`
+  shows no detail of the owner's set-up, every commit traces to a story and passes the identity and privacy checks,
+  and CI runs the full gate (`pnpm run gate:push`) on every push. The hooks that run the checks locally follow in
+  the next sprint (01.3.3, 01.3.4).
+- **Stories (13 points):** 01.1.2 (1) · 01.1.3 (2) · 01.1.5 (1; closed by 01.1.3 if that brings `hvm-r1` to `main`
+  first) · 01.3.5 (1) · 01.2.1 (1) · 01.3.1 (2) · 01.3.2 (2) · 01.7.1 (3).
 - **Stretch:** 01.5.1 (3), if the owner answers Q-018 at Sprint Planning, so that its decision record has time
   for the owner's review.
 - **Usage budget (proposed):** workflows under 10 agents; one long job at a time; every job writes its results into
@@ -59,13 +60,13 @@ public release.
 In the order they are needed. The questions themselves, with recommendations: `docs/pm/change-log.md`.
 
 1. **For the arrival:** Q-023 (one yes for the downloads) · Q-021 (the name on commits, R-035 until then; and the
-   UTC offset in commit dates) · Q-022 (what may be said about a machine; R-036 until then).
+   UTC offset in commit dates) · Q-022 (what may be said about a machine; R-036 until then; 01.1.5 needs it too).
 2. **For Sprint 1, at Sprint Planning:** Q-013 (sign the charter) · Q-014 (sprint length) · Q-015 (the trunk) ·
-   Q-019 (the machine, from 01.1.4's record) · Q-018 (only for the stretch story 01.5.1).
+   Q-020 (the public history, and `main`'s current documents for 01.1.5; any time before) · Q-019 (the machine,
+   from 01.1.4's record) · Q-018 (only for the stretch story 01.5.1).
 3. **For the rest of EPIC-01:** Q-003 (hvm's name) · Q-016 (functional style in Rust and Python) · Q-017
    (JavaScript exemptions) · Q-001 (freeze the Python R1).
 4. **For the epics after it:** Q-002 · Q-004 · Q-005 · Q-006 · Q-007 · Q-008 · Q-009 · Q-010 · Q-011 · Q-012.
-5. **Any time:** Q-020 (what the public history still holds).
 
 ## Paused
 
