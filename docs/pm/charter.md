@@ -77,9 +77,10 @@ order after MS1 is the owner's (`docs/pm/change-log.md`, D-007 and Q-004).
 
 ## 5. High-level risks
 
-The register is `docs/pm/risks.md`. The largest at chartering: usage limits cut off long jobs (it happened again
-and again: RK-01 holds the count); personal details reach the public repository (it happened twice: Q-020, R-032);
-the Rust port delays Compare, which carries the value; Compare's safety model has an unverified finding rated high.
+The register is `docs/pm/risks.md`. The largest at chartering: usage limits cut off long jobs (it happened again and
+again: RK-01 holds the count); personal details reach the public repository (it happened three times: Q-020, R-032,
+`da8f15d`); the Rust port delays Compare, which carries the value; Compare's safety model has an unverified finding
+rated high.
 
 ## 6. Stakeholders
 

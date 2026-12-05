@@ -242,7 +242,8 @@ by mistake.
 
 ### 01.3.3 On commit: fast checks of the staged files
 
-**Points** 3 · **Status** Ready after 01.3.1 · **Depends on** 01.3.1, 01.3.5 · **Traces to** ADR-001; RK-10
+**Points** 3 · **Status** Ready after 01.3.1 and 01.3.5 · **Depends on** 01.3.1, 01.3.5 · **Traces to** ADR-001;
+RK-10
 
 As a developer, I want the commit hook to check formatting, lint and types of the staged files and run the tests
 related to them, per language, in under five seconds warm, so that mistakes are caught at the commit without
@@ -351,8 +352,8 @@ Rust, and how the remaining Python calls Rust, so that every later plan builds o
 
 ### 01.5.2 A Miniconda environment replaces uv and `.venv`
 
-**Points** 3 · **Status** Ready after 01.5.1 and Q-023 · **Depends on** 01.3.5, 01.5.1, Q-023 · **Traces to** D-009 ("I want
-miniconda instead of venv")
+**Points** 3 · **Status** Ready after 01.3.5, 01.5.1 and Q-023 · **Depends on** 01.3.5, 01.5.1, Q-023 ·
+**Traces to** D-009 ("I want miniconda instead of venv")
 
 As the owner, I want the Python tools to come from a Miniconda environment defined in the repository, so that
 Python work follows my standard.
@@ -385,8 +386,8 @@ types and the functional rules for Rust, so that every crate is built the same w
 
 ### 01.6.1 A Cargo workspace in the gate
 
-**Points** 3 · **Status** Ready after 01.6.2 and Q-023 · **Depends on** 01.6.2, 01.3.5, Q-023 · **Traces to** ADR-001 (Rust
-toolchain row)
+**Points** 3 · **Status** Ready after 01.3.5, 01.6.2 and Q-023 · **Depends on** 01.6.2, 01.3.5, Q-023 ·
+**Traces to** ADR-001 (Rust toolchain row)
 
 As a developer, I want a Cargo workspace with a pinned toolchain, formatter, lints, tests, coverage and an audit,
 run by the same script names as the other languages, so that Rust work starts test-first with the gates in place.
