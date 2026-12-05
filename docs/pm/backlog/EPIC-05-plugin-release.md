@@ -38,6 +38,12 @@ comments say the live install is not touched; in fact `lab-install.sh` fetches t
 registers worktrees there, and `lab-remove.sh` deletes the worktree records but not the tags (README, "Version
 lab"). Read the README, not the comments, before running them.
 
+The lab's only measured result, for 05.3.1 (2026-12-02; two runs per prompt; the lab's local 3B model; the `file`
+toolset): the fixed overhead per call was 2,897 tokens on v0.23.4 and v0.23.5 and 2,872 on v0.23.6, and search
+stayed flat; the larger "read a file" counts came from the small model wandering in one run each, not from Hermes.
+The raw results (the plugin's run records and each lab home's database) were on the old machine only: rebuilding
+the lab installs does not bring them back. This summary is what the repository keeps.
+
 ## Feature 05.4: Licence, name and listing
 
 | Id | Story | Value | Size | Depends on |

@@ -84,10 +84,10 @@ Starting point: `docs/handoff/2026-12-05/hvm-r0/` and `docs/superpowers/plans/20
 | Id | Story | Value | Size | Depends on |
 |---|---|---|---|---|
 | 02.7.1 | Choose a code-only switch only when the stores' schemas match (compare the schema itself; `schema_version` once stayed the same across a breaking change) | No switch onto a store the code cannot read | ~3 | 02.5.3 |
-| 02.7.2 | Agree an interface with Hermes' own updater (its update lock, its record of installs, adopting drift) | hvm and `hermes update` never fight | ~3 | 02.5.3 |
+| 02.7.2 | Agree an interface with Hermes' own updater (its update lock, its record of installs, adopting drift). First check whether Hermes' pull request #157030, an opt-in, code-only `hermes update --rollback` (open on 2026-12-02), has landed: it changes what hvm must do | hvm and `hermes update` never fight | ~3 | 02.5.3 |
 | 02.7.3 | A switch that reverts unless confirmed | A bad switch undoes itself | ~3 | 02.7.1 |
 | 02.7.4 | Decide whether live switching stays in the command line only, or also in the dashboard as designed | The dashboard goes down during a switch when the gateway serves it | ~1 | owner |
-| 02.7.5 | The live switch itself, by the rehearsed recipe, with the owner's go-ahead before it touches a live install | | ~5 | 02.7.1 to 02.7.3 |
+| 02.7.5 | The live switch itself, by the rehearsed recipe, with the owner's go-ahead before it touches a live install. After the switch: one real agent turn whose answer must echo a random token, and a check that the messaging platforms reconnect (the strongest post-update checks the research on similar tools found) | A switch is proved by Hermes answering, not only by its health check | ~5 | 02.7.1 to 02.7.3 |
 
 ## Feature 02.8: R4, restore points
 
