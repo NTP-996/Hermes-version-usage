@@ -39,7 +39,7 @@
 
 **Files:** Create `scripts/lab-install.sh`, `scripts/lab-remove.sh`, `lab/config.yaml` (minimal home config), `lab/fixtures/` (test files).
 
-- [ ] Write `lab-install.sh`: for v0.23.5/v0.23.6 `git -C ~/.hermes/hermes-agent worktree add --detach ~/.hermes-lab/<v>/code <v>`; launcher = live `.hermes/bin/hermes` with the root path replaced; homes from `lab/config.yaml`; `<v>/hermes` wrapper exporting `HERMES_HOME`; fixtures copied to `~/.hermes-lab/fixtures`.
+- [ ] Write `lab-install.sh`: for every version, `git -C ~/.hermes/hermes-agent worktree add --detach ~/.hermes-lab/<v>/code <v>`; launcher = live `.hermes/bin/hermes` with the root path replaced; homes from `lab/config.yaml`; `<v>/hermes` wrapper exporting `HERMES_HOME`; fixtures copied to `~/.hermes-lab/fixtures`.
 - [ ] Run it; verify: `~/.hermes-lab/<v>/hermes --version` prints each version; `git -C ~/.hermes/hermes-agent status --short` empty; `~/.local/bin/hermes` unchanged (md5); `~/.hermes/config.yaml` unchanged (md5).
 - [ ] Smoke: one `plain` one-shot per version succeeds; its session lands in the lab home's `state.db`, not in `~/.hermes/state.db`; no lab gateway left running afterwards (idle exit).
 
