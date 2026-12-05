@@ -120,8 +120,9 @@ Hermes does not support downgrading a live install).
 - Test prompts: a plain question (each version's fixed overhead: system prompt + tool list), reading a file,
   searching a folder; two runs each on the local model `local/qwen2.5-3b-64k`, served by Ollama at
   `127.0.0.1:11434` (about 10-15 minutes per version on a CPU). The model name is fixed in
-  `dashboard/lab_runner.py` and `lab/config.yaml`; how that model was built is not recorded. They name files relative to the fixtures folder the runs start in, because a 3B model garbles long
-  absolute paths and the comparison would then measure its typos.
+  `dashboard/lab_runner.py` and `lab/config.yaml`; how it was built: `docs/pm/checklists.md`, "New machine",
+  step 6. The prompts name files relative to the fixtures folder the runs start in, because a 3B model garbles
+  long absolute paths and the comparison would then measure its typos.
   Results: `~/.hermes/plugin-data/version-usage/lab/<version>/runs.jsonl`.
 - Compare only runs of the same prompts: after changing them, move every version's `runs.jsonl` aside and run
   each version again.

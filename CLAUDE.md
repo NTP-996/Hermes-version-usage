@@ -90,6 +90,8 @@ TypeScript coverage is not measured until story 01.4.4.
   with the owner's yes); run hvm, its shim, its installer or `hvm setup` against a real home; run Hermes'
   `setup-hermes.sh`; `hermes gateway stop`; kill processes by name or with `pkill -f`; use `--yolo` or `-z`.
 - Weaken, skip or switch off a gate or hook, or say "fixed" or "passes" without running the check again.
+- Work around a refused permission, or set up a job that runs unattended after the session (a timer, a cron
+  entry): the owner sets those up.
 - Build from a paused design or plan (each carries a banner) before its epic says so.
 - Copy Claude Code settings files from another machine or folder.
 

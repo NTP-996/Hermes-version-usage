@@ -19,6 +19,12 @@ table, its Daily Scrum notes and the section "On the new machine".
 - C. Start Claude Code in the repository root, not in a parent folder. Never copy Claude Code settings files from
   another machine or folder: their permission entries can hold secrets.
 
+**Optional, as the owner wants:** the GitHub CLI, signed in by the owner (`gh auth login`), if the session should
+open pull requests (01.1.3 may use one) or read CI runs (01.7.1); the owner's global Claude Code instructions (the
+user-level `CLAUDE.md`), copied as an instructions file only (ADR-001 records what this project takes from them);
+and the names only the owner knows, for the push scan's pattern list in `.local/`: the owner's other projects and
+the similar projects ("Before a push", item 1).
+
 **The session, in this order** (the owner answers in steps 1 to 3 and installs the system packages in step 4):
 
 1. **Check the clone and set the commit identity**, before anything is written: `git remote -v` names
@@ -58,8 +64,11 @@ table, its Daily Scrum notes and the section "On the new machine".
    live Hermes, the owner's yes for each download, and the owner's yes for writing into the live checkout's git
    (the script fetches tags and adds worktree records there; the remove script deletes the worktree records, not
    the tags): run "Working near a live Hermes" first. The lab's model, `local/qwen2.5-3b-64k` served by Ollama at
-   `127.0.0.1:11434`, is hard-coded (`dashboard/lab_runner.py`, `lab/config.yaml`) and defined nowhere in the
-   repository.
+   `127.0.0.1:11434`, is hard-coded (`dashboard/lab_runner.py`, `lab/config.yaml`). On the old machine it was an
+   Ollama model derived from the public `qwen2.5:3b` with `num_ctx 65536`, because Hermes would not take a context
+   window under 64k there (not checked against Hermes' source: check that first, and whether Hermes' own
+   context-length setting makes the derived model unnecessary). Ollama still ran it at the 32k it was trained for
+   (EPIC-03, notes on local models).
 
 ### Downloads (Q-023)
 
@@ -132,7 +141,8 @@ skip.
    work it out.
 3. Material carried in from outside the repository, and a machine's facts (story 01.1.4), also get an independent
    privacy read before the push: a fresh agent with the list above and R-036.
-4. Push the current branch. Never `main`, never `--force`. At least every 30 minutes while working.
+4. Push the current branch. Never `main`, never `--force`. At least every 30 minutes while working: check the time
+   (`date`) at each larger step, because a reminder scheduled in the session fires only while the session waits.
 
 ## Session end
 
