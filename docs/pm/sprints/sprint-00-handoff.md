@@ -12,7 +12,7 @@ put it in todo list, or backlog").
 
 | Item | Points | Status | Evidence |
 |---|---|---|---|
-| The hand-off plan (D-010), steps 1 to 6 | | Steps 1 to 5 done on the old machine; step 6 is the hand-over message to the owner | "Work done", "Verification" |
+| The hand-off plan (D-010), steps 1 to 6 | | Done on the old machine; step 6 was the hand-over message to the owner | "Work done", "Verification" |
 | 01.1.4 Record the machine's facts | 1 | Ready; on the new machine (R-037), marked Done once step 4's gates pass | "On the new machine" |
 | 01.1.1 Set the machine up from the checklist and get every check green | 2 | Ready after Q-023; done on the new machine, after 01.1.4 | "On the new machine" |
 
@@ -34,6 +34,7 @@ Sprint 00 closes when both stories are Done. The first Sprint Planning (01.1.2) 
 | 5c. Check of those fixes | Two more fresh readers checked them (end of "Final check of the re-check's fixes" below); their findings fixed: the push scan stays the session's own after 01.3.2, where fish, elvish and pwsh must be installed, the failure cases in the arrival's record, the Definition of Done for stories without code, 01.3.4's dependency, Q-022 and LL-06, a complete R-040, and the re-verify job's banner | `1f14677`, `63082ca`, `6a267fd`, `fbde5b8` (the record) |
 | 5d. Last check | One fresh reader checked row 5c's fixes (end of "Final check of the re-check's fixes" below); its two findings fixed: R-040's clause on 03.1.1 and 03.2.1, and the record's line for failure cases | `8785e65`, `2ee184e` (the record) |
 | 5e. Final verification | A fresh clone from GitHub, and the session's private notes compared with the repository ("Final verification" below); what they found fixed: one detail of the owner's set-up in two files, Q-020 also covers `main`, notes only the old machine held (02.7.2, 02.7.5, EPIC-03, feature 05.3; R-040), optional owner steps, the lab model's recipe, the clock check for the 30-minute push, unattended jobs, and the cause of pnpm's offline failure | `9913b85`, `d7e0462`, `fac129c`, `357c847`, `9764148`, and this record |
+| 6. The hand-over | The commands for the new machine and the first message for the new session, given to the owner (as in `docs/pm/checklists.md`, "New machine", and `TODO.md`); at the owner's request after it, the loose end the final verification left became story 01.1.5 (D-011, R-041) | `ba767e5`, and this record |
 
 ## Daily Scrum
 
@@ -42,7 +43,7 @@ up in "Work done"; each session on the new machine adds its notes here.
 
 | Date | Start: next, and what blocks it | End: done (commits); next; blocked |
 |---|---|---|
-| 2026-12-05, old machine | Fix what the re-check of the cold-start fixes found, then what the final check, the two checks after it and the final verification found; nothing blocks it | Done (rows 5a to 5e); next: 01.1.4 and 01.1.1 on the new machine; blocked: the downloads wait for Q-023 |
+| 2026-12-05, old machine | Fix what the re-check of the cold-start fixes found, then what the final check, the two checks after it and the final verification found; then the hand-over, and the owner's last request; nothing blocks it | Done (rows 5a to 6); next: 01.1.4 and 01.1.1 on the new machine; blocked: the downloads wait for Q-023 |
 
 ## Differences from the approved plan
 
