@@ -15,9 +15,9 @@ put it in todo list, or backlog").
 | 1. Rescue what lived outside git | Review notes, fact sheets, the hvm R1 findings and briefs, the approved plans, the spike evidence, the scripts of the cut-off jobs, the rehearsal VM recipe, and the hand-off index | `b295012`, `2ebf699`, `875f9bd`, `1c5869b` |
 | 1a. Privacy fix after an independent read | A path-derived key, name fragments and machine details removed; history question Q-020; the commit author name, Q-021 | `523171b` |
 | 2. Project-management documents, ADR-001, coding standards | Charter, plan, Definition of Ready and Done, change log, risks, lessons, checklists, ADR-001, coding standards | `ad9d09e`, `04b41bd`, `f60182d` |
-| 3. Backlog, `TODO.md`, sprint files | Product Goal; EPIC-01 in full (28 stories, 63 points); EPIC-02 to 05 at feature level | this sprint's next commit |
-| 4. `CLAUDE.md` and the README | | |
-| 5. Verification | | |
+| 3. Backlog, `TODO.md`, sprint files | Product Goal; EPIC-01 in full (28 stories, 63 points); EPIC-02 to 05 at feature level | `4cb50ae` |
+| 4. `CLAUDE.md` and the README | Standing orders; the README's "Project documents" section | `d2e2a01` |
+| 5. Verification | Below | |
 
 ## Differences from the approved plan
 
@@ -36,7 +36,13 @@ put it in todo list, or backlog").
 
 ## Verification
 
-(Filled in at step 5.)
+| Check | Result |
+|---|---|
+| The gates on the working tree after the last document commit | All pass: ruff check; ruff format check (81 files); mypy (100 source files); pytest 2,659 passed and 6 skipped (fish, elvish, pwsh not installed); `pnpm run check` (tsc, vitest, build) |
+| Pattern scan of every new and changed file | Only known false positives (an SSH remote, example paths and made-up test values) |
+| Independent privacy read of the carried material (7 readers) | 60 findings; the real ones fixed in `523171b`, the rest kept with reasons (R-031); history question Q-020 |
+| Path-derived keys and user-name fragments, in every tracked file and every unpacked run record | None left |
+| Cold-start review: fresh agents with only a clean clone of the pushed branch | See below |
 
 ## Review and retrospective
 
