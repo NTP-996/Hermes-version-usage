@@ -533,7 +533,7 @@ Under load I oversubscribed only some of the CPUs (load.sh in the same scratch f
 - 12x: 6/6 FAIL, 7-8 ms.
 Under load the medians snap to whole-millisecond scheduler slices, and the shim-minus-baseline difference stays at 0-3 ms. So the test measures load, not the shim.
 
-Not reproduced: the finding's whole-machine 6x figure of 4 of 6 failures (I avoided loading the whole machine). The test also implements the plan's literal spec ("median below 5 ms over 200 runs").
+Not reproduced: the finding's whole-machine figure of 4 of 6 failures (I avoided loading the whole machine). The test also implements the plan's literal spec ("median below 5 ms over 200 runs").
 
 Low: it flakes only under heavy oversubscription.
 
