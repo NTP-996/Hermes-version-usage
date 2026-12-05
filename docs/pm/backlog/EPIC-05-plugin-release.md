@@ -1,0 +1,45 @@
+# EPIC-05: The plugin today, and its public release
+
+**Goal:** what works today keeps working until its replacement is accepted, and the plugin can be listed in Hermes'
+plugin catalog.
+
+**Traces to:** `README.md` ("Tokens by Hermes version", "Version lab", "Install"); the admission rules in Hermes'
+source, `plugin-catalog/README.md`; the owner's decision D-001; charter objective 6.
+
+**State on 2026-12-05:** the tokens-by-version panel and the Version lab work; the copy installed on the old
+machine was older than the repository. Licence and name are open (Q-011, Q-012).
+
+Stories below are at feature level: one line of value and a rough size (`~`). Their criteria are written at
+refinement. The order is in `TODO.md`.
+
+## Feature 05.1: The installed copy up to date
+
+| Id | Story | Value | Size | Depends on |
+|---|---|---|---|---|
+| 05.1.1 | Install the plugin from the repository on the new machine (`scripts/install.sh`); a new API route needs a dashboard restart, which needs the owner's go-ahead | The owner uses what the repository holds | ~1 | 01.1.4 (a live Hermes there) |
+
+## Feature 05.2: The tokens-by-version panel
+
+| Id | Story | Value | Size | Depends on |
+|---|---|---|---|---|
+| 05.2.1 | Show n and an interval in every cell | Small samples are not over-read | ~2 | none |
+| 05.2.2 | Use the exact version stamps once Cost & speed records them | No more inference from the checkout's history | ~1 | 04.2.2 |
+
+## Feature 05.3: Retire the Version lab
+
+| Id | Story | Value | Size | Depends on |
+|---|---|---|---|---|
+| 05.3.1 | Save the lab's past results to a file the user keeps | Nothing measured is lost | ~1 | 03.6 |
+| 05.3.2 | Decide which lab prompts become Compare starter prompts (review findings C6 and B1 say two of the three cannot work as they are) | | ~1 | 03.1.1 |
+| 05.3.3 | Remove the lab: its card, routes, runner, scripts (`lab-install.sh`, `lab-remove.sh`), `HERMES_LAB`, and the hard-coded model `local/qwen2.5-3b-64k` | One way to compare | ~3 | 03.6.6 |
+
+Until then the lab is kept as it is: not ported, restyled or linted under the new rules.
+
+## Feature 05.4: Licence, name and listing
+
+| Id | Story | Value | Size | Depends on |
+|---|---|---|---|---|
+| 05.4.1 | Add the licence the owner chooses | Others may use it | ~1 | Q-011 |
+| 05.4.2 | Keep or change the plugin's name; a change moves its data folder, so it comes with a migration | | ~2 | Q-012 |
+| 05.4.3 | Meet the catalog's rules: a truthful `requires_hermes` floor and declared capabilities; disclose what the plugin reads (Hermes' session records, the git history of the Hermes checkout), which processes it starts (git, the lab runner) and which Hermes internals it imports; no compiled binaries in the plugin; the built bundle committed or a sub-folder install | The listing is accepted | ~3 | 01.6.4, 01.7.3 |
+| 05.4.4 | Submit the listing (the owner sends it) | | ~1 | 05.4.1 to 05.4.3 |
