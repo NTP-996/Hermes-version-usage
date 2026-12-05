@@ -13,6 +13,8 @@ cost in time, tokens and money.
 
 ## How it works
 
+*Compare is designed, not built yet: this is how it will work. What works today: [Status](#status).*
+
 1. **Type a prompt** you would really ask Hermes.
 2. **Pick what to compare:** several models on one Hermes version, or several Hermes versions with one model.
 3. **Rate the answers blind.** They appear as A, B, C in random order, once every run has finished.
@@ -74,8 +76,9 @@ Design: [`docs/design/2026-12-04-compare-design.md`](docs/design/2026-12-04-comp
 | Version lab (fixed test prompts on side-by-side installs) | Works today; Compare will replace it |
 | Compare: prompt, trial runs, blind rating, reveal | Designed; paused until the workspace is rebuilt |
 | Views across prompts: charts, filters, data table | Planned |
+| hvm, a version manager for Hermes (release R1) | Built in Python on branch `hvm-r1`, not accepted; paused until the workspace is rebuilt |
 
-Further out: dashboards for cost and speed, and a version manager for Hermes.
+Further out: dashboards for cost and speed, and hvm's later releases.
 
 ## Tokens by Hermes version
 
@@ -114,8 +117,9 @@ Hermes does not support downgrading a live install).
   messaging platforms, no API keys, its own `state.db` and Python environment.
 - `~/.hermes-lab/<version>/hermes`: launcher for that version (never use it for `hermes update`).
 - Test prompts: a plain question (each version's fixed overhead: system prompt + tool list), reading a file,
-  searching a folder; two runs each on the local `qwen2.5-3b` model (about 10-15 minutes per version on a
-  CPU). They name files relative to the fixtures folder the runs start in, because a 3B model garbles long
+  searching a folder; two runs each on the local model `local/qwen2.5-3b-64k`, served by Ollama at
+  `127.0.0.1:11434` (about 10-15 minutes per version on a CPU). The model name is fixed in
+  `dashboard/lab_runner.py` and `lab/config.yaml`; how that model was built is not recorded. They name files relative to the fixtures folder the runs start in, because a 3B model garbles long
   absolute paths and the comparison would then measure its typos.
   Results: `~/.hermes/plugin-data/version-usage/lab/<version>/runs.jsonl`.
 - Compare only runs of the same prompts: after changing them, move every version's `runs.jsonl` aside and run
@@ -129,15 +133,17 @@ scripts/lab-install.sh            # worktrees + homes + launchers + dependencies
 scripts/lab-remove.sh --dry-run   # show what would be deleted; drop --dry-run to remove the lab
 ```
 
-The live install is never written: the install script checks out worktrees (git bookkeeping only) and never
-runs Hermes' installer, which would rewrite `~/.local/bin/hermes`.
+The live install's files are never changed, but its git metadata is: the install script fetches each version's
+tag into the live checkout and registers the worktrees there (`.git/worktrees`); the remove script deletes those
+records again. Hermes' installer is never run, which would rewrite `~/.local/bin/hermes`.
 
 ## Install
 
 Requirements: a working Hermes with its dashboard, Node 22 + pnpm (pinned via Volta), `rsync`.
 
 ```bash
-scripts/install.sh   # build, copy to ~/.hermes/plugins/version-usage, enable, rescan the dashboard
+pnpm install --frozen-lockfile   # the build tools
+scripts/install.sh               # build, copy to ~/.hermes/plugins/version-usage, enable, rescan the dashboard
 ```
 
 Then open `http://127.0.0.1:9119/analytics`. The plugin lives outside the Hermes git checkout, so
@@ -149,15 +155,17 @@ Then open `http://127.0.0.1:9119/analytics`. The plugin lives outside the Hermes
 | `HERMES_HOME` | `scripts/install.sh`: where the plugin is installed | `~/.hermes` |
 | `HERMES_DASHBOARD_URL` | `scripts/install.sh`: the dashboard to rescan | `http://127.0.0.1:9119` |
 | `HERMES_LAB` | lab scripts and the Version lab card: where the test installs live | `~/.hermes-lab` |
+| `HERMES_LIVE_CHECKOUT` | lab scripts: the live Hermes git checkout that tags are fetched into and worktrees are made from | `~/.hermes/hermes-agent` |
 
 ## Develop
 
 Requirements: Node 22 + pnpm (pinned via Volta), Python 3.12+ with [uv](https://docs.astral.sh/uv/).
 
 ```bash
-pnpm install && uv sync
-pnpm run check                                  # tsc (strict) + vitest + esbuild build
-uv run pytest && uv run ruff check . && uv run mypy
+pnpm install --frozen-lockfile && uv sync --frozen
+pnpm run check                                   # tsc (strict) + vitest + esbuild build
+uv run ruff check . && uv run ruff format --check hvm tests/hvm_tests && uv run mypy
+uv run pytest -q -p no:cacheprovider             # some shell tests skip without dash, zsh, busybox, fish, elvish, pwsh
 ```
 
 Layout: `src/` is the panel and the Version lab card (TypeScript + React from the dashboard's plugin SDK,
@@ -165,7 +173,8 @@ bundled by `scripts/build.mjs` into `dashboard/dist/`); `dashboard/plugin_api.py
 under `/api/plugins/version-usage/`: `GET summary?model=&source=`, `GET lab`, and `POST lab/run?version=`,
 which starts `dashboard/lab_runner.py` in the background (one test run at a time); `dashboard/version_usage/`
 holds the pure, unit-tested logic (timeline, aggregation, git reading, the persisted record, the lab's test
-prompts and comparison). A new or changed API route needs a dashboard restart; a front-end change needs only
+prompts and comparison). `lab/` holds the lab's settings and fixtures; `plugin/` the `plugin.yaml` and an empty
+`register(ctx)` that the gateway loads; `hvm/` the version manager and `tests/hvm_tests/` its tests; `spikes/` throwaway code kept as evidence. A new or changed API route needs a dashboard restart; a front-end change needs only
 the Plugins page's rescan.
 
 Changes are written test-first; the checks above must pass, and commit messages follow
