@@ -15,52 +15,61 @@ The order is in `TODO.md`. Ids are not order: 01.1.4, 01.3.5 and 01.7.5 were add
 never a Hermes home; a story that finds it must go near a live Hermes stops and asks the owner.
 
 **Downloads:** the stories that install tools (01.1.1, 01.3.1, 01.4.2, 01.4.4, 01.5.2, 01.6.1, 01.7.1) are Ready
-only after the owner's yes to the list in Q-023. A download not on that list is asked for on its own.
+only after the owner's yes to the table "Downloads" in `docs/pm/checklists.md` (Q-023). A download not in it is
+asked for on its own.
 
 ## Feature 01.1: Arrive on the new machine
 
 ### 01.1.1 Set the machine up from the checklist and get every check green
 
-**Points** 2 · **Status** Ready after Q-023 · **Depends on** 01.1.4, Q-023 · **Traces to** charter objective 1;
-`docs/pm/checklists.md`; R-037
+**Points** 2 · **Status** Ready after Q-023 · **Depends on** Q-023 (it runs after 01.1.4: `TODO.md`) · **Traces to**
+charter objective 1; `docs/pm/checklists.md`; R-037
 
 As the owner, I want a fresh clone on the new machine to pass every check by following the checklist alone, so
 that I know git carried everything the project needs.
 
-- Given a machine with the tools in "New machine", when its steps are followed in order, then every gate in
-  `CLAUDE.md` passes, and `sprint-00-handoff.md`, "On the new machine", records the test counts and each skipped
-  test with its reason (`pytest -rs`).
+- Given the owner's steps of "New machine" are done, when the session's steps are followed in order, then every
+  gate in `CLAUDE.md` passes, and `sprint-00-handoff.md`, "On the new machine", records the test counts and each
+  skipped test with its reason (`pytest -rs`), in the session's own words.
 - Given a step that does not work as written, when the way that works is found, then the checklist is corrected
   in the same story.
 - Given the identity step, when `git config user.email` and `git config user.name` are read, then the e-mail ends
   in `users.noreply.github.com` and the name is the one Q-021 settles (until then the GitHub account name, R-035).
-- Given a shell the shim contract tests need (dash, bash, zsh, busybox) is missing, when the suite runs with
-  `HVM_REQUIRE_ALL_SHELLS=1`, then it fails and names the shell. A missing fish, elvish or pwsh shows up only in the
-  skip list.
-- Given the record, when it is pushed, then it passed the scan in "Before a push", and tool versions and other raw
-  machine facts stayed in `.local/` (R-036).
+- Given the suite runs with `HVM_REQUIRE_ALL_SHELLS=1`, when it passes, then dash, bash, zsh and busybox are
+  present (the shim contract tests fail without them); a missing fish, elvish or pwsh shows up only in the skip
+  list.
+- Given the machine is not Linux, when a gate cannot pass because a Linux-only tool is missing, then the record
+  says so and the owner decides which gates must pass there.
+- Given the record, when it is pushed, then it passed the scan in "Before a push", the raw machine facts stayed in
+  `.local/` (R-036), and a fresh agent checked the story against these criteria (Definition of Done, item 6).
 
 **First failing test:** the gates on the fresh clone before the tools are installed.
 
 ### 01.1.2 First Sprint Planning
 
-**Points** 1 · **Status** Ready (needs the owner) · **Depends on** 01.1.1, 01.1.4 · **Traces to** `docs/pm/plan.md`,
-"Scrum"
+**Points** 1 · **Status** Ready after 01.1.1 and 01.1.4 (needs the owner) · **Depends on** 01.1.1, 01.1.4 ·
+**Traces to** `docs/pm/plan.md`, "Scrum" and "Sign-offs"
 
 As the owner, I want to sign the charter, set the sprint length, order the backlog and answer the questions that
 block Sprint 1, so that the sprint starts from my decisions and not from proposals.
 
 - Given the record of the arrival (`sprint-00-handoff.md`, "On the new machine"), when planning starts, then the
   owner sees it first, with Sprint 00's review and retrospective.
+- Given that record, when the owner has read it, then Q-019 is answered as a decision whose public entry says only
+  what the answer allows or blocks (R-036, until Q-022 allows more); the owner's own words stay in
+  `.local/machine-facts.md`.
 - Given the charter, when the owner signs it, then section 7 holds their words and the date (Q-013); if they do
   not sign yet, the reason is recorded.
 - Given the proposal in `TODO.md`, when planning ends, then the Sprint 1 file holds the Sprint Goal, the stories,
-  their points and the usage budget, and `TODO.md` matches it.
+  their points and the usage budget, `TODO.md` matches it, and the owner's signature of the Sprint Goal is in the
+  change log (`plan.md`, "Sign-offs").
 - Given every call whose status is "Not yet shown", when they are shown, then each is kept or reversed, its status
   says which, and a reversal becomes a decision (D-) in the owner's words.
 - Given a question that blocks a Sprint 1 story, when it stays unanswered, then that story leaves the sprint.
+- Given the owner's words that go into the public log, when they are pushed, then they passed the scan in "Before
+  a push".
 
-**First failing test:** none; the check is that the sprint file has every item above.
+**First failing test:** the Sprint 1 file does not exist today.
 
 ### 01.1.3 Bring the trunk in order
 
@@ -84,19 +93,22 @@ current project and nothing unaccepted is merged.
 
 **Points** 1 · **Status** Ready · **Depends on** none · **Traces to** Q-019, Q-022; RK-08; R-036, R-037
 
-As the owner, I want the new machine's facts written down (OS, KVM, bubblewrap, the shells, whether a live Hermes
-runs there), so that we know which epics can run on it.
+As the owner, I want the new machine's facts written down (OS, KVM, bubblewrap, the installed shells, whether a
+live Hermes runs there), so that we know which epics can run on it.
 
 - Given the machine, when the facts are collected, then the raw facts go into `.local/machine-facts.md` (ignored by
-  git, R-036), and a table in `sprint-00-handoff.md`, "On the new machine", lists only what each fact allows or
-  blocks: the hvm rehearsal needs KVM; Compare's sandbox needs Linux with bubblewrap; checks on the plugin and
-  every Compare run need a live Hermes and test installs.
+  git, R-036), and the table in `sprint-00-handoff.md`, "On the new machine", lists only what each fact allows or
+  blocks: the hvm rehearsal needs KVM; Compare's sandbox needs Linux with bubblewrap; the shim contract tests need
+  dash, bash, zsh and busybox; checks on the plugin and every Compare run need a live Hermes and test installs.
+- Given a fact that blocks work or cannot be read (no KVM, not Linux, the owner unsure about a live Hermes), when it
+  is recorded, then the table names the epics or stories it blocks, and nothing is worked around.
 - Given the question whether a live Hermes runs there, when it is answered, then the owner was asked, and the
   session looked at nothing more than `command -v hermes` and the process list; no file inside a Hermes home is
   opened.
-- Given the table, when the owner reads it, then Q-019 is answered as a decision.
+- Given the record, when it is committed (with the identity of the checklist's step 1) and pushed, then it passed
+  the scan in "Before a push" and a fresh agent's privacy read: machine details have leaked before (RK-02).
 
-**First failing test:** none; the table is the evidence.
+**First failing test:** the table under "On the new machine" in `sprint-00-handoff.md` is empty today.
 
 ## Feature 01.2: Scrum in the workspace
 
@@ -212,18 +224,19 @@ As the owner, I want a commit refused when its author e-mail is not a GitHub no-
 file holds a home path, a private e-mail, a key or a token, so that nothing personal reaches the public repository
 by mistake.
 
-- Given a staged file with a path under `/home/<name>/` other than the placeholders the documents use
+- Given a staged change that adds a path under `/home/<name>/` other than the placeholders the documents use
   (`/home/user`, `/home/u`, `/home/someone`), when committing, then the commit is refused and the file and line
-  are named.
+  are named. The hook checks only the lines a commit adds, so text already in the repository (this story's own
+  example, the spike evidence) does not block later commits; its tests build the refused values at run time.
 - Given an author e-mail that does not end in `users.noreply.github.com`, when committing, then it is refused.
 - Given the made-up test values (`example.invalid`, `FAKEKEY` and the like), when committing, then they pass.
-- Given a staged text file holding a raw byte-order mark or bidi control character, when committing, then it is
+- Given a staged change that adds a raw byte-order mark or bidi control character, when committing, then it is
   refused (LL-08); code that needs one builds it from an escape.
 - Given a typical commit, when the check runs, then it takes under one second.
 - Given the hook files, then they are POSIX `sh`, checked by shellcheck; a check longer than a few lines is a
   TypeScript script the hook calls.
 
-**First failing test:** a staged file holding `/home/alice/x` can be committed today.
+**First failing test:** a staged change that adds a home path with a made-up user name can be committed today.
 
 ### 01.3.3 On commit: fast checks of the staged files
 
@@ -319,8 +332,8 @@ the rest.
 
 ### 01.5.1 Decision record: what stays Python, and how that Python calls Rust
 
-**Points** 3 · **Status** Ready · **Depends on** none · **Traces to** D-009 ("rust instead of python unless it
-neccesary"); catalog rule 17 (ADR-001)
+**Points** 3 · **Status** Ready after Q-018 · **Depends on** Q-018 · **Traces to** D-009 ("rust instead of
+python unless it neccesary"); catalog rule 17 (ADR-001)
 
 As the owner, I want a decision record that lists every Python module, says whether it stays Python or moves to
 Rust, and how the remaining Python calls Rust, so that every later plan builds on one answer.
@@ -332,7 +345,7 @@ Rust, and how the remaining Python calls Rust, so that every later plan builds o
   binaries and against how the plugin is installed.
 - Given the record, when the owner accepts it, then the acceptance is a decision in the change log.
 
-**First failing test:** none; the evidence is the accepted record.
+**First failing test:** no accepted decision record on this subject exists in `docs/adr/` today.
 
 ### 01.5.2 A Miniconda environment replaces uv and `.venv`
 
@@ -355,7 +368,8 @@ Python work follows my standard.
 
 ### 01.6.2 Decision record: crates and layers, and the functional rules for Rust
 
-**Points** 2 · **Status** Ready after Q-003 · **Depends on** Q-003 (the name), Q-016 · **Traces to** ADR-001
+**Points** 2 · **Status** Ready after Q-003 and Q-016 · **Depends on** Q-003 (the name), Q-016 ·
+**Traces to** ADR-001
 
 As a developer, I want a decision record that fixes the crate layout, the layers inside each crate, the error
 types and the functional rules for Rust, so that every crate is built the same way.
@@ -365,7 +379,7 @@ types and the functional rules for Rust, so that every crate is built the same w
 - Given errors, when the record is written, then it says how they are typed and where they become exit codes.
 - Given the record, when the owner accepts it, then it is a decision in the change log.
 
-**First failing test:** none; the evidence is the accepted record.
+**First failing test:** no accepted decision record on this subject exists in `docs/adr/` today.
 
 ### 01.6.1 A Cargo workspace in the gate
 
@@ -398,7 +412,7 @@ that the plugin can be listed and users can trust what they run.
   on the user's machine), then the record says which, for which platforms, and how the plugin finds the program.
 - Given the record, when the owner accepts it, then it is a decision in the change log.
 
-**First failing test:** none; the evidence is the accepted record.
+**First failing test:** no accepted decision record on this subject exists in `docs/adr/` today.
 
 ### 01.6.3 A first slice in Rust, proved against its Python reference
 
@@ -446,7 +460,8 @@ CHANGELOG and a SECURITY file, so that I can contribute and report problems the 
 - Given CHANGELOG, when read, then it starts with today's state (the panel and the Version lab).
 - Given SECURITY, when read, then it says how to report a problem and what the plugin reads on a user's machine.
 
-**First failing test:** none; the files are the evidence. (The LICENSE waits for Q-011.)
+**First failing test:** `git ls-files` lists none of `.editorconfig`, `.gitattributes`, `CONTRIBUTING.md`,
+`CHANGELOG.md` and `SECURITY.md` today. (The LICENSE waits for Q-011.)
 
 ### 01.7.3 The target repository layout: decide, then move
 

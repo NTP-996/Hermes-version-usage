@@ -11,7 +11,9 @@ A story is Ready when all of these hold:
    …, so that …".
 2. **Its acceptance criteria are written and testable**, as Given / When / Then, including at least one failure or
    edge case.
-3. **Its first failing test is named**: the test (or check) that fails before the work and passes after it.
+3. **Its first failing test is named**: the test (or check) that fails before the work and passes after it. For a
+   decision record or a document, a check that fails today counts (for example: no accepted record on the subject
+   exists yet).
 4. **It traces to its source**: the design section, decision record or owner decision it carries out.
 5. **Its dependencies are Done**, and every owner question it needs is answered (no open Q- entry blocks it).
 6. **It is estimated** at 1, 2, 3 or 5 points. Larger stories are split.

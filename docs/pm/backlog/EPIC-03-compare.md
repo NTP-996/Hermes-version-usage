@@ -9,7 +9,9 @@ tokens and money. Ratings add up over many prompts into charts of what serves th
 **State on 2026-12-05:** approved on 2026-12-04; spikes S0, S1 and S3 ran and changed the design; spike S2 waits
 for the owner. A review of the design was cut off with 26 unverified findings, one rated high (index in
 `docs/handoff/2026-12-05/README.md`). **No C1 plan is written before feature 03.1 is done.** C1 is features 03.1 to
-03.7: D-006 puts models behind a sign-in in C1. C2 is 03.8, C3 is 03.9.
+03.7: D-006 puts models behind a sign-in in C1. C2 is 03.8 and C3 is 03.9, but their stories are not complete:
+at refinement every C2 and C3 item of the design gets one (among them saved prompts and re-runs, repeats,
+versions chosen on the page, paired statistics, the value chart, other plugins in trial runs, and export).
 
 Stories below are at feature level: one line of value and a rough size (`~`). Their criteria are written at
 refinement. The order is in `TODO.md`.

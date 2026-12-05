@@ -31,7 +31,8 @@ possible to build well.
 - **Sizes:** story points 1, 2, 3 or 5. A story above 5 is split. Sizes marked `~` are rough and are set at
   refinement.
 - **Status:** New (not refined yet) → Ready → In sprint → Done → Accepted (by the owner at the Sprint Review), or
-  Dropped (with the reason).
+  Dropped (with the reason). "Ready after <story or Q->" means refined, but a dependency is still open: it may not
+  be pulled yet.
 - **Refinement:** stories for the next sprint get their criteria before Sprint Planning. EPIC-01 is written in full
   because it comes first; the other epics are refined when they come up, because most of their stories depend on
   decisions EPIC-01 produces.

@@ -51,4 +51,4 @@ refinement. The order is in `TODO.md`.
 
 | Id | Story | Value | Size | Depends on |
 |---|---|---|---|---|
-| 04.5.1 | Graded checks on Compare's saved prompts, ±10 points on pass rate, only while Hermes is idle (the former M4) | Intelligence measured on the user's own tasks | ~5, split | EPIC-03 C1, EPIC-02 R2 |
+| 04.5.1 | Graded checks on Compare's saved prompts, ±10 points on pass rate, only while Hermes is idle (the former M4) | Intelligence measured on the user's own tasks | ~5, split | EPIC-03 C2's saved prompts (no story yet: EPIC-03), EPIC-02 R2 |

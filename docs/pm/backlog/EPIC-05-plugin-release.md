@@ -33,7 +33,10 @@ refinement. The order is in `TODO.md`.
 | 05.3.2 | Decide which lab prompts become Compare starter prompts (review findings C6 and B1 say two of the three cannot work as they are) | | ~1 | 03.1.1 |
 | 05.3.3 | Remove the lab: its card, routes, runner, scripts (`lab-install.sh`, `lab-remove.sh`), `HERMES_LAB`, and the hard-coded model `local/qwen2.5-3b-64k` | One way to compare | ~3 | 03.6.6 |
 
-Until then the lab is kept as it is: not ported, restyled or linted under the new rules.
+Until then the lab is kept as it is: not ported, restyled or linted under the new rules. Its scripts' header
+comments say the live install is not touched; in fact `lab-install.sh` fetches tags into the live checkout and
+registers worktrees there, and `lab-remove.sh` deletes the worktree records but not the tags (README, "Version
+lab"). Read the README, not the comments, before running them.
 
 ## Feature 05.4: Licence, name and listing
 
