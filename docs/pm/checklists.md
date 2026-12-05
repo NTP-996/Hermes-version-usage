@@ -47,11 +47,13 @@ table, its Daily Scrum notes and the section "On the new machine".
    `uv run pytest -q -p no:cacheprovider -rs` for the list of skips. On the old machine: 2,659 passed and 6 skipped
    (fish, elvish and pwsh not installed). Run the tests as a normal user: as root, the file-permission tests skip.
    With `HVM_REQUIRE_ALL_SHELLS=1` the shim contract tests fail when dash, bash, zsh or busybox is missing; a
-   missing fish, elvish, pwsh, strace, `zsh/zpty` module or older Python only adds skips.
+   missing fish, elvish, pwsh, strace, `zsh/zpty` module or older Python only adds skips (the shell tests look for
+   fish, elvish and pwsh only in `/usr/bin` and `/bin`).
 5. **Record** in `sprint-00-handoff.md`, "On the new machine": the identity, the test counts, each skip with its
    reason (in the session's own words, not raw error output), the run with `HVM_REQUIRE_ALL_SHELLS=1`, every step
-   that did not work as written (and its fix to this checklist), and what each machine fact allows or blocks. Scan
-   before the push ("Before a push").
+   that did not work as written (and its fix to this checklist), what each machine fact allows or blocks, and each
+   failure case in the criteria of 01.1.4 and 01.1.1: what was done, or that it did not happen (Definition of Done,
+   item 2). Scan before the push ("Before a push").
 6. **Optional:** the Version lab's test installs (`scripts/lab-install.sh`) and a local model for it. They need a
    live Hermes, the owner's yes for each download, and the owner's yes for writing into the live checkout's git
    (the script fetches tags and adds worktree records there; the remove script deletes the worktree records, not
@@ -68,7 +70,7 @@ table, its Daily Scrum notes and the section "On the new machine".
 | The locked packages of `pnpm-lock.yaml` and `uv.lock` (shellcheck comes with the Python dev dependencies) | the npm registry, PyPI | every gate |
 | bash and rsync, if missing (git comes before the clone: owner step B) | the OS's package manager (the owner, in step 4) | the bash scripts and the shell tests; `scripts/install.sh` needs rsync |
 | dash, zsh with its `zsh/zpty` module, busybox, strace | the OS's package manager (the owner, in step 4) | the shim contract tests and the tests that no process starts |
-| fish, elvish, pwsh (optional) | the OS's package manager or the projects' own releases (the owner, in step 4) | 6 tests that skip without them |
+| fish, elvish, pwsh (optional) | the OS's package manager or the projects' own releases (the owner, in step 4); the tests look for them only in `/usr/bin` and `/bin`, so a binary installed elsewhere needs a link there | 6 tests that skip without them |
 | An older `python3.x` (3.8 to 3.11) on the `PATH` (optional) | the OS's package manager (the owner, in step 4) | 1 test that skips without it |
 | The `superpowers` Claude Code plugin | the `claude-plugins-official` marketplace (the owner installs it, or the session after the yes) | the implementation plans' skills |
 | Later in EPIC-01: Husky and commitlint (01.3.1); ESLint, typescript-eslint, a functional-style ESLint plugin and Prettier (01.4.2); vitest's coverage provider (01.4.4); Miniconda and conda-forge packages (01.5.2); the Rust toolchain through rustup, cargo-audit and a coverage tool (01.6.1); the same tools in CI (01.7.1) | the npm registry; repo.anaconda.com and conda-forge; rustup.rs and crates.io | those stories |
@@ -120,10 +122,10 @@ skip.
    and of the machine (the OS and its version, until Q-022 allows more; hardware, also as ratios next to totals;
    installed tools and their versions); the owner's other projects; the research on similar projects; owner and
    group names inside archives. Allowed: the Python version, the installed shells and the skip reasons (R-031,
-   R-036). Until story 01.3.2's hook exists, the session runs the scan itself (grep or a short script); known false
-   positives: the SSH remote `git@github.com`, the placeholder paths (`/home/user`, `/home/u`, `/home/someone`) and
-   made-up test values. No pattern list is committed: it would hold the very names it looks for, so it stays in
-   `.local/`.
+   R-036). The session runs this whole scan itself before every push (grep or a short script), also once story
+   01.3.2's hook exists: the hook adds the checks it covers and replaces none of this. Known false positives: the
+   SSH remote `git@github.com`, the placeholder paths (`/home/user`, `/home/u`, `/home/someone`) and made-up test
+   values. No pattern list is committed: it would hold the very names it looks for, so it stays in `.local/`.
 2. The commits themselves: `git log --format='%an %ae %cn %ce' origin/<branch>..HEAD` shows only the agreed name
    and the no-reply address, and the messages (`git log --format=%B origin/<branch>..HEAD`) pass the scan of item 1
    (the `Claude-Session` trailer excepted). A fix's message says what kind of detail it removed, never how to
