@@ -1,0 +1,53 @@
+# Definition of Ready and Definition of Done
+
+A story is **pulled** into a sprint only when it is Ready, and **closed** only when it is Done. Nothing is built
+outside a Ready story: no product code, no scaffolding, no dependency installed (`CLAUDE.md`, "The gate").
+
+## Definition of Ready (a story may be pulled)
+
+A story is Ready when all of these hold:
+
+1. **It is a user story under a feature and an epic**, with an id `NN.F.S` that is never reused: "As a …, I want
+   …, so that …".
+2. **Its acceptance criteria are written and testable**, as Given / When / Then, including at least one failure or
+   edge case.
+3. **Its first failing test is named**: the test (or check) that fails before the work and passes after it.
+4. **It traces to its source**: the design section, decision record or owner decision it carries out.
+5. **Its dependencies are Done**, and every owner question it needs is answered (no open Q- entry blocks it).
+6. **It is estimated** at 1, 2, 3 or 5 points. Larger stories are split.
+7. **Its risk to a live Hermes is stated.** If it touches a live install, sign-ins or the network, the owner's
+   go-ahead is recorded in the change log before it is pulled.
+8. **If it carries material into the public repository**, its criteria include the privacy scan and, for material
+   from outside the repository, an independent privacy read.
+
+## Definition of Done (a story is complete)
+
+A story is Done when every item is true. No partial credit.
+
+**Built right**
+
+1. Each acceptance criterion is met, with evidence recorded in the sprint file: a test name, a command and its
+   output, or a screenshot.
+2. Test-first: the named test failed before the change and passes after it; the failure case has its own test.
+3. Every gate passes (the list in `CLAUDE.md`). No gate was weakened, skipped or switched off to get there.
+4. Coverage did not drop, and stays at least 80 % where the gate measures it (enforced from story 01.3.4).
+5. The code follows `docs/coding-standards.md`; any rule broken on purpose is recorded as a call (R-) with the
+   reason.
+
+**Checked by someone else**
+
+6. A fresh reviewer (an agent that did not write the change, or the owner) checked it against the acceptance
+   criteria and the standards. Each finding is fixed, or recorded with the reason it is not.
+7. Claims of "fixed" or "passes" were re-run after the last change, not carried over from before it.
+
+**Left in order**
+
+8. Documents that the change makes wrong are updated in the same story; each fact keeps one home (`plan.md`).
+9. Committed as Conventional Commits, scanned for personal details and secrets, with the repository's no-reply
+   identity, and pushed. Never to `main`, never forced.
+10. The story's status in its epic file and the sprint file says Done, with the commit ids.
+
+**For a release (a set of stories that the owner accepts together)**
+
+11. Shown to the owner (a demo or a written walk-through); the owner's acceptance is in the change log in their
+    words; only then is the branch merged to `main`.
