@@ -11,8 +11,9 @@
 > specification.
 >
 > **Wording.** Details of the machine the plan was written on (which messaging platform it runs, how many
-> profiles, which data the owner keeps on a restore) were replaced by neutral words, and a closing note about an unrelated project was removed. Nothing else was
-> changed.
+> profiles, how its gateway and dashboard are arranged, which tools are installed, which data the owner keeps on a
+> restore) were replaced by neutral words, and a closing note about an unrelated project was removed. Nothing else
+> was changed.
 
 ## Context
 
@@ -39,9 +40,9 @@ roll back.
 **Verified facts** (Hermes v0.23.4–v0.23.6 source, read-only: an investigation, a design pass, then 7
 adversarial verifiers — 45 claims, 34 needed corrections, all applied below)
 - Nothing selects the code version at runtime; switching = exec another checkout's `.hermes/bin/hermes`.
-- One gateway per Hermes root runs every chat; on the reference machine it is **one multiplexed systemd gateway serving the
-  default home and several profiles**, and it also hosts the dashboard UI and the webhook server (Hermes' default
-  ports 9120 and 8644).
+- One gateway per Hermes root runs every chat. It can be **one multiplexed systemd gateway serving the default home
+  and its profiles**, and it can also host the dashboard UI and the webhook server (Hermes' default ports 9120 and
+  8644). hvm must handle that arrangement.
 - The systemd unit, `~/.local/bin/{hermes,hermes-acp,hermes-agent}` and the profile aliases all exec the live
   checkout `C=~/.hermes/hermes-agent`; its dependency state is keyed by C's real path → **switch the live install
   by `git checkout --detach <sha>` in C** (what `hermes update` does for releases); never move/symlink C.
@@ -53,8 +54,8 @@ adversarial verifiers — 45 claims, 34 needed corrections, all applied below)
   table, v0.22.1 has it).
 - 0.23.4/0.23.5: schema 33, config 54, identical locks. 0.23.6: schema 34, config 56, new locks, Chromium 1254 —
   **switching to 0.23.6 needs network during the outage**; 0.23.4 ↔ 0.23.5 does not.
-- Volta itself is **unmaintained** (its README points to mise) — relevant because the user's CLAUDE.md
-  standardizes on Volta for Node. No action in this plan.
+- Volta's own README says it is **no longer maintained** and points to mise. hvm copies Volta's features, not its
+  code, so nothing changes. No action in this plan.
 
 ## Volta → hvm
 
@@ -85,7 +86,7 @@ adversarial verifiers — 45 claims, 34 needed corrections, all applied below)
 - **Where hvm runs:** every switch/rollback/resume/abort runs as its own transient unit
   `systemd-run --user --unit=hvm-switch-<id> --collect` (setsid on macOS). `hvm install` re-execs itself that way if
   it finds itself inside `hermes-gateway.service` or a Hermes gateway/dashboard process: stopping the gateway
-  SIGKILLs everything left in its cgroup, and the dashboard UI itself lives inside the gateway here. Children get
+  SIGKILLs everything left in its cgroup, and the dashboard UI itself can live inside the gateway. Children get
   an explicit, scrubbed environment (`HERMES_HOME`, PATH, LANG; no `HERMES_SUPERVISED_CHILD`, `INVOCATION_ID`…).
 - **Shims** `~/.hvm/bin/{hermes,hermes-acp,hermes-agent}` (POSIX sh, builtins only until `exec`); the systemd unit,
   `~/.local/bin` entries, profile aliases, Desktop and ACP bypass them by design (they are the live install).
@@ -195,8 +196,8 @@ keeps the gateway held and lists the failed members.
 **Verify:** HEAD = target and clean; no completion-pending marker; stamp commit = target, not dirty;
 `installs/<key>/bootstrap/default.json` = HEAD; `hermes pm status` current; `gateway_state.json` running with
 `code_sha` = target, pid = unit MainPID, fresh `updated_at`, `served_profiles` unchanged, no new `gateway.parked`;
-exactly one start in `NRestarts`/`gateway-starts.log`; unit diff as expected; `~/.local/bin` (3 entries + 7
-aliases) unchanged; `/api/health` on the gateway webapp as a secondary check.
+exactly one start in `NRestarts`/`gateway-starts.log`; unit diff as expected; `~/.local/bin` (the three launchers
+and every profile alias) unchanged; `/api/health` on the gateway webapp as a secondary check.
 
 **Crash safety:** atomic journal before/after every step; resume/abort per step; the point of no return counts as
 crossed once `installs/<key>/bootstrap/<profile>.json` or `gateway_state.code_sha` names the new HEAD; abort after
@@ -254,7 +255,7 @@ UI: the tab becomes visible as **"Hermes versions"**: installed versions (live �
 sessions; Make default · Roll back · Uninstall · Copy pin command), available versions (Make default · Fetch),
 plan dialog (kind: forward / same-format back / restore; checks, network need, expected outage, backup size,
 plugin predictions, wait-or-interrupt, data-loss checkbox with counts for restores), job panel (steps, log tail,
-Resume/Abort). **The whole dashboard goes down during a live switch here** (it is served by the gateway): the page
+Resume/Abort). **When the gateway serves the dashboard, the whole dashboard goes down during a live switch**: the page
 says so before starting and reconnects to the job from `~/.hvm/jobs` when the gateway is back. Plus history/restore
 points, pin help, the Version lab on hvm installs, and the token analytics.
 
@@ -289,9 +290,9 @@ scripts/install-hvm.sh ; dashboard/version_usage/hvm_contract.py ; src/{hvm,jobs
 
 ## Releases (each: plan → TDD → review → demo → user acceptance)
 
-- **R0 — rehearsal in a KVM VM (decision 7).** qemu + `/dev/kvm` are available. Ubuntu cloud image with a qcow2
+- **R0 — rehearsal in a KVM VM (decision 7).** Needs qemu and `/dev/kvm`. Ubuntu cloud image with a qcow2
   overlay per run (asks before downloading it: name, source, size); inside: `install.sh --commit <v0.23.4>`,
-  `gateway install`, an LD_LIBRARY_PATH line, several multiplexed profiles, the Desktop build if it installs, seeded from
+  `gateway install`, a unit with an extra environment line (LD_LIBRARY_PATH), multiplexed profiles, the Desktop build if it installs, seeded from
   a copy of a real backup with all messaging tokens and OAuth stores stripped. Rehearse 0.23.4→0.23.5 (same
   format), 0.23.4→0.23.6 (schema 34, network; outage timed), restore 0.23.6→0.23.4 with the filtered zip, a kill at
   every journal step and once with a reboot, clients trying to start the gateway under the fence, `import`'s own
@@ -336,7 +337,7 @@ need them · Linux + macOS only in v1.
   to live runs live; `hvm setup --undo` restores rc files byte-for-byte.
 - R2: `hvm fetch v0.23.6`; the seed report shows no channels, no refresh tokens; `hermes` in a pinned folder runs
   0.23.6 on its own home (`hvm which -v`; its own unit name; no 8642/8644/9120 bound); the live gateway and its
-  messaging platform stay up throughout; `hvm uninstall`.
+  messaging platforms stay up throughout; `hvm uninstall`.
 - R3 (after R0): with the user's go-ahead, `hvm install v0.23.5 --plan`, then the same-format switch and back;
   later `hvm install v0.23.6` (network, measured outage) and `hvm rollback` with the restore; verify messaging is back,
   session counts, sign-ins intact, live-only data unchanged, `/api/health` version.

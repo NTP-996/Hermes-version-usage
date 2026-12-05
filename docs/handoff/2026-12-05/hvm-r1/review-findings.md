@@ -5,7 +5,8 @@
 > folder for the merge and the decision taken on each). All were confirmed by the checker. The fixes were made
 > afterwards and are in the repository; **an independent re-verification of the fixes never ran**
 > (backlog: EPIC-02, feature 02.2). Locations name the code as it was before the fixes; that code was never
-> committed.
+> committed. Details of the machine the review ran on (its CPU count, the file modes of the owner's home) were made
+> neutral when it was carried.
 
 ## Lens: correctness
 
@@ -292,7 +293,7 @@ Controls are caught: a rewritten regular .zshrc gives ['.zshrc'], and a branch s
 
 Re-graded from medium to low:
 - This is a test-harness safety net behind the isolated_home fixture, which sets HOME, HVM_HOME, HERMES_HOME and XDG_* for every test. It is not shipped code.
-- On this machine ~/.zshrc, ~/.bashrc, ~/.zshenv and ~/.profile are regular files, and ~/.bash_login and ~/.hvm do not exist. Gaps 1-3 stay latent until hvm is really installed or the dotfiles layout changes.
+- On the machine where this was checked, the shell startup files were plain files and hvm was not installed. Gaps 1-3 stay latent until hvm is really installed or the dotfiles layout changes.
 - Gap 4 matters from R3 on; R1 never moves HEAD.
 
 The plan marks conftest.py as do-not-change, so any edit needs orchestrator approval.
@@ -346,12 +347,12 @@ Low: the link is the user's own. The results are a misleading report and a non-e
 - `hvm list --available` on the unreachable URL exits 7 and shows `https://***@127.0.0.1:1/...`.
 - After the successful fetch, ~/.hvm/cache/index.json holds `"remote": "https://user:ghp_FAKETOKEN123@..."` with mode 0644. The cache folder and hvm home are 0775 (umask 002).
 
-For comparison, the checkout's .git/config is 0664 too, but on this machine it sits under a 0700 Hermes home.
+For comparison, the checkout's .git/config is 0664 too, but it sits inside the Hermes home, whose own mode decides who can reach it.
 
 Low:
 - Credentials in a Hermes origin URL are unusual.
 - The message goes to the user's own terminal.
-- Other users can read the cache only if the home is traversable; this home is 0750.
+- Other users can read the cache only if the user's home folder lets them through.
 
 ### SEC-7 (low): Setup (and the installer) accept an HVM_HOME inside the live Hermes home, so hvm writes where pin refuses to write
 
@@ -439,7 +440,7 @@ Suite seen by the reviewer: I ran the gate without changing any repo file. Cache
 
 **Extra probes:**
 - **Mutations:** I applied 10 targeted mutations in a scratch copy with <scratchpad>/hvm-r1/mutate.py. 4 were caught. 6 survived the full suite; one of those is harmless (removing `unset IFS` changes nothing, because none of dash, bash, zsh or busybox takes IFS from the environment).
-- **Load:** the subprocess-timeout tests in test_procs_adapter.py and test_git_adapter.py passed 3 of 3 runs under 128 busy loops. The 5 ms shim timing test failed 4 of 6 runs under 96 busy loops on 16 CPUs.
+- **Load:** the subprocess-timeout tests in test_procs_adapter.py and test_git_adapter.py passed 3 of 3 runs under 128 busy loops. The 5 ms shim timing test failed 4 of 6 runs under 96 busy loops (six per CPU).
 
 ### T1 (medium): setup and doctor never update live.json, and no test checks drift for them
 
@@ -516,7 +517,7 @@ Low: exotic input that hvm never writes. In R1 the outcome is a diagnostics mism
 - **Location:** tests/hvm_tests/shim/test_shim_contract.py:1086-1117 (test_the_shim_hands_over_within_5_ms_under_dash)
 - **Scenario:** The test times each whole subprocess.run([dash, shim, '--version']) from Python. That includes Python starting dash, the shim, and its exec of `true`. It then asserts the median is under 5 ms.
 - Unloaded here: median about 1.4 ms.
-- With 64 busy loops on 16 CPUs: median about 4-5 ms.
+- With 64 busy loops (four per CPU): median about 4-5 ms.
 - With 96 busy loops: the unmodified test failed 4 of 6 runs, for example `assert 0.0070058919955044985 < 0.005`.
 
 A busy or slow CI runner, or running the suite next to a build, fails the gate without any change to the shim.
@@ -525,7 +526,7 @@ A busy or slow CI runner, or running the suite next to a build, fails the gate w
 - **Checker's evidence:** The test times the whole subprocess.run(dash shim) from Python. With <scratchpad>/hvm-r1/verify-T/tests/test_t4_timing.py:
 - Unloaded: median 1.5-1.65 ms, against 1.3 ms for `dash -c 'exec true'`. The shim itself adds only about 0.3 ms.
 
-Under load I oversubscribed only CPUs 14-15 (load.sh in the same scratch folder) and pinned the real repo test there, to avoid disturbing the parallel agents:
+Under load I oversubscribed only two CPUs (load.sh in the same scratch folder) and pinned the real repo test there, to avoid disturbing the parallel agents:
 - 6x: 6/6 pass, median about 3 ms.
 - 8x: 3/3 pass, median about 5.0 ms (at the threshold).
 - 10x: 3/3 FAIL, `assert 0.0100... < 0.005`.

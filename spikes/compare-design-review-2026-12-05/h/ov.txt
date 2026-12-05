@@ -145,18 +145,18 @@ s3-i-or-v0235                  n=1 v=0.23.5 home=me/user/.hermes-lab-spike/roots
 s3-i-or-v0236                  n=1 v=0.23.6 home=me/user/.hermes-lab-spike/roots/s3-i-or-v0236 gw=-lab-spike/roots/s3-i-or-v0236 exit=[0] left=0 newenv=0 canary=False decoy=[] act={}
 s3-i-v0235                     n=1 v=0.23.5 home=/.hermes-lab/v0.23.5/home/profiles/s3-i-v0235 gw=.23.5/home/profiles/s3-i-v0235 exit=[0] left=0 newenv=0 canary=False decoy=[] act={}
 s3-i-v0236                     n=1 v=0.23.6 home=/.hermes-lab/v0.23.6/home/profiles/s3-i-v0236 gw=.23.6/home/profiles/s3-i-v0236 exit=[0] left=0 newenv=0 canary=False decoy=[] act={}
-s3-schema                      n=1 v=0.23.4 home=o/.hermes-lab/v0.23.4/home/profiles/s3-schema gw=None exit=[0] left=0 newenv=0 canary=False decoy=[] act={}
-stop-hard                      n=1 v=0.23.6 home=o/.hermes-lab/v0.23.6/home/profiles/stop-hard gw=0.23.6/home/profiles/stop-hard exit=[-9] left=0 newenv=0 canary=False decoy=[] act={'guard_loaded': 1}
-stop-hard-or-v0234             n=1 v=0.23.4 home=po/.hermes-lab-spike/roots/stop-hard-or-v0234 gw=spike/roots/stop-hard-or-v0234 exit=[-9] left=0 newenv=0 canary=False decoy=[] act={'guard_loaded': 1}
-stop-hard-or-v0235             n=1 v=0.23.5 home=po/.hermes-lab-spike/roots/stop-hard-or-v0235 gw=spike/roots/stop-hard-or-v0235 exit=[-9] left=0 newenv=0 canary=False decoy=[] act={'guard_loaded': 1}
-stop-hard-or-v0236             n=1 v=0.23.6 home=po/.hermes-lab-spike/roots/stop-hard-or-v0236 gw=spike/roots/stop-hard-or-v0236 exit=[-9] left=0 newenv=0 canary=False decoy=[] act={'guard_loaded': 1}
+s3-schema                      n=1 v=0.23.4 home=…/.hermes-lab/v0.23.4/home/profiles/s3-schema gw=None exit=[0] left=0 newenv=0 canary=False decoy=[] act={}
+stop-hard                      n=1 v=0.23.6 home=…/.hermes-lab/v0.23.6/home/profiles/stop-hard gw=0.23.6/home/profiles/stop-hard exit=[-9] left=0 newenv=0 canary=False decoy=[] act={'guard_loaded': 1}
+stop-hard-or-v0234             n=1 v=0.23.4 home=…/.hermes-lab-spike/roots/stop-hard-or-v0234 gw=spike/roots/stop-hard-or-v0234 exit=[-9] left=0 newenv=0 canary=False decoy=[] act={'guard_loaded': 1}
+stop-hard-or-v0235             n=1 v=0.23.5 home=…/.hermes-lab-spike/roots/stop-hard-or-v0235 gw=spike/roots/stop-hard-or-v0235 exit=[-9] left=0 newenv=0 canary=False decoy=[] act={'guard_loaded': 1}
+stop-hard-or-v0236             n=1 v=0.23.6 home=…/.hermes-lab-spike/roots/stop-hard-or-v0236 gw=spike/roots/stop-hard-or-v0236 exit=[-9] left=0 newenv=0 canary=False decoy=[] act={'guard_loaded': 1}
 stop-hard-v0234                n=1 v=0.23.4 home=mes-lab/v0.23.4/home/profiles/stop-hard-v0234 gw=/home/profiles/stop-hard-v0234 exit=[-9] left=0 newenv=0 canary=False decoy=[] act={'guard_loaded': 1}
 stop-hard-v0235                n=1 v=0.23.5 home=mes-lab/v0.23.5/home/profiles/stop-hard-v0235 gw=/home/profiles/stop-hard-v0235 exit=[-9] left=0 newenv=0 canary=False decoy=[] act={'guard_loaded': 1}
 stop-hard-v0236                n=1 v=0.23.6 home=mes-lab/v0.23.6/home/profiles/stop-hard-v0236 gw=/home/profiles/stop-hard-v0236 exit=[-9] left=0 newenv=0 canary=False decoy=[] act={'guard_loaded': 1}
-stop-kill                      n=1 v=0.23.6 home=o/.hermes-lab/v0.23.6/home/profiles/stop-kill gw=0.23.6/home/profiles/stop-kill exit=[-9] left=0 newenv=0 canary=False decoy=[] act={'guard_loaded': 1}
-stop-kill-or-v0234             n=1 v=0.23.4 home=po/.hermes-lab-spike/roots/stop-kill-or-v0234 gw=spike/roots/stop-kill-or-v0234 exit=[-9] left=0 newenv=0 canary=False decoy=[] act={'guard_loaded': 1}
-stop-kill-or-v0235             n=1 v=0.23.5 home=po/.hermes-lab-spike/roots/stop-kill-or-v0235 gw=spike/roots/stop-kill-or-v0235 exit=[-9] left=0 newenv=0 canary=False decoy=[] act={'guard_loaded': 1}
-stop-kill-or-v0236             n=1 v=0.23.6 home=po/.hermes-lab-spike/roots/stop-kill-or-v0236 gw=spike/roots/stop-kill-or-v0236 exit=[-9] left=0 newenv=0 canary=False decoy=[] act={'guard_loaded': 1}
+stop-kill                      n=1 v=0.23.6 home=…/.hermes-lab/v0.23.6/home/profiles/stop-kill gw=0.23.6/home/profiles/stop-kill exit=[-9] left=0 newenv=0 canary=False decoy=[] act={'guard_loaded': 1}
+stop-kill-or-v0234             n=1 v=0.23.4 home=…/.hermes-lab-spike/roots/stop-kill-or-v0234 gw=spike/roots/stop-kill-or-v0234 exit=[-9] left=0 newenv=0 canary=False decoy=[] act={'guard_loaded': 1}
+stop-kill-or-v0235             n=1 v=0.23.5 home=…/.hermes-lab-spike/roots/stop-kill-or-v0235 gw=spike/roots/stop-kill-or-v0235 exit=[-9] left=0 newenv=0 canary=False decoy=[] act={'guard_loaded': 1}
+stop-kill-or-v0236             n=1 v=0.23.6 home=…/.hermes-lab-spike/roots/stop-kill-or-v0236 gw=spike/roots/stop-kill-or-v0236 exit=[-9] left=0 newenv=0 canary=False decoy=[] act={'guard_loaded': 1}
 stop-kill-v0234                n=1 v=0.23.4 home=mes-lab/v0.23.4/home/profiles/stop-kill-v0234 gw=/home/profiles/stop-kill-v0234 exit=[-9] left=0 newenv=0 canary=False decoy=[] act={'guard_loaded': 1}
 stop-kill-v0235                n=1 v=0.23.5 home=mes-lab/v0.23.5/home/profiles/stop-kill-v0235 gw=/home/profiles/stop-kill-v0235 exit=[-9] left=0 newenv=0 canary=False decoy=[] act={'guard_loaded': 1}
 stop-kill-v0236                n=1 v=0.23.6 home=mes-lab/v0.23.6/home/profiles/stop-kill-v0236 gw=/home/profiles/stop-kill-v0236 exit=[-9] left=0 newenv=0 canary=False decoy=[] act={'guard_loaded': 1}

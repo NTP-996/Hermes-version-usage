@@ -5,7 +5,8 @@
 > and S3 changed and extended it. This file is kept for one purpose: the owner's rule is that a spike result
 > which changes the design goes back to the owner before anything is built on it, and that look has not
 > happened yet. Comparing this file with the design shows exactly what changed (backlog: EPIC-03, feature
-> 03.1). The names of four other plugins were replaced by a neutral description; nothing else was changed.
+> 03.1). The names of four other plugins were replaced by a neutral description, and details of the machine and
+> sign-ins of the owner were made neutral; nothing else was changed.
 
 > Earlier approved plans are unchanged and saved: hvm (`docs/design/2026-12-03-hvm-approved-plan.md`)
 > and Cost & speed (`docs/design/2026-12-04-cost-and-speed-design.md` in the repo).
@@ -176,7 +177,7 @@ most); ○ = one reading, to be proven by a spike:
   skills that work by running scripts can only be read. C1 suits questions, research and writing.
 - **Opt in per comparison, later:** reading a private copy of a folder the user picks (C2, with the guard
   confining file paths); everything the user's Hermes can do, behind a warning that lists what would repeat
-  (C2); commands and edits inside a sealed copy (C3; `bwrap` and Docker are present on this machine).
+  (C2); commands and edits inside a sealed copy (C3; with `bwrap` or Docker).
 - **Always:** never `--yolo` or `-z`; turn and time limits; a trial run never writes the live Hermes home
   (Compare keeps its own results in the plugin's data folder, readable by the owner only); paid models need a
   confirmation.
@@ -195,7 +196,7 @@ most); ○ = one reading, to be proven by a spike:
   3. **Any other, Claude included: a separate sign-in for trials, kept only in the trial area**, which Hermes
      shares between runs with its own mechanism. The live sign-in is untouched. (Whether one sign-in can serve
      every version or each version needs its own is part of spike S2.)
-- **Least proven part.** Spike S2 tests each sign-in the owner uses, with a go-ahead for each. If no way works
+- **Least proven part.** Spike S2 tests each sign-in route, with the owner's go-ahead for each. If no way works
   for a provider, that comes back to the owner as a decision; it is not dropped quietly.
 
 ## Hermes versions
@@ -302,7 +303,7 @@ detached-runner pattern and the read-only reading of a lab home's `state.db` (`l
    - **S1 run engine** (stand-in model): a brand-new run home starts with no reinstall and no network; model
      and limits from settings alone; the gateway records its version and exits; the stop ladder ends a hung
      turn in seconds; the shared lock folder stays untouched; results can be read.
-   - **S2 sign-ins** (real sign-ins, the owner's go-ahead for each, a little of the plan's allowance): the relay
+   - **S2 sign-ins** (real sign-ins, each with the owner's go-ahead): the relay
      for ChatGPT/Codex with the same request shape as a live run; the subscription proxy for Nous; a separate
      trial sign-in for Claude. For each: the live sign-in store is unchanged apart from Hermes' own renewal.
    - **S3 safety layers** (stand-in model): every forbidden action is blocked, with each layer switched off in

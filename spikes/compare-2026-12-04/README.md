@@ -28,7 +28,7 @@ Spike S2 (real sign-ins) never ran: it waits for the owner's go-ahead for each s
 
 ```sh
 cd spikes/compare-2026-12-04
-sha256sum records.tar.xz   # 8c92da0f947ba6d2305957dd624296ac86d13776c99be28a57da769ec16fc76a
+sha256sum records.tar.xz   # 24ea5730e1cd22d62593fe36a64da118da0fbfe43dda0c5861a10538ac783f51
 tar -xJf records.tar.xz    # gives records/runs/<run id>/ and records/logs/ ; records/ is ignored by git
 ```
 
@@ -52,8 +52,10 @@ A suffix `-v0235` or `-v0236` is the Hermes version (none means v0.23.4). `-or-`
 home is a Hermes root of its own, the layout the design ended up with; without it the run home is a profile
 inside the trial root.
 
-The records were cleaned before packing: home paths became `/home/user`. They were then scanned for personal
-details and secrets; none were found. The requests carry no real key: the stand-in model accepts a made-up one.
+The records were cleaned before packing: home paths became `/home/user`, and the install keys that Hermes derives
+from a home path (the first 16 hex digits of its SHA-256) became `<install-key>`. They were then scanned for
+personal details and secrets; none were found. Hermes' `local-…` session ids were kept: each is a SHA-256 over a
+random request id that the records never show. The requests carry no real key: the stand-in model accepts a made-up one.
 
 ## Not carried
 
