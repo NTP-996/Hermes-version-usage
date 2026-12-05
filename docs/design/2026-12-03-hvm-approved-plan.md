@@ -8,7 +8,9 @@
 > **State on 2026-12-05.** R1 is built in Python on branch `hvm-r1`. Since then the owner has asked for Rust
 > where Python is not necessary, so the commands, file layout and test plan below describe the Python build;
 > the port is decided in the backlog (EPIC-02, feature 02.1). The behaviour described here is still the
-> specification.
+> specification. The fix round's calls (R-001 to R-008, R-033 and R-034 in `docs/pm/change-log.md`) are not written
+> in: where this plan and the code differ, the code at `0c0be57` and its tests win until story 02.2.3. Paused:
+> nothing is built from this plan before EPIC-02 says so.
 >
 > **Wording.** Details of the machine the plan was written on (which messaging platform it runs, how many
 > profiles, how its gateway and dashboard are arranged, which tools are installed, which data the owner keeps on a

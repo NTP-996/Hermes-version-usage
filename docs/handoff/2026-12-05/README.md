@@ -30,7 +30,7 @@ The plan for this hand-off, as approved, is `handoff-plan.md`.
 | hvm R1, in Python | Built test-first, reviewed, fixed, committed as `0c0be57` on `hvm-r1` | All gates green: 2,659 tests passed and 6 skipped (fish, elvish and pwsh are not installed); 95 % line coverage over `hvm`, `dashboard` and `plugin` | The fixes of the 23 review findings were never independently re-checked; documents not brought in line with the fixes; no demo; not accepted. The Rust direction reopens how R1 is finished | EPIC-02 (02.1 to 02.4) |
 | hvm R0, rehearsal in a VM | Base VM prepared on the old machine; nothing ran | | Everything | EPIC-02 (02.5); see `hvm-r0/` |
 | hvm R2 to R5 | Designed only | | | EPIC-02 (02.6 to 02.9) |
-| Compare | Approved 2026-12-04; spikes S0, S1 and S3 done and written into the design | The spike results, from 169 run records | A review of the design was cut off: 26 findings, none verified, one rated high (index below). The changes the spikes made to the design have not been shown to the owner. S2 (sign-ins) needs the owner's go-ahead per route; S0 needs one download | EPIC-03 |
+| Compare | Approved 2026-12-04; spikes S0, S1 and S3 done and written into the design | The spike results, from 169 run records | A review of the design was cut off: 26 findings, none verified, one rated high (index below). The changes the spikes made to the design were shown only in part (R-013, answered "Continue" without an explicit yes), and none is accepted (Q-008). S2 (sign-ins) needs the owner's go-ahead per route; S0 needs one download | EPIC-03 |
 | Cost & speed | Design approved 2026-12-04; M1 plan written | | The M1 plan was never reviewed by the owner and predates the Rust direction | EPIC-04 |
 
 ## hvm R1: how the fix round ended
@@ -49,12 +49,21 @@ The plan for this hand-off, as approved, is `handoff-plan.md`.
   - `hvm/config.py:173` calls `Path.is_dir()` on a path the user controls. That is the pattern of finding F3 (it
     raises `PermissionError` on Python 3.12 when a parent folder cannot be searched), outside fixer B's files. B
     left it open.
-  - Fixer B flagged a comment at `_CHECKED_SHELLS` in `hvm/usecases/setup.py` (about elvish and `-l`) as
-    unverified.
+  - Fixer B flagged the comment at `_CHECKED_SHELLS` (`hvm/usecases/setup.py:63-65`: which shells read their
+    startup files under `-l -c` and `-i -c`, and when elvish reads `rc.elv`) as unverified.
+  - Fixer C's last words (`hvm-r1/last-words-C.md`) report 22 failing shim contract tests and new lint and type
+    errors in A's and B's test files, written while A and B were still editing. C's final report was not carried.
+    The committed state passes every gate.
+  - The findings files, the pre-fix snapshot and the reproduction scripts of the review and fix round were in a
+    temporary folder and are lost; `hvm-r1/review-findings.md` holds the findings in full.
+  - The build reports (`hvm-r1/build-reports.md`) leave open: the fish, elvish and PowerShell code never ran in a
+    real shell; the drift wording in `live.py` `_move` and `core/doctor.py`; a reinstall leaves a moment with no
+    `current` link, and old `libexec` copies are never pruned; `doctor` fails its `live` check when
+    `~/.local/bin/hermes` is missing. Story 02.2.2 takes them.
   - The independent re-check of all 23 fixes was started on 2026-12-04 and cut off before any group reported
     (`workflows/hvm-r1-reverify.md`, scripts in `spikes/hvm-r1-reverify-2026-12-04/`).
-  - The calls made on the owner's behalf in the fix round are listed in `docs/pm/change-log.md`. The owner has not
-    seen them yet.
+  - The calls made on the owner's behalf in the fix round are listed in `docs/pm/change-log.md` (R-001 to R-008,
+    R-033, R-034). The owner has not seen them yet.
 
 ## Compare: index of the cut-off design review
 

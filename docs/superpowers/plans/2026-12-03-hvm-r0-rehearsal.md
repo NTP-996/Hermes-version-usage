@@ -2,7 +2,8 @@
 
 > **Status (2026-12-05): not started.** A base VM was prepared on the old machine and not carried. Its recipe,
 > its state and the gate to apply before any data goes in are in `docs/handoff/2026-12-05/hvm-r0/`. Resumes in
-> the backlog's EPIC-02, feature 02.5.
+> the backlog's EPIC-02, feature 02.5. Do not execute before story 02.5.1 is Ready and the owner has said yes to
+> downloading the VM image.
 
 **Goal:** before any hvm code switches a real Hermes install, run every step of the designed live switch, restore
 and isolated install by hand on a throwaway Hermes inside a KVM virtual machine, measure it, break it on purpose,

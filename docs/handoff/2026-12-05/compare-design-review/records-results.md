@@ -1,5 +1,9 @@
 # Records review: "Spike results" and quoted numbers vs. run records
 
+> **Hand-off record: partial and unverified.** This review was cut off by a usage limit on 2026-12-05 before it
+> was finished, and no finding was checked. The Hermes clones it cites were not carried into the repository.
+> Each finding is verified in EPIC-03, story 03.1.1, before it changes the design.
+
 Document: docs/design/2026-12-04-compare-design.md
 Evidence: spikes/compare-2026-12-04/records/runs/*/report.json (169 folders, all with a parseable report.json)
 Helper scripts: <scratchpad>/design-review/h/

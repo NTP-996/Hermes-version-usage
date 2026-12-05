@@ -6,6 +6,8 @@
 > plain JavaScript, which is why it is stored inside a document and not as a `.js` file (the project keeps
 > no JavaScript files). Before running it again, fix the paths: placeholders such as `<repo>`,
 > `<scratchpad>` and `/home/user` stand for folders of the machine it was written on.
+> Split it into runs of fewer than 10 agents first: each item starts a worker and then a checker, and long
+> jobs like this one were cut off by usage limits again and again (RK-01).
 
 ~~~~js
 export const meta = {

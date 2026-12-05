@@ -1,5 +1,9 @@
 # Compare C1 facts: models, keys, prices and notices
 
+> **Hand-off record: partial and unverified.** The extraction was cut off by a usage limit on 2026-12-05 before
+> this sheet was finished, and no checker read it. The Hermes clones it cites were not carried into the
+> repository. Check a fact against Hermes' source before relying on it (EPIC-03, feature 03.2).
+
 Source: three Hermes Agent clones (`spikes/compare-2026-12-04/<version>/hermes-agent`), read-only, nothing run.
 Paths are relative to a clone. Line numbers are for **v0.23.6** unless a version is named.
 "(inference)" marks what I conclude; everything else is quoted from source.

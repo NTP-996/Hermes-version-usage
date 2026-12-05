@@ -1,5 +1,9 @@
 # Version Lab Implementation Plan
 
+> **Status (2026-12-05): done; do not execute.** The Version lab was built from this plan (commit `93de774`;
+> its runs start with an allow-list environment since `89c7d8c`) and works today. Compare replaces it: the lab is
+> retired in the backlog's EPIC-05, feature 05.3.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Install Hermes v0.23.4/v0.23.5/v0.23.6 side by side in isolated folders and let the dashboard run the same test prompts on each and compare their tokens.

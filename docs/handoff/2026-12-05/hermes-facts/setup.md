@@ -1,5 +1,9 @@
 # Hermes facts for Compare C1: the user's setup (home layout and settings keys)
 
+> **Hand-off record: partial and unverified.** The extraction was cut off by a usage limit on 2026-12-05 before
+> this sheet was finished, and no checker read it. The Hermes clones it cites were not carried into the
+> repository. Check a fact against Hermes' source before relying on it (EPIC-03, feature 03.2).
+
 Source: three clones under `spikes/compare-2026-12-04/<version>/hermes-agent` (v0.23.4 = 8fc03744,
 v0.23.5 = a428f534, v0.23.6 = a6d60eda). Paths are relative to the clone. Line numbers are for
 **v0.23.6** unless a line says otherwise. "Same in .4/.5" means the quoted code was found in both older

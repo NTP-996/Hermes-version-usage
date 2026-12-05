@@ -1,4 +1,8 @@
 # Red-team review: what a trial run INHERITS and LOADS
+
+> **Hand-off record: partial and unverified.** This review was cut off by a usage limit on 2026-12-05 before it
+> was finished, and no finding was checked. The Hermes clones it cites were not carried into the repository.
+> Each finding is verified in EPIC-03, story 03.1.1, before it changes the design.
 Document: docs/design/2026-12-04-compare-design.md
 Lens: snapshot (settings parts, SOUL.md, memory, skills, price table), plugins, files read at start, MCP, defaults reaching outside.
 Started 2026-12-05. Appended as I go. Sections: FINDINGS / CHECKED-OK / NOT-CHECKED.

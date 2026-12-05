@@ -1,5 +1,9 @@
 # Hermes dashboard plugin SDK and API mounting: fact sheet
 
+> **Hand-off record: partial and unverified.** The extraction was cut off by a usage limit on 2026-12-05 before
+> this sheet was finished, and no checker read it. The Hermes clones it cites were not carried into the
+> repository. Check a fact against Hermes' source before relying on it (EPIC-03, feature 03.2).
+
 Source: `<hermes v0.23.6 source>` (tag v0.23.6, commit a6d60eda), checked against the
 v0.23.4 and v0.23.5 clones. Paths are relative to the clone. Line numbers are v0.23.6 unless a version is named.
 "(same in .4/.5)" means the file or the quoted lines are byte-identical in the two older clones (checked with `diff`).

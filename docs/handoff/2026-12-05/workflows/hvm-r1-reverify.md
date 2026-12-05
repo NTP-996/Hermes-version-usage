@@ -6,6 +6,11 @@
 > plain JavaScript, which is why it is stored inside a document and not as a `.js` file (the project keeps
 > no JavaScript files). Before running it again, fix the paths: placeholders such as `<repo>`,
 > `<scratchpad>` and `/home/user` stand for folders of the machine it was written on.
+> Split it into runs of fewer than 10 agents first: each item starts a worker and then a checker, and long
+> jobs like this one were cut off by usage limits again and again (RK-01).
+> The briefs it reads are now `docs/handoff/2026-12-05/hvm-r1/brief-A.md` to `brief-C.md`. The findings files,
+> the pre-fix snapshot and the reproduction scripts it names were lost; `hvm-r1/review-findings.md` holds the
+> findings in full.
 
 ~~~~js
 export const meta = {
@@ -20,7 +25,7 @@ const SCRATCH = '<scratchpad>/hvm-r1'
 
 const CONTEXT = `You are re-verifying a finished fix round. Do not fix anything: report only.
 
-REPOSITORY: <repo>, branch hvm-r1 (everything about hvm is new and uncommitted). hvm is a version manager for the Hermes agent: shims named hermes / hermes-acp / hermes-agent, per-folder ".hermes-version" pins, "hvm setup" (edits shell startup files), "hvm doctor", "hvm list", "hvm pin", "hvm run", "hvm which". Code in hvm/, tests in tests/hvm_tests/, installer scripts/install-hvm.sh, plan docs/superpowers/plans/2026-12-03-hvm-r1.md, design docs/design/2026-12-03-hvm-design.md.
+REPOSITORY: <repo>, branch hvm-r1 (hvm is committed as 0c0be57). hvm is a version manager for the Hermes agent: shims named hermes / hermes-acp / hermes-agent, per-folder ".hermes-version" pins, "hvm setup" (edits shell startup files), "hvm doctor", "hvm list", "hvm pin", "hvm run", "hvm which". Code in hvm/, tests in tests/hvm_tests/, installer scripts/install-hvm.sh, plan docs/superpowers/plans/2026-12-03-hvm-r1.md, design docs/design/2026-12-03-hvm-design.md.
 
 BACKGROUND: a correctness/security/tests review found 23 problems. Three agents (A, B, C) fixed them test-first; A and B were cut off just before their final report, so nobody has confirmed that every finding is really closed. The briefs they worked from say, per finding, what the required behaviour is. They are the acceptance criteria: ${SCRATCH}/brief-A.md, ${SCRATCH}/brief-B.md, ${SCRATCH}/brief-C.md. (The findings files, the pre-fix snapshot and the reviewers' reproduction scripts that the briefs mention were lost; work from the briefs and the code.) The gates currently pass: ruff, ruff format, mypy, and pytest (2659 passed, 6 skipped).
 

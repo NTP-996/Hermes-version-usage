@@ -1,5 +1,9 @@
 # Builder-lens review of 2026-12-04-compare-design.md (C1 plan readiness)
 
+> **Hand-off record: partial and unverified.** This review was cut off by a usage limit on 2026-12-05 before it
+> was finished, and no finding was checked. The Hermes clones it cites were not carried into the repository.
+> Each finding is verified in EPIC-03, story 03.1.1, before it changes the design.
+
 Started 2026-12-05. Lens: what the C1 implementer must still ask or guess.
 Format: [id] class (minor/owner) | where (quoted) | problem | evidence | suggested change.
 

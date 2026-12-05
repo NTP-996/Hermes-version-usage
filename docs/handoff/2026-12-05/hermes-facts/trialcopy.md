@@ -1,5 +1,9 @@
 # Trial copy of one Hermes version: source facts
 
+> **Hand-off record: partial and unverified.** The extraction was cut off by a usage limit on 2026-12-05 before
+> this sheet was finished, and no checker read it. The Hermes clones it cites were not carried into the
+> repository. Check a fact against Hermes' source before relying on it (EPIC-03, feature 03.2).
+
 Source: `spikes/compare-2026-12-04/v0.23.{4,5,6}/hermes-agent` (tags v0.23.4 = 8fc03744, v0.23.5 = a428f534,
 v0.23.6 = a6d60eda). Paths are relative to the clone. Line numbers are for **v0.23.6** unless a version is named.
 "INFERENCE" marks what the source does not state literally. `<root>` = the Hermes data root
