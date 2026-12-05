@@ -83,11 +83,10 @@ TypeScript coverage is not measured until story 01.4.4.
   Q-022), hashes derived from home paths. Do not name the owner's other projects or publish the research on
   similar projects.
 - Touch a live Hermes: open its `.env`, `auth.json`, `config.yaml`, `state.db`, sessions, memories, logs or token
-  files; let tests, lab runs or trial runs write to its home outside the plugin's own data folder (the Version
-  lab's install and remove scripts write
-  git metadata into the live checkout: only with the owner's yes); run hvm, its shim, its installer or `hvm setup`
-  against a real home; run Hermes' `setup-hermes.sh`; `hermes gateway stop`; kill processes by name or with
-  `pkill -f`; use `--yolo` or `-z`.
+  files; let tests write to its home, or lab and trial runs write there beyond the results the plugin keeps in its
+  own data folder (the Version lab's install and remove scripts write git metadata into the live checkout: only
+  with the owner's yes); run hvm, its shim, its installer or `hvm setup` against a real home; run Hermes'
+  `setup-hermes.sh`; `hermes gateway stop`; kill processes by name or with `pkill -f`; use `--yolo` or `-z`.
 - Weaken, skip or switch off a gate or hook, or say "fixed" or "passes" without running the check again.
 - Build from a paused design or plan (each carries a banner) before its epic says so.
 - Copy Claude Code settings files from another machine or folder.

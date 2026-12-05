@@ -142,9 +142,9 @@ skip.
 
 1. Never open `.env`, `auth.json`, `config.yaml`, `state.db`, sessions, memories, logs or token files of a live
    Hermes home. Names of files are enough.
-2. Tests, lab runs and trial runs never write to a live Hermes home outside the plugin's own data folder
-   (`plugin-data/version-usage/`, where the Version lab's results go): not its sessions, statistics, memory,
-   skills, or another plugin's data. hvm's tests run under an isolated home with the real-home tripwire, which reads
+2. Tests never write to a live Hermes home. Lab and trial runs write nothing there beyond the results the plugin
+   keeps in its own data folder (`plugin-data/version-usage/`): not its sessions, statistics, memory, skills, or
+   another plugin's data. hvm's tests run under an isolated home with the real-home tripwire, which reads
    the live checkout's state with git, read-only; the plugin's tests use temporary folders.
 3. Never run hvm, its shim, its installer or `hvm setup` against a real home. Never run Hermes' `setup-hermes.sh`.
 4. Installing the plugin into a live Hermes (it writes the plugin folder, and its config through

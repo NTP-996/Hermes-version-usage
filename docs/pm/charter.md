@@ -32,7 +32,7 @@ their own work and a safe way to move between versions:
 | # | Objective | Success criterion (evidence) |
 |---|---|---|
 | 1 | The workspace runs anywhere from a clone | A fresh clone on a new machine passes every check by following `docs/pm/checklists.md` alone; hooks refuse a commit or push that fails the gates; CI runs the same gate (EPIC-01) |
-| 2 | Compare gives the user a fair, blind comparison | A user types a prompt, runs it on two to four setups, rates blind, sees the reveal; each supported Hermes version passes the safety self-test; no trial run writes to the live Hermes home (EPIC-03) |
+| 2 | Compare gives the user a fair, blind comparison | A user types a prompt, runs it on two to four setups, rates blind, sees the reveal; each supported Hermes version passes the safety self-test; no trial run writes to the live Hermes home, where the plugin keeps only the results, in its own data folder (EPIC-03) |
 | 3 | hvm switches versions without risk | Release by release, the acceptance tests in the hvm design pass; nothing touches a live install before the VM rehearsal and the owner's go-ahead (EPIC-02) |
 | 4 | Cost & speed measures exactly | Every model call is stamped with the running Hermes version; panels show n and an error bar (EPIC-04) |
 | 5 | Quality is built in | Every story meets the Definition of Done; coverage at least 80 %; no gate is ever weakened to pass |
@@ -48,10 +48,10 @@ its tooling and its process documents.
 usual context to the model's provider, as normal Hermes use does, and nothing else leaves the machine); hosting a
 service; Windows before hvm R5 designs it; switching Hermes versions from the dashboard before hvm R3.
 
-**Constraints:** tests, lab runs and trial runs never write to the live Hermes outside the plugin's own data folder
-(where the Version lab keeps its results; the lab's install and remove scripts write git metadata into the live
-checkout, only with the owner's yes); nothing personal goes into the public repository; Python only where Hermes
-loads code into its own process; Rust for the rest, TypeScript for the UI (ADR-001).
+**Constraints:** tests never write to the live Hermes; lab and trial runs write nothing there beyond the results the
+plugin keeps in its own data folder (the lab's install and remove scripts write git metadata into the live checkout,
+only with the owner's yes); nothing personal goes into the public repository; Python only where Hermes loads code
+into its own process; Rust for the rest, TypeScript for the UI (ADR-001).
 
 **Assumptions:** Hermes keeps its plugin interfaces between minor versions, checked per version; the owner is
 available for Sprint Planning and Sprint Review each week.
