@@ -31,8 +31,12 @@ A story is Done when every item is true. No partial credit.
 **Built right**
 
 1. Each acceptance criterion is met, with evidence recorded in the sprint file: a test name, a command and its
-   output, or a screenshot.
-2. Test-first: the named test failed before the change and passes after it; the failure case has its own test.
+   output, or a screenshot. Raw machine facts are the exception: they stay in `.local/`, and the sprint file records
+   what each allows or blocks (R-036).
+2. Test-first: the named test failed before the change and passes after it; the failure case has its own test. For a
+   story without code (documents, a decision record, a machine's set-up), the named check counts as the test, and
+   each failure case in its criteria gets a line in the sprint file: what was done when it happened, or that it did
+   not happen.
 3. Every gate passes (the list in `CLAUDE.md`). No gate was weakened, skipped or switched off to get there.
 4. Coverage did not drop, and stays at least 80 % where the gate measures it (enforced from story 01.3.4).
 5. The code follows `docs/coding-standards.md`; any rule broken on purpose is recorded as a call (R-) with the

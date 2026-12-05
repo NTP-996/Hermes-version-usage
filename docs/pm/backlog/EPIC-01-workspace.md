@@ -29,9 +29,9 @@ As the owner, I want a fresh clone on the new machine to pass every check by fol
 that I know git carried everything the project needs.
 
 - Given the owner's steps A to C of "New machine" are done, when the session's steps are followed in order (the
-  owner installs the system packages in step 4), then every
-  gate in `CLAUDE.md` passes, and `sprint-00-handoff.md`, "On the new machine", records the test counts and each
-  skipped test with its reason (`pytest -rs`), in the session's own words.
+  owner installs the system packages in step 4), then every gate in `CLAUDE.md` passes, and `sprint-00-handoff.md`,
+  "On the new machine", records the test counts and each skipped test with its reason (`pytest -rs`), in the
+  session's own words.
 - Given a step that does not work as written, when the way that works is found, then the checklist is corrected
   in the same story.
 - Given the identity step, when `git config user.email` and `git config user.name` are read, then the e-mail ends
@@ -258,7 +258,8 @@ slowing the test-first loop.
 
 ### 01.3.4 On push: the full gate with coverage thresholds
 
-**Points** 2 · **Status** Ready after 01.3.5 · **Depends on** 01.3.5 · **Traces to** the owner's standard (80 %)
+**Points** 2 · **Status** Ready after 01.3.1 and 01.3.5 · **Depends on** 01.3.1, 01.3.5 · **Traces to** the owner's
+standard (80 %)
 
 As the owner, I want the push hook to run the full gate with a coverage floor of 80 %, so that nothing that would
 fail CI is pushed.
