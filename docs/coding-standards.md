@@ -1,0 +1,80 @@
+# Coding standards
+
+The rules for code in this repository. Each rule says whether it is **in force** now or a **target**, with the
+story that brings it. Until a target's story is Done, the code that exists is not changed to meet it, and new code
+meets it where the tools to check it already exist. Why the rules are what they are: `docs/adr/ADR-001-workspace-standards.md`.
+
+## Where each language is used
+
+| Rule | Status |
+|---|---|
+| Python only for code Hermes loads into its own process: `dashboard/plugin_api.py`, `plugin/__init__.py`, and later the in-process hooks of Cost & speed and Compare's guard plugin. Which other code stays Python is decided in 01.5.1 | Target, 01.5.1 |
+| Rust for everything else that is new: hvm and the parts of Compare and Cost & speed that run outside Hermes | Target, 01.6.1 (no Rust toolchain in the repository yet) |
+| TypeScript for the dashboard UI (`src/`), in strict mode | In force |
+| No JavaScript source files. Generated output (`dashboard/dist/`) is exempt; the build script `scripts/build.mjs` becomes TypeScript | Target, 01.4.1 |
+| POSIX `sh` for install scripts and the hvm shim, checked with shellcheck in the tests | In force |
+| Code that Hermes loads adds no dependency to Hermes' own environment: the standard library only | In force |
+
+## Style: functional
+
+| Rule | Status |
+|---|---|
+| Pure functions by default: the same input gives the same output, nothing outside is changed | In force for TypeScript and for hvm's `core/`; Rust and Python as a whole: Q-016 |
+| Immutable data: `readonly` types and no mutation of inputs (TypeScript); frozen dataclasses (Python); owned values and no interior mutability without a reason (Rust) | In force for TypeScript and hvm's `core/` |
+| Results as values: errors are returned (a result or union type), not thrown. The existing `ResponseError` class and its `throw`s in `src/` are replaced | New TypeScript code: in force. Existing code: target, 01.4.3 |
+| No classes in TypeScript | New code: in force. Existing: target, 01.4.3 |
+| Side effects (files, processes, network, clock) at the edges, behind ports passed in as parameters; the core takes plain data | In force (hvm: `core/`, `ports.py`, `adapters/`, `usecases/`, `cli/`; the plugin: `dashboard/version_usage/` pure logic under `plugin_api.py`) |
+| Lint rules that check the functional style in TypeScript | Target, 01.4.2 |
+| Functions stay small: under 50 lines, nesting at most 3 levels, complexity at most 10 | In force as a review rule; checked by lint from 01.4.2 |
+
+## Layering
+
+The owner's standard asks for controllers, services, models and repositories. Here they keep the names each part
+already uses: API route handlers are thin controllers; `dashboard/version_usage/` holds the services and models;
+the record store is the repository. hvm: `cli/` (controller) → `usecases/` (services) → `core/` (pure models and
+rules), with `ports.py` and `adapters/` for everything outside. In force.
+
+## Tests
+
+| Rule | Status |
+|---|---|
+| Test-first: write the test, see it fail for the expected reason, write the least code that passes, then tidy up | In force |
+| A test for the happy path and for each named failure case of the story | In force |
+| Tests never touch the real home: hvm's tests run under an isolated home, and a tripwire fails the run if anything in the real home changes | In force |
+| Timing tests compare against an interleaved baseline (median difference), never an absolute wall time | In force |
+| Shell behaviour is tested in every shell the shim supports; `HVM_REQUIRE_ALL_SHELLS=1` fails instead of skipping a missing shell | In force; required in CI from 01.7.1 |
+| Coverage at least 80 %, checked by the gate | Target, 01.3.4 (Python) and 01.4.4 (TypeScript); 95 % measured on 2026-12-05 |
+| Test cases shared between a Python reference and its Rust port live in data files both test suites read | Target, 01.6.3 |
+
+## Tools
+
+| Rule | Status |
+|---|---|
+| Python: ruff (rules E, F, I, B, UP, SIM, RUF; line length 100) and mypy in strict mode | In force |
+| Python environment: uv | In force until 01.5.2 replaces it with Miniconda |
+| TypeScript: `tsc` strict with `noUncheckedIndexedAccess`; vitest; esbuild | In force |
+| TypeScript: ESLint and Prettier | Target, 01.4.2 |
+| Rust: pinned toolchain, rustfmt, clippy (pedantic; `unwrap` denied), `cargo test`, coverage, `cargo audit` | Target, 01.6.1 |
+| One script name per check, used by hooks, CI and documents alike | Target, 01.3.5 |
+| Husky: fast checks on commit, the full gate on push | Target, 01.3.3 and 01.3.4 |
+| CI runs the push gate for every language, plus dependency audits | Target, 01.7.1 |
+
+## Searching before writing
+
+Before adding a function, look for one that does the job: hvm's `core/` (versions, pins, resolution, rc files,
+shells), `dashboard/version_usage/` (timeline, aggregation, git reading, the record store), `src/validate.ts`. In
+force.
+
+## Design documents
+
+Every new design follows the outline: use cases and constraints → high-level design → core components → scale and
+trade-offs, with goals, non-goals and anti-goals, and the decisions with who made them. Facts about Hermes cite the
+source file and line of the version they were read from. In force.
+
+## Commits
+
+| Rule | Status |
+|---|---|
+| Conventional Commits, one topic each; attribution trailers kept | In force |
+| The story id as the scope (`feat(02.3.1): …`), checked by a commit-message hook | Target, 01.3.1 |
+| The GitHub no-reply address as the author e-mail, checked by a hook; staged files scanned for personal details and secrets | Checked by hand now (`docs/pm/checklists.md`); hook: target, 01.3.2 |
