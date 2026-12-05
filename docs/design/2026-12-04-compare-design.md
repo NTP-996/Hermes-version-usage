@@ -1,5 +1,11 @@
 # Compare — which model and Hermes version work best for you
 
+> **Paused on 2026-12-05. Write no C1 plan and build nothing from this text yet.** A review of this design was
+> cut off on 2026-12-05 with 26 findings, none verified, one rated high (RS1: a setting taken over with the user's
+> skills settings can run shell snippets in every trial run). They are indexed in
+> `docs/handoff/2026-12-05/README.md`. The design is hardened in the backlog's EPIC-03, feature 03.1, and C1 is
+> re-planned in 03.3. The current order of work is in `TODO.md`.
+
 Status: approved design (2026-12-04). Implementation plans live in `docs/superpowers/plans/`.
 Spikes S0, S1 and S3 were run the same day; their results are under
 [Spike results](#spike-results-2026-12-04) and are worked into the sections below. Spike S2 (sign-ins) waits

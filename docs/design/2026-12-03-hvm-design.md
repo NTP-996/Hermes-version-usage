@@ -1,6 +1,9 @@
 # hvm — a Volta-style version manager for Hermes Agent
 
-Status: approved design (2026-12-03). Release plans live in `docs/superpowers/plans/`.
+Status: approved design (2026-12-03). Release plans live in `docs/superpowers/plans/`. The detailed plan approved
+with it is `2026-12-03-hvm-approved-plan.md`; where the two differ, this design wins.
+Paused on 2026-12-05: R1 was built in Python, and how it is finished (accept it, or port it to Rust) is decided
+in the backlog's EPIC-02, feature 02.1. The current order is in `TODO.md`.
 
 ## Why
 
@@ -85,7 +88,7 @@ A restore adds a safety backup first, quarantines files the backup lacks, and im
 ## Releases
 
 R0 rehearsal in a VM · R1 zero-risk CLI (setup, shims, pins, list, which, run, completions, hooks, doctor, drift) ·
-R2 isolated installs (+ dashboard list, migration of the Version lab) · R3 live switching (+ dashboard switch UI) ·
+R2 isolated installs (+ dashboard list; adopts Compare's trial copies, see Order) · R3 live switching (+ dashboard switch UI) ·
 R4 restore points in general · R5 polish (project hooks with trust, plugin compatibility matrix, macOS pass,
 Windows design). Linux and macOS are supported; Windows is designed later.
 

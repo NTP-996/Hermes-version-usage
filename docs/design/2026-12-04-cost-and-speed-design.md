@@ -1,6 +1,7 @@
 # Cost & speed — measure, compare and cut what AI work costs in Hermes
 
 Status: approved design (2026-12-04). Implementation plans live in `docs/superpowers/plans/`.
+Paused on 2026-12-05: it resumes in the backlog's EPIC-04 (`docs/pm/backlog/`); the current order is in `TODO.md`.
 Amended the same day by the Compare design (`2026-12-04-compare-design.md`): Compare is built first, and it
 changes M4 and one anti-goal; the changes are marked below.
 

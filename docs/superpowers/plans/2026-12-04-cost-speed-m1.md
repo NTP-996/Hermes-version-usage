@@ -2,6 +2,11 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+> **Paused on 2026-12-05. Do not execute this plan.** The owner has not reviewed it yet, and it was written
+> before the decision to use Rust where Python is not necessary. Its order ("after hvm R1 is accepted") is
+> superseded: Compare is built before M1, and the current order is in `TODO.md`. Its Task 1 (layout) and Task 14
+> (publishing basics) overlap the workspace epic. It is re-planned in the backlog's EPIC-04, feature 04.1.
+
 **Goal:** Record what every Hermes model call, task and session costs in tokens, time and money (metadata only,
 exactly, stamped with the running Hermes version). Serve those numbers by version, model and task type with error
 bars, change verdicts, explanations and exports.

@@ -1,5 +1,8 @@
 # Version lab: try Hermes v0.23.4 / v0.23.5 / v0.23.6 side by side and compare their tokens
 
+> **Status (2026-12-05):** built and working. Compare C1 retires it (Compare design, "Decisions"); until then it
+> is kept as it is, and is not ported or restyled. Backlog: EPIC-05, feature 05.3.
+
 ## Intent
 
 The user wants to switch between Hermes versions in the dashboard and see whether a newer version spends
