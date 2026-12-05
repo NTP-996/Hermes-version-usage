@@ -90,6 +90,9 @@ Sprint 1 on.
   design. The session parks the story, carries on with independent work, and asks at the first natural pause.
 - Until the first baseline is set (the first Sprint Planning), there is no Sprint Goal or accepted scope to change:
   what would later be a change request is asked as a question (Q-).
+- **Refining** a story that is not in a sprint (its criteria, size, dependencies, first failing test) is a call
+  (R-), recorded the same day and shown at the next Sprint Planning. Adding or dropping a story is a change of
+  scope: a question before the first baseline, a change request after it.
 - A **question** (Q-) waits for the owner; it names what it blocks and gives a recommendation. Answered, it becomes
   a decision (D-) in the owner's words where they were written.
 
@@ -98,7 +101,8 @@ Sprint 1 on.
 - One branch per release or group of stories; `main` receives a branch only after the owner accepts it. Never push
   to `main` directly; never force.
 - Commit and push at least every 30 minutes while working (D-008), each commit one topic, Conventional Commits with
-  the story id as the scope once story 01.3.1 is done (for example `feat(02.3.1): …`).
+  the story id as the scope once story 01.3.1 is done (for example `feat(02.3.1): …`); until then a
+  `Story: <id>` line in the message body.
 - Commits use the repository's GitHub no-reply address. Before every push, scan the changed files for personal
   details and secrets (`checklists.md`).
 

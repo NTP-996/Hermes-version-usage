@@ -64,7 +64,10 @@ TypeScript coverage is not measured until story 01.4.4.
 
 - Test-first: a failing test, then the code, then tidy up.
 - Commit and push at least every 30 minutes while working; one topic per commit; Conventional Commits (the story
-  id as the scope once 01.3.1 is done); end each message with the attribution trailers.
+  id as the scope once 01.3.1 is done, a `Story: <id>` line in the body until then); end each message with the
+  attribution trailers.
+- A commit that changes only documents may be made while a gate cannot pass on this machine (during the arrival,
+  before the tools are installed); its message names the gate (`docs/pm/checklists.md`, "Before a commit").
 - Commit with the repository's GitHub no-reply address (`git config user.email` ends in
   `users.noreply.github.com`) and the author name Q-021 settles; until then, the GitHub account name (R-035).
 - Until story 01.1.3 settles the trunk, commit on `hvm-r1`.
@@ -80,7 +83,8 @@ TypeScript coverage is not measured until story 01.4.4.
   Q-022), hashes derived from home paths. Do not name the owner's other projects or publish the research on
   similar projects.
 - Touch a live Hermes: open its `.env`, `auth.json`, `config.yaml`, `state.db`, sessions, memories, logs or token
-  files; let tests, lab runs or trial runs write to its home (the Version lab's install and remove scripts write
+  files; let tests, lab runs or trial runs write to its home outside the plugin's own data folder (the Version
+  lab's install and remove scripts write
   git metadata into the live checkout: only with the owner's yes); run hvm, its shim, its installer or `hvm setup`
   against a real home; run Hermes' `setup-hermes.sh`; `hermes gateway stop`; kill processes by name or with
   `pkill -f`; use `--yolo` or `-z`.
@@ -91,11 +95,13 @@ TypeScript coverage is not measured until story 01.4.4.
 ## Ask the owner first
 
 Merging to `main`; publishing anything beyond pushing the working branch (a release, a tag, a listing, a post);
-downloads (say the file, source and size; Q-023 asks for one yes for EPIC-01's list); sign-ins; paid model calls;
+downloads (say the file, source and size; the table "Downloads" in `docs/pm/checklists.md` gets one yes, Q-023);
+sign-ins; paid model calls;
 installing the plugin into a live Hermes, restarting its gateway or dashboard, and any end-to-end check on a live
 install; anything irreversible, destructive or security-sensitive; changing an approved design, including when a
-spike result changes it; changing a story's acceptance criteria, the Sprint Goal, a milestone or the usage budget
-once Sprint 1 is planned (a change request: `docs/pm/plan.md`); each Sprint Goal; accepting an increment.
+spike result changes it; changing the criteria of a story in a sprint, the Sprint Goal, a milestone or the usage
+budget (a change request: `docs/pm/plan.md`; refining a story outside a sprint is a call); each Sprint Goal;
+accepting an increment.
 
 ## Key documents
 
