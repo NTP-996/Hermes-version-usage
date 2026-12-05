@@ -473,7 +473,7 @@ were carried into the repository on 2026-12-05 as evidence: `spikes/compare-2026
 |---|---|---|
 | S0 trial copy | An independent clone, launcher and Python for one version, with nothing under `~/.hermes` executed or written | Done, except building an environment from nothing, which needs a download |
 | S1 run engine | A brand-new run home starts with no reinstall and no network; settings alone set the model and limits; a hung turn can be stopped; results can be read | Done |
-| S2 sign-ins | The relay for ChatGPT/Codex, the subscription proxy for Nous Portal, a separate trial sign-in for Claude; the live sign-in store unchanged apart from Hermes' own renewal | Waits for the owner's go-ahead for each |
+| S2 sign-ins | Each sign-in route once: the relay, the subscription proxy, a separate trial sign-in for one other provider; the live sign-in store unchanged apart from Hermes' own renewal | Waits for the owner's go-ahead for each |
 | S3 safety layers | Every forbidden action blocked, with each layer switched off in turn; sub-agents and MCP tools covered; the self-test catches a missing guard | Done |
 
 ## Spike results (2026-12-04)

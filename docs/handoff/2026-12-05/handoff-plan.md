@@ -133,9 +133,8 @@ you run) and then scanned for secrets and personal details. When in doubt a file
 "not carried".
 
 **Stays out of git on purpose:** copies of the repository and test temp folders (797 MB); Hermes clones and
-mirrors (4.4 GB, rebuildable); caches; the competitor research report and notes (about 360 KB in the workspace's
-`reports/` and `research_notes/`: they judge other people's projects by name, so I do not publish them; their
-action points become backlog stories); my memory folder and your global settings (personal; copy them yourself
+mirrors (4.4 GB, rebuildable); caches; the research report on similar projects and its notes (they judge other people's projects by name, so I do
+not publish them; their action points become backlog stories); my memory folder and your global settings (personal; copy them yourself
 if you want them on the new machine).
 
 ## My calls (veto any of them)
@@ -148,7 +147,8 @@ if you want them on the new machine).
 3. Story sizes in points (1, 2, 3, 5; anything larger is split), so that velocity can be measured.
 4. Below a story the existing mechanism stays: a design and an implementation plan in `docs/superpowers/`, built
    test-first.
-5. The backlog is markdown in git, not GitHub Issues: `gh` is not signed in, and git is what moves.
+5. The backlog is markdown in git, not GitHub Issues: git is what moves, and the backlog stays with the code it
+   describes.
 6. Your instructions are quoted word for word in the decision log, in a public repository. Say so if you prefer
    a paraphrase.
 7. Commit trailers (`Co-Authored-By`, session link) stay. The claude-workspace template forbids them; your own

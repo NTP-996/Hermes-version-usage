@@ -287,7 +287,7 @@ detached-runner pattern and the read-only reading of a lab home's `state.db` (`l
   hung turn and all its processes end within seconds; no identity leaves the API before reveal; secrets never
   appear in stored data, logs or process lists.
 - **With the owner's go-ahead, in this order:** install into the live dashboard; a real comparison with local
-  models; one with an API-key model; one with each sign-in the owner uses.
+  models; one with an API-key model; one with each sign-in route.
 
 ## Steps after approval
 
@@ -304,8 +304,8 @@ detached-runner pattern and the read-only reading of a lab home's `state.db` (`l
      and limits from settings alone; the gateway records its version and exits; the stop ladder ends a hung
      turn in seconds; the shared lock folder stays untouched; results can be read.
    - **S2 sign-ins** (real sign-ins, each with the owner's go-ahead): the relay
-     for ChatGPT/Codex with the same request shape as a live run; the subscription proxy for Nous; a separate
-     trial sign-in for Claude. For each: the live sign-in store is unchanged apart from Hermes' own renewal.
+     route with the same request shape as a live run; the subscription-proxy route; a separate trial sign-in
+     for one other provider. For each: the live sign-in store is unchanged apart from Hermes' own renewal.
    - **S3 safety layers** (stand-in model): every forbidden action is blocked, with each layer switched off in
      turn to prove the others; sub-agents and MCP tools are covered; web tools cannot read local files; the
      self-test catches a missing guard.

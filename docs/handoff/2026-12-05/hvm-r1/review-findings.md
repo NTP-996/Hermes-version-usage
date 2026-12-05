@@ -440,7 +440,7 @@ Suite seen by the reviewer: I ran the gate without changing any repo file. Cache
 
 **Extra probes:**
 - **Mutations:** I applied 10 targeted mutations in a scratch copy with <scratchpad>/hvm-r1/mutate.py. 4 were caught. 6 survived the full suite; one of those is harmless (removing `unset IFS` changes nothing, because none of dash, bash, zsh or busybox takes IFS from the environment).
-- **Load:** the subprocess-timeout tests in test_procs_adapter.py and test_git_adapter.py passed 3 of 3 runs under 128 busy loops. The 5 ms shim timing test failed 4 of 6 runs under 96 busy loops (six per CPU).
+- **Load:** the subprocess-timeout tests in test_procs_adapter.py and test_git_adapter.py passed 3 of 3 runs under 128 busy loops. The 5 ms shim timing test failed 4 of 6 runs under 96 busy loops.
 
 ### T1 (medium): setup and doctor never update live.json, and no test checks drift for them
 
@@ -517,7 +517,7 @@ Low: exotic input that hvm never writes. In R1 the outcome is a diagnostics mism
 - **Location:** tests/hvm_tests/shim/test_shim_contract.py:1086-1117 (test_the_shim_hands_over_within_5_ms_under_dash)
 - **Scenario:** The test times each whole subprocess.run([dash, shim, '--version']) from Python. That includes Python starting dash, the shim, and its exec of `true`. It then asserts the median is under 5 ms.
 - Unloaded here: median about 1.4 ms.
-- With 64 busy loops (four per CPU): median about 4-5 ms.
+- With 64 busy loops: median about 4-5 ms.
 - With 96 busy loops: the unmodified test failed 4 of 6 runs, for example `assert 0.0070058919955044985 < 0.005`.
 
 A busy or slow CI runner, or running the suite next to a build, fails the gate without any change to the shim.
@@ -526,7 +526,7 @@ A busy or slow CI runner, or running the suite next to a build, fails the gate w
 - **Checker's evidence:** The test times the whole subprocess.run(dash shim) from Python. With <scratchpad>/hvm-r1/verify-T/tests/test_t4_timing.py:
 - Unloaded: median 1.5-1.65 ms, against 1.3 ms for `dash -c 'exec true'`. The shim itself adds only about 0.3 ms.
 
-Under load I oversubscribed only two CPUs (load.sh in the same scratch folder) and pinned the real repo test there, to avoid disturbing the parallel agents:
+Under load I oversubscribed only some of the CPUs (load.sh in the same scratch folder) and pinned the real repo test there, to avoid disturbing the parallel agents:
 - 6x: 6/6 pass, median about 3 ms.
 - 8x: 3/3 pass, median about 5.0 ms (at the threshold).
 - 10x: 3/3 FAIL, `assert 0.0100... < 0.005`.
