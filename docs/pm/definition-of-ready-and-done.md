@@ -15,8 +15,9 @@ A story is Ready when all of these hold:
 4. **It traces to its source**: the design section, decision record or owner decision it carries out.
 5. **Its dependencies are Done**, and every owner question it needs is answered (no open Q- entry blocks it).
 6. **It is estimated** at 1, 2, 3 or 5 points. Larger stories are split.
-7. **Its risk to a live Hermes is stated.** If it touches a live install, sign-ins or the network, the owner's
-   go-ahead is recorded in the change log before it is pulled.
+7. **Its risk to a live Hermes is stated.** "None" is a valid statement, and one statement for the whole epic
+   counts. If it touches a live install, sign-ins or the network, the owner's go-ahead is recorded in the change log
+   before it is pulled; a download on a list the owner approved in advance (Q-023) needs no second yes.
 8. **If it carries material into the public repository**, its criteria include the privacy scan and, for material
    from outside the repository, an independent privacy read.
 

@@ -5,12 +5,14 @@ setup (Compare, Cost & speed, tokens by version), and hvm, a version manager for
 public.**
 
 **Phase (2026-12-05):** all product work is paused. Next is EPIC-01, the workspace refactor. Sprint 1 is not
-planned yet. A new session on a new machine starts with: *"Read CLAUDE.md and TODO.md, then do story 01.1.1."*
+planned yet. A new session on a new machine starts with: *"Read CLAUDE.md and TODO.md, then do stories 01.1.4 and
+01.1.1."* Those two follow the "New machine" checklist and close Sprint 00; the first Sprint Planning (01.1.2) comes
+after them, with the owner.
 
 ## Start here, every session
 
 1. Work from the repository root. Read this file, then `TODO.md`, then the current sprint file in
-   `docs/pm/sprints/`.
+   `docs/pm/sprints/` (until Sprint 1 is planned: `sprint-00-handoff.md`).
 2. Run the "Session start" checklist in `docs/pm/checklists.md`. On a new machine, its "New machine" checklist
    comes first.
 3. End with the "Session end" checklist: notes, change log, commit, push.
@@ -49,7 +51,14 @@ uv run pytest -q -p no:cacheprovider   # old machine: 2,659 passed, 6 skipped (f
 pnpm run check                          # tsc, vitest, esbuild build
 ```
 
-All of them are the gate. After story 01.3.5, `pnpm run gate:push` runs them all.
+All of them are the gate. After story 01.3.5, `pnpm run gate:push` runs them all. Two more commands, not gates:
+
+```bash
+uv run pytest -q -p no:cacheprovider -rs   # lists every skipped test and why
+uv run pytest -q -p no:cacheprovider --cov=hvm --cov=dashboard --cov=plugin --cov-report=term   # 95 % on 2026-12-05
+```
+
+TypeScript coverage is not measured until story 01.4.4.
 
 ## Always
 
@@ -57,18 +66,22 @@ All of them are the gate. After story 01.3.5, `pnpm run gate:push` runs them all
 - Commit and push at least every 30 minutes while working; one topic per commit; Conventional Commits (the story
   id as the scope once 01.3.1 is done); end each message with the attribution trailers.
 - Commit with the repository's GitHub no-reply address (`git config user.email` ends in
-  `users.noreply.github.com`).
+  `users.noreply.github.com`) and the author name Q-021 settles; until then, the GitHub account name (R-035).
+- Until story 01.1.3 settles the trunk, commit on `hvm-r1`.
 - Record every decision, call and question in `docs/pm/change-log.md` the same day.
 - Before every push, the "Before a push" checklist: the repository is public.
 
 ## Never
 
 - Push to `main`, or force-push.
-- Publish personal details: home paths, user or machine names (also in part), e-mail addresses, the time zone,
-  session ids, keys, details of the owner's own Hermes set-up or machine, hashes derived from home paths. Do not
-  name the owner's other projects or publish the research on similar projects.
+- Publish personal details: home paths, user or machine names (also in part), e-mail addresses, the time zone
+  (except the UTC offset git writes into commit dates: Q-021), session ids (except the `Claude-Session` commit
+  trailer: R-021), keys, details of the owner's own Hermes set-up or machine (what may be said about a machine:
+  Q-022), hashes derived from home paths. Do not name the owner's other projects or publish the research on
+  similar projects.
 - Touch a live Hermes: open its `.env`, `auth.json`, `config.yaml`, `state.db`, sessions, memories, logs or token
-  files; let tests, lab runs or trial runs write to its home; run hvm, its shim, its installer or `hvm setup`
+  files; let tests, lab runs or trial runs write to its home (the Version lab's install and remove scripts write
+  git metadata into the live checkout: only with the owner's yes); run hvm, its shim, its installer or `hvm setup`
   against a real home; run Hermes' `setup-hermes.sh`; `hermes gateway stop`; kill processes by name or with
   `pkill -f`; use `--yolo` or `-z`.
 - Weaken, skip or switch off a gate or hook, or say "fixed" or "passes" without running the check again.
@@ -77,9 +90,12 @@ All of them are the gate. After story 01.3.5, `pnpm run gate:push` runs them all
 
 ## Ask the owner first
 
-Merging to `main`; publishing anything; downloads (say the file, source and size); sign-ins; paid model calls;
-restarting the Hermes gateway or dashboard; any check on a live install; changing an approved design, including
-when a spike result changes it; each Sprint Goal; accepting an increment.
+Merging to `main`; publishing anything beyond pushing the working branch (a release, a tag, a listing, a post);
+downloads (say the file, source and size; Q-023 asks for one yes for EPIC-01's list); sign-ins; paid model calls;
+installing the plugin into a live Hermes, restarting its gateway or dashboard, and any end-to-end check on a live
+install; anything irreversible, destructive or security-sensitive; changing an approved design, including when a
+spike result changes it; changing a story's acceptance criteria, the Sprint Goal, a milestone or the usage budget
+once Sprint 1 is planned (a change request: `docs/pm/plan.md`); each Sprint Goal; accepting an increment.
 
 ## Key documents
 
@@ -107,5 +123,5 @@ when a spike result changes it; each Sprint Goal; accepting an increment.
 nothing, which the gateway imports · `hvm/` the version manager (R1, Python) and `tests/hvm_tests/` ·
 `scripts/` install and lab scripts · `docs/` · `spikes/` evidence only.
 
-Usage limits cut off long jobs three times: keep workflows under 10 agents, run one long job at a time, and have
-every job write its results into the repository as it goes.
+Usage limits have cut off long multi-agent jobs again and again (RK-01): keep workflows under 10 agents, run one
+long job at a time, and have every job write its results into the repository as it goes.
