@@ -13,8 +13,9 @@ after them, with the owner.
 
 1. Work from the repository root. Read this file, then `TODO.md`, then the current sprint file in
    `docs/pm/sprints/` (until Sprint 1 is planned: `sprint-00-handoff.md`).
-2. Run the "Session start" checklist in `docs/pm/checklists.md`. On a new machine, its "New machine" checklist
-   comes first.
+2. Run the "Session start" checklist in `docs/pm/checklists.md`. On a new machine, first do step 1 of its "New
+   machine" checklist (check the clone, set the commit identity), then "Session start", then the rest of "New
+   machine".
 3. End with the "Session end" checklist: notes, change log, commit, push.
 
 ## The gate
@@ -66,8 +67,9 @@ TypeScript coverage is not measured until story 01.4.4.
 - Commit and push at least every 30 minutes while working; one topic per commit; Conventional Commits (the story
   id as the scope once 01.3.1 is done, a `Story: <id>` line in the body until then); end each message with the
   attribution trailers.
-- A commit that changes only documents may be made while a gate cannot pass on this machine (during the arrival,
-  before the tools are installed); its message names the gate (`docs/pm/checklists.md`, "Before a commit").
+- A commit that changes only documents may be made while the tools are not installed yet (the arrival), without
+  the gates; before the owner's yes to the downloads they are not even run, because they would download. Its
+  message says so (`docs/pm/checklists.md`, "Before a commit").
 - Commit with the repository's GitHub no-reply address (`git config user.email` ends in
   `users.noreply.github.com`) and the author name Q-021 settles; until then, the GitHub account name (R-035).
 - Until story 01.1.3 settles the trunk, commit on `hvm-r1`.

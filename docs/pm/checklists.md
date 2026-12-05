@@ -14,14 +14,12 @@ table, its Daily Scrum notes and the section "On the new machine".
   Without a key, clone over `https://github.com/NTP-996/Hermes-version-usage.git`; the session then asks before its
   first push. The owner's own GitHub set-up is the go-ahead for pushing the working branch (Definition of Ready,
   item 7).
-- B. Clone the right branch (GitHub's default branch, `main`, does not have these documents yet):
-  `git clone --branch hvm-r1 git@github.com:NTP-996/Hermes-version-usage.git && cd Hermes-version-usage`
+- B. Install git if it is missing, then clone the right branch (GitHub's default branch, `main`, does not have these
+  documents yet): `git clone --branch hvm-r1 git@github.com:NTP-996/Hermes-version-usage.git && cd Hermes-version-usage`
 - C. Start Claude Code in the repository root, not in a parent folder. Never copy Claude Code settings files from
   another machine or folder: their permission entries can hold secrets.
-- D. Install, with root, the system packages of "Downloads" below once the owner has said yes to them (step 3); the
-  session gives the command for the machine's package manager.
 
-**The session, in this order:**
+**The session, in this order** (the owner answers in steps 1 to 3 and installs the system packages in step 4):
 
 1. **Check the clone and set the commit identity**, before anything is written: `git remote -v` names
    `NTP-996/Hermes-version-usage`, `git branch --show-current` says `hvm-r1`, and `git status --short` is empty. The
@@ -31,25 +29,29 @@ table, its Daily Scrum notes and the section "On the new machine".
    (R-035), not the name earlier commits carry. Ask the owner Q-021 and Q-022 now; R-035 and R-036 apply until
    they answer.
 2. **Facts** (story 01.1.4; they decide what can run there): the OS and its version; `ls /dev/kvm` (the hvm
-   rehearsal needs KVM); `bwrap --version` (Compare's sandbox needs Linux with bubblewrap); which shells of
-   "Downloads" are installed; whether a live Hermes runs there. Ask the owner about the live Hermes; a session may
-   look at `command -v hermes` and the process list, and opens no file inside a live Hermes home. The raw facts go
-   into `.local/machine-facts.md` (ignored by git); the public record gets only what each fact allows or blocks
-   (R-036). Commit and push the record: the gates cannot pass before step 4, so the documents-only exception in
-   "Before a commit" applies. If the machine is not Linux, record that, leave out the Linux-only items (KVM,
+   rehearsal needs KVM); `bwrap --version` (Compare's sandbox needs Linux with bubblewrap); whether a live Hermes
+   runs there. Ask the owner about the live Hermes; a session may look at `command -v hermes` and the process list,
+   and opens no file inside a live Hermes home. The raw facts go into `.local/machine-facts.md` (ignored by git);
+   the public record gets only what each fact allows or blocks (R-036). Commit and push the record without running a
+   gate: before step 3's yes, `uv run` would create the environment and download packages, and Volta would fetch
+   Node. Check only which tools are present (`command -v uv volta node pnpm`, noted in `.local/`), and name the
+   gates in the commit message as not run ("Before a commit", item 1). 01.1.4 is marked Done once step 4's gates
+   pass (Definition of Done, item 3). If the machine is not Linux, record that, leave out the Linux-only items (KVM,
    bubblewrap, busybox, strace, the system Python), and ask the owner which gates must pass there.
 3. **One yes for the downloads** (Q-023): show the owner the table "Downloads" below, with the sizes where known.
    A download not in the table is asked for on its own.
-4. **Install and run every check** (story 01.1.1): the tools of "Downloads"; then
-   `pnpm install --frozen-lockfile && uv sync --frozen` (never yet run on a fresh clone: a failure is a fix to this
-   checklist), the gates listed in `CLAUDE.md`, and `uv run pytest -q -p no:cacheprovider -rs` for the list of
-   skips. On the old machine: 2,659 passed and 6 skipped (fish, elvish and pwsh not installed). Run the tests as a
-   normal user: as root, the file-permission tests skip. With `HVM_REQUIRE_ALL_SHELLS=1` the shim contract tests
-   fail when dash, bash, zsh or busybox is missing; a missing fish, elvish, pwsh, strace, `zsh/zpty` module or
-   older Python only adds skips.
-5. **Record** in `sprint-00-handoff.md`, "On the new machine": the test counts, each skip with its reason (in the
-   session's own words, not raw error output), every step that did not work as written (and its fix to this
-   checklist), and what each machine fact allows or blocks. Scan before the push ("Before a push").
+4. **Install and run every check** (story 01.1.1): the owner installs the system packages of "Downloads" with root
+   (the session gives the command for the machine's package manager and waits); the session installs the rest; then
+   `pnpm install --frozen-lockfile && uv sync --frozen` (pnpm's install has never succeeded on a fresh clone, and
+   uv's ran only offline: a failure is a fix to this checklist), the gates listed in `CLAUDE.md`, and
+   `uv run pytest -q -p no:cacheprovider -rs` for the list of skips. On the old machine: 2,659 passed and 6 skipped
+   (fish, elvish and pwsh not installed). Run the tests as a normal user: as root, the file-permission tests skip.
+   With `HVM_REQUIRE_ALL_SHELLS=1` the shim contract tests fail when dash, bash, zsh or busybox is missing; a
+   missing fish, elvish, pwsh, strace, `zsh/zpty` module or older Python only adds skips.
+5. **Record** in `sprint-00-handoff.md`, "On the new machine": the identity, the test counts, each skip with its
+   reason (in the session's own words, not raw error output), the run with `HVM_REQUIRE_ALL_SHELLS=1`, every step
+   that did not work as written (and its fix to this checklist), and what each machine fact allows or blocks. Scan
+   before the push ("Before a push").
 6. **Optional:** the Version lab's test installs (`scripts/lab-install.sh`) and a local model for it. They need a
    live Hermes, the owner's yes for each download, and the owner's yes for writing into the live checkout's git
    (the script fetches tags and adds worktree records there; the remove script deletes the worktree records, not
@@ -64,10 +66,10 @@ table, its Daily Scrum notes and the section "On the new machine".
 | Volta, then Node 22 and pnpm 10 at the versions in `package.json` (the `volta` block) | volta.sh; Volta fetches Node and pnpm | `pnpm run check`, the build |
 | uv, and Python 3.12 or later through it (nothing pins the exact version until 01.5.2) | astral.sh | the Python gates |
 | The locked packages of `pnpm-lock.yaml` and `uv.lock` (shellcheck comes with the Python dev dependencies) | the npm registry, PyPI | every gate |
-| git, bash, rsync, if missing | the OS's package manager (the owner, step D) | everything; `scripts/install.sh` |
-| dash, zsh with its `zsh/zpty` module, busybox, strace | the OS's package manager (the owner) | the shim contract tests and the tests that no process starts |
-| fish, elvish, pwsh (optional) | the OS's package manager or the projects' own releases (the owner) | 6 tests that skip without them |
-| An older `python3.x` (3.8 to 3.11) on the `PATH` (optional) | the OS's package manager (the owner) | 1 test that skips without it |
+| bash and rsync, if missing (git comes before the clone: owner step B) | the OS's package manager (the owner, in step 4) | the bash scripts and the shell tests; `scripts/install.sh` needs rsync |
+| dash, zsh with its `zsh/zpty` module, busybox, strace | the OS's package manager (the owner, in step 4) | the shim contract tests and the tests that no process starts |
+| fish, elvish, pwsh (optional) | the OS's package manager or the projects' own releases (the owner, in step 4) | 6 tests that skip without them |
+| An older `python3.x` (3.8 to 3.11) on the `PATH` (optional) | the OS's package manager (the owner, in step 4) | 1 test that skips without it |
 | The `superpowers` Claude Code plugin | the `claude-plugins-official` marketplace (the owner installs it, or the session after the yes) | the implementation plans' skills |
 | Later in EPIC-01: Husky and commitlint (01.3.1); ESLint, typescript-eslint, a functional-style ESLint plugin and Prettier (01.4.2); vitest's coverage provider (01.4.4); Miniconda and conda-forge packages (01.5.2); the Rust toolchain through rustup, cargo-audit and a coverage tool (01.6.1); the same tools in CI (01.7.1) | the npm registry; repo.anaconda.com and conda-forge; rustup.rs and crates.io | those stories |
 
@@ -98,9 +100,12 @@ skip.
 ## Before a commit
 
 1. The gates pass (`CLAUDE.md`). Coverage did not drop (Python: the coverage command in `CLAUDE.md`; TypeScript
-   from story 01.4.4). One exception: a commit that changes only documents (Markdown: `docs/`, `TODO.md`,
-   `CLAUDE.md`, `README.md`) may be made while a gate cannot pass on this machine, as during the arrival before
-   the tools are installed; the commit message names the gate, and the sprint file records it as an impediment.
+   from story 01.4.4). One exception, for a machine whose tools are not installed yet (the arrival): a commit that
+   changes only documents (Markdown: `docs/`, `TODO.md`, `CLAUDE.md`, `README.md`) may be made without the gates
+   passing. Before the owner's yes to the downloads (Q-023) they are not even run, because `uv run` and Volta would
+   download. The commit message names the gates as not run or failing, and the sprint file records it as an
+   impediment. The exception ends with the push hook (01.3.4): by then the tools are installed, and every push runs
+   the full gate.
 2. One topic per commit; Conventional Commits; the story id as the scope once story 01.3.1 is done, and until then
    a `Story: <id>` line in the message body; the attribution trailers.
 3. `git diff --cached --stat` read. No `.env`, credentials, coverage files, local settings, `.local/` or unpacked
@@ -112,16 +117,19 @@ skip.
    addresses other than no-reply and example addresses; time-zone names; session ids (other than the
    `Claude-Session` commit trailer, R-021); keys and tokens; hashes that Hermes or tools derive from home paths;
    details of the owner's own Hermes set-up (messaging platforms, profile count, ports, sign-ins and subscriptions)
-   and of the machine (hardware, also as ratios next to totals; installed tools and their versions); the owner's
-   other projects; the research on similar projects; owner and group names inside archives. Allowed: the Python
-   version, the installed shells and the skip reasons (R-031, R-036). Until story 01.3.2's hook exists, the session
-   runs the scan itself (grep or a short script); known false positives: the SSH remote `git@github.com`, the
-   placeholder paths (`/home/user`, `/home/u`, `/home/someone`) and made-up test values.
+   and of the machine (the OS and its version, until Q-022 allows more; hardware, also as ratios next to totals;
+   installed tools and their versions); the owner's other projects; the research on similar projects; owner and
+   group names inside archives. Allowed: the Python version, the installed shells and the skip reasons (R-031,
+   R-036). Until story 01.3.2's hook exists, the session runs the scan itself (grep or a short script); known false
+   positives: the SSH remote `git@github.com`, the placeholder paths (`/home/user`, `/home/u`, `/home/someone`) and
+   made-up test values. No pattern list is committed: it would hold the very names it looks for, so it stays in
+   `.local/`.
 2. The commits themselves: `git log --format='%an %ae %cn %ce' origin/<branch>..HEAD` shows only the agreed name
    and the no-reply address, and the messages (`git log --format=%B origin/<branch>..HEAD`) pass the scan of item 1
-   (the `Claude-Session` trailer excepted).
-3. Material carried in from outside the repository also gets an independent privacy read (a fresh agent with the
-   list above) before the push.
+   (the `Claude-Session` trailer excepted). A fix's message says what kind of detail it removed, never how to
+   work it out.
+3. Material carried in from outside the repository, and a machine's facts (story 01.1.4), also get an independent
+   privacy read before the push: a fresh agent with the list above and R-036.
 4. Push the current branch. Never `main`, never `--force`. At least every 30 minutes while working.
 
 ## Session end

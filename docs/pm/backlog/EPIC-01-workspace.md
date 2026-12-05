@@ -28,7 +28,8 @@ charter objective 1; `docs/pm/checklists.md`; R-037
 As the owner, I want a fresh clone on the new machine to pass every check by following the checklist alone, so
 that I know git carried everything the project needs.
 
-- Given the owner's steps of "New machine" are done, when the session's steps are followed in order, then every
+- Given the owner's steps A to C of "New machine" are done, when the session's steps are followed in order (the
+  owner installs the system packages in step 4), then every
   gate in `CLAUDE.md` passes, and `sprint-00-handoff.md`, "On the new machine", records the test counts and each
   skipped test with its reason (`pytest -rs`), in the session's own words.
 - Given a step that does not work as written, when the way that works is found, then the checklist is corrected
@@ -43,7 +44,7 @@ that I know git carried everything the project needs.
 - Given the record, when it is pushed, then it passed the scan in "Before a push", the raw machine facts stayed in
   `.local/` (R-036), and a fresh agent checked the story against these criteria (Definition of Done, item 6).
 
-**First failing test:** the gates on the fresh clone before the tools are installed.
+**First failing test:** the evidence lines under "On the new machine" in `sprint-00-handoff.md` are empty today.
 
 ### 01.1.2 First Sprint Planning
 
@@ -93,20 +94,21 @@ current project and nothing unaccepted is merged.
 
 **Points** 1 · **Status** Ready · **Depends on** none · **Traces to** Q-019, Q-022; RK-08; R-036, R-037
 
-As the owner, I want the new machine's facts written down (OS, KVM, bubblewrap, the installed shells, whether a
-live Hermes runs there), so that we know which epics can run on it.
+As the owner, I want the new machine's facts written down (OS, KVM, bubblewrap, whether a live Hermes runs there),
+so that we know which epics can run on it. The shells are installed and checked in 01.1.1.
 
 - Given the machine, when the facts are collected, then the raw facts go into `.local/machine-facts.md` (ignored by
   git, R-036), and the table in `sprint-00-handoff.md`, "On the new machine", lists only what each fact allows or
-  blocks: the hvm rehearsal needs KVM; Compare's sandbox needs Linux with bubblewrap; the shim contract tests need
-  dash, bash, zsh and busybox; checks on the plugin and every Compare run need a live Hermes and test installs.
+  blocks: the hvm rehearsal needs KVM; Compare's sandbox needs Linux with bubblewrap; checks on the plugin and every
+  Compare run need a live Hermes and test installs.
 - Given a fact that blocks work or cannot be read (no KVM, not Linux, the owner unsure about a live Hermes), when it
   is recorded, then the table names the epics or stories it blocks, and nothing is worked around.
 - Given the question whether a live Hermes runs there, when it is answered, then the owner was asked, and the
   session looked at nothing more than `command -v hermes` and the process list; no file inside a Hermes home is
   opened.
 - Given the record, when it is committed (with the identity of the checklist's step 1) and pushed, then it passed
-  the scan in "Before a push" and a fresh agent's privacy read: machine details have leaked before (RK-02).
+  the scan in "Before a push" and a fresh agent's privacy read with that list and R-036: machine details have leaked
+  before (RK-02).
 
 **First failing test:** the table under "On the new machine" in `sprint-00-handoff.md` is empty today.
 

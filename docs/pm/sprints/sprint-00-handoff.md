@@ -13,7 +13,7 @@ put it in todo list, or backlog").
 | Item | Points | Status | Evidence |
 |---|---|---|---|
 | The hand-off plan (D-010), steps 1 to 6 | | Steps 1 to 5 done on the old machine; step 6 is the hand-over message to the owner | "Work done", "Verification" |
-| 01.1.4 Record the machine's facts | 1 | Ready; done on the new machine (R-037) | "On the new machine" |
+| 01.1.4 Record the machine's facts | 1 | Ready; on the new machine (R-037), marked Done once step 4's gates pass | "On the new machine" |
 | 01.1.1 Set the machine up from the checklist and get every check green | 2 | Ready after Q-023; done on the new machine, after 01.1.4 | "On the new machine" |
 
 Sprint 00 closes when both stories are Done. The first Sprint Planning (01.1.2) follows, with the owner.
@@ -110,9 +110,10 @@ banners say what the scripts really do (EPIC-05, feature 05.3).
 ## On the new machine
 
 Filled in by stories 01.1.4 and 01.1.1 before the first Sprint Planning (R-037). The raw facts stay in
-`.local/machine-facts.md`, which git ignores (R-036).
+`.local/machine-facts.md`, which git ignores (R-036): the table names what was checked (for example "KVM"), never
+its value.
 
-| Fact | What it allows or blocks |
+| Checked | What it allows or blocks |
 |---|---|
 | | |
 

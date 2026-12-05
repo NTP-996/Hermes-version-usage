@@ -5,7 +5,8 @@ recommended: `docs/pm/change-log.md`. Updated at every Sprint Planning and whene
 
 ## Now: the arrival on the new machine (closes Sprint 00, R-037)
 
-Follow "New machine" in `docs/pm/checklists.md`: the owner's steps come first, then the session's.
+Follow "New machine" in `docs/pm/checklists.md`: the owner's steps A to C come first, then the session's steps, in
+which the owner installs the system packages (step 4).
 
 1. Check the clone and set the commit identity; ask the owner Q-021 and Q-022 (R-035 and R-036 apply until they
    answer).
