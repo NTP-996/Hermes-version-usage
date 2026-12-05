@@ -19,7 +19,8 @@ A story is Ready when all of these hold:
 6. **It is estimated** at 1, 2, 3 or 5 points. Larger stories are split.
 7. **Its risk to a live Hermes is stated.** "None" is a valid statement, and one statement for the whole epic
    counts. If it touches a live install, sign-ins or the network, the owner's go-ahead is recorded in the change log
-   before it is pulled; a download on a list the owner approved in advance (Q-023) needs no second yes.
+   before it is pulled; a download on a list the owner approved in advance (Q-023) needs no second yes, and the
+   owner's own set-up of GitHub access on a machine is the go-ahead for pushing the working branch from it.
 8. **If it carries material into the public repository**, its criteria include the privacy scan and, for material
    from outside the repository, an independent privacy read.
 

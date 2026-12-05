@@ -12,7 +12,8 @@ table, its Daily Scrum notes and the section "On the new machine".
 - A. Create an SSH key on the new machine and add it to GitHub (a sign-in only the owner does). The first
   `ssh -T git@github.com` asks to confirm GitHub's host key: compare it with the fingerprints GitHub publishes.
   Without a key, clone over `https://github.com/NTP-996/Hermes-version-usage.git`; the session then asks before its
-  first push.
+  first push. The owner's own GitHub set-up is the go-ahead for pushing the working branch (Definition of Ready,
+  item 7).
 - B. Clone the right branch (GitHub's default branch, `main`, does not have these documents yet):
   `git clone --branch hvm-r1 git@github.com:NTP-996/Hermes-version-usage.git && cd Hermes-version-usage`
 - C. Start Claude Code in the repository root, not in a parent folder. Never copy Claude Code settings files from
