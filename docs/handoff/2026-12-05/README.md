@@ -49,8 +49,9 @@ The plan for this hand-off, as approved, is `handoff-plan.md`.
   - `hvm/config.py:173` calls `Path.is_dir()` on a path the user controls. That is the pattern of finding F3 (it
     raises `PermissionError` on Python 3.12 when a parent folder cannot be searched), outside fixer B's files. B
     left it open.
-  - Fixer B flagged the comment at `_CHECKED_SHELLS` (`hvm/usecases/setup.py:63-65`: which shells read their
-    startup files under `-l -c` and `-i -c`, and when elvish reads `rc.elv`) as unverified.
+  - Fixer B flagged the comment at `_CHECKED_SHELLS` as unverified; B's note (`hvm-r1/last-words-B.md`) says it
+    "claims elvish has no `-l`". The comment today (`hvm/usecases/setup.py:63-65`) says instead that elvish reads
+    `rc.elv` only when it is interactive without `-c`. Neither wording has been checked.
   - Fixer C's last words (`hvm-r1/last-words-C.md`) report 22 failing shim contract tests and new lint and type
     errors in A's and B's test files, written while A and B were still editing. C's final report was not carried.
     The committed state passes every gate.

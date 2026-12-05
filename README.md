@@ -7,9 +7,10 @@ and MCP servers change what a model does. This plugin runs your prompt through y
 Hermes versions you pick, lets you rate the answers without knowing which is which, and shows what each one
 cost in time, tokens and money.
 
-> **Status.** The comparison described here ("Compare") is designed; its build resumes after the project's
-> workspace is rebuilt. The token panel and the Version lab work today. See [Status](#status) for what you get
-> if you install now.
+> **Status.** The comparison described here ("Compare") is designed, not built: every section about it describes
+> the design. Its build resumes after the project's workspace is rebuilt and hvm R1 is finished (the order is in
+> [TODO.md](TODO.md)). The token panel and the Version lab work today. See [Status](#status) for what you get if
+> you install now.
 
 ## How it works
 
@@ -49,7 +50,7 @@ full data table with filters.
 
 ## Your setup stays yours
 
-Compare is being built to these rules:
+Compare will be built to these rules:
 
 - **Trial runs use a copy of your setup** in a separate folder. Your live Hermes, its sessions, memory and
   statistics are not touched.
@@ -134,8 +135,8 @@ scripts/lab-remove.sh --dry-run   # show what would be deleted; drop --dry-run t
 ```
 
 The live install's files are never changed, but its git metadata is: the install script fetches each version's
-tag into the live checkout and registers the worktrees there (`.git/worktrees`); the remove script deletes those
-records again. Hermes' installer is never run, which would rewrite `~/.local/bin/hermes`.
+tag into the live checkout and registers the worktrees there (`.git/worktrees`); the remove script deletes the
+worktree records, but the fetched tags stay. Hermes' installer is never run, which would rewrite `~/.local/bin/hermes`.
 
 ## Install
 

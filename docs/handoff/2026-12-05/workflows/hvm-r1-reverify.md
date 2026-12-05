@@ -6,8 +6,9 @@
 > plain JavaScript, which is why it is stored inside a document and not as a `.js` file (the project keeps
 > no JavaScript files). Before running it again, fix the paths: placeholders such as `<repo>`,
 > `<scratchpad>` and `/home/user` stand for folders of the machine it was written on.
-> Split it into runs of fewer than 10 agents first: each item starts a worker and then a checker, and long
-> jobs like this one were cut off by usage limits again and again (RK-01).
+> It starts 8 agents (one per group and one for the documents), under the limit of fewer than 10. Jobs like it
+> were cut off by usage limits again and again (RK-01): have each agent write its results into the repository as
+> it goes.
 > The briefs it reads are now `docs/handoff/2026-12-05/hvm-r1/brief-A.md` to `brief-C.md`. The findings files,
 > the pre-fix snapshot and the reproduction scripts it names were lost; `hvm-r1/review-findings.md` holds the
 > findings in full.

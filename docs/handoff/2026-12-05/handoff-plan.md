@@ -1,7 +1,9 @@
 # Hand-off: make the git repository enough to continue on another machine (hermes-version-usage)
 
 > **Hand-off record.** The plan the owner approved on 2026-12-05 for the move to another machine, copied here
-> with the notes about the owner's other projects removed. It is not kept up to date: where the documents written
+> with the notes about the owner's other projects removed. After the cold-start review, R-032 also removed details
+> of the unpublished research and the reason call 5 gave (a tool's sign-in state); the new reason is not yet
+> shown to the owner. It is not kept up to date: where the documents written
 > from it differ (`CLAUDE.md`, `TODO.md`, `docs/pm/`), the documents win, and `docs/pm/sprints/sprint-00-handoff.md`
 > says what changed while it was carried out. **Nothing in this plan builds product code or refactors anything.**
 

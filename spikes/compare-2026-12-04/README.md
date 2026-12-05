@@ -45,13 +45,13 @@ Each run folder holds:
 - `stdout.txt`, `stderr.txt`;
 - for 158 runs `standin.tools.json`: the tool definitions Hermes offered to the model.
 
-Run ids by family: `e1`–`e9` first engine runs · `k1`–`k4` rejected key, other model, rate limit ·
-`l1`, `l2` turn limit and run budget · `m1`–`m3` multiplexed and standalone gateways · `stop-*` the stop ladder ·
-`s3-a` … `s3-i` the safety layers, with each layer switched off in turn · `paths`, `s3-schema` single checks.
-A suffix `-v0234`, `-v0235` or `-v0236` is the Hermes version (no suffix also means v0.23.4). `-or-` ("own root";
-one run spells it `-ownroot-`) marks a run whose
-home is a Hermes root of its own, the layout the design ended up with; without it the run home is a profile
-inside the trial root.
+Run ids by family: `e1`–`e9` first engine runs · `k1`–`k4` rejected key, other model, rate limit · `l1`, `l2` turn
+limit and run budget · `m1`–`m3` multiplexed and standalone gateways · `stop-*` the stop ladder · `s3-a` … `s3-i`
+the safety layers, with each layer switched off in turn · `paths`, `s3-schema` single checks. A suffix `-v0234`,
+`-v0235` or `-v0236` is the Hermes version. No suffix means v0.23.4, except `paths`, `stop-hard`, `stop-kill` and
+`stop-polite`, which ran on v0.23.6. `-or-` ("own root"; one run spells it `-ownroot-`) marks a run whose home is a
+Hermes root of its own, the layout the design ended up with; without it the run home is a profile inside the trial
+root.
 
 The records were cleaned before packing: home paths became `/home/user`, and the install keys that Hermes derives
 from a home path (the first 16 hex digits of its SHA-256) became `<install-key>`. They were then scanned for

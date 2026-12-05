@@ -1,3 +1,7 @@
+> **Hand-off record.** The brief fixer C worked from on 2026-12-04; the fixes are in commit `0c0be57`. The
+> findings files, the pre-fix snapshot and the scratch folders it names were not carried: the findings are in
+> `review-findings.md` in this folder. The re-check of the fixes is story 02.2.1 (EPIC-02).
+
 You are agent C of three fixing review findings in hvm, in parallel. Fix your group test-first.
 
 ## Context

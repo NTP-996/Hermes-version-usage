@@ -640,7 +640,7 @@ detached-runner pattern and the read-only reading of a home's `state.db` (`lab.p
 
 ## Open owner decisions
 
-As of 2026-12-04. Their current state, with recommendations: `docs/pm/change-log.md` (Q-005, Q-006, Q-007,
+As of 2026-12-04. Their current state, with recommendations: `docs/pm/change-log.md` (Q-005 to Q-009,
 Q-011, Q-012).
 
 - A go-ahead for each sign-in route in spike S2, and what to do with a provider for which no route works.
