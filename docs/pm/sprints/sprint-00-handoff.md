@@ -32,7 +32,8 @@ Sprint 00 closes when both stories are Done. The first Sprint Planning (01.1.2) 
 | 5a. Re-check of those fixes | Five fresh readers checked the fixes ("Re-check of the cold-start fixes" below); their findings fixed: the arrival steps and one table of downloads, readiness and dependencies, one more detail of the old machine, the decision log and registers, banners and notes, the refinements recorded as R-040 | `5cf788c`, `2cbb27c`, `da8f15d`, `3e79fe4`, `40d7fd1`, `3f80fa6`, `b49e7b2`, `0c45378` (the record) |
 | 5b. Final check of those fixes | Two fresh readers checked them ("Final check of the re-check's fixes" below); their findings fixed: tests never write to a live Hermes; no gate and no download before the owner's yes; the owner's install inside the session's step 4; the public facts table names only what was checked; the decision log, three status lines and the registers; the README's status table and a job banner | `0159ecd`, `ff6df16`, `1ccf6a7`, `3bfa731`, `8a6a018` (the record) |
 | 5c. Check of those fixes | Two more fresh readers checked them (end of "Final check of the re-check's fixes" below); their findings fixed: the push scan stays the session's own after 01.3.2, where fish, elvish and pwsh must be installed, the failure cases in the arrival's record, the Definition of Done for stories without code, 01.3.4's dependency, Q-022 and LL-06, a complete R-040, and the re-verify job's banner | `1f14677`, `63082ca`, `6a267fd`, `fbde5b8` (the record) |
-| 5d. Last check | One fresh reader checked row 5c's fixes (end of "Final check of the re-check's fixes" below); its two findings fixed: R-040's clause on 03.1.1 and 03.2.1, and the record's line for failure cases | `8785e65`, and this record |
+| 5d. Last check | One fresh reader checked row 5c's fixes (end of "Final check of the re-check's fixes" below); its two findings fixed: R-040's clause on 03.1.1 and 03.2.1, and the record's line for failure cases | `8785e65`, `2ee184e` (the record) |
+| 5e. Final verification | A fresh clone from GitHub, and the session's private notes compared with the repository ("Final verification" below); what they found fixed: one detail of the owner's set-up in two files, Q-020 also covers `main`, notes only the old machine held (02.7.2, 02.7.5, EPIC-03, feature 05.3; R-040), optional owner steps, the lab model's recipe, the clock check for the 30-minute push, unattended jobs, and the cause of pnpm's offline failure | `9913b85`, `d7e0462`, `fac129c`, `357c847`, `9764148`, and this record |
 
 ## Daily Scrum
 
@@ -41,7 +42,7 @@ up in "Work done"; each session on the new machine adds its notes here.
 
 | Date | Start: next, and what blocks it | End: done (commits); next; blocked |
 |---|---|---|
-| 2026-12-05, old machine | Fix what the re-check of the cold-start fixes found, then what the final check and the two checks after it found; nothing blocks it | Done (rows 5a to 5d); next: the hand-over message, then 01.1.4 and 01.1.1 on the new machine; blocked: the downloads wait for Q-023 |
+| 2026-12-05, old machine | Fix what the re-check of the cold-start fixes found, then what the final check, the two checks after it and the final verification found; nothing blocks it | Done (rows 5a to 5e); next: 01.1.4 and 01.1.1 on the new machine; blocked: the downloads wait for Q-023 |
 
 ## Differences from the approved plan
 
@@ -68,7 +69,7 @@ up in "Work done"; each session on the new machine adds its notes here.
 | 2026-12-05 | Pushes happened before the privacy read finished | Fixed in the next commit; the old versions stay in history (Q-020) | RK-02 |
 | 2026-12-05 | The first cold-start review stopped in all seven agents on a usage limit; nothing was saved | Run again with four readers that wrote their findings to files as they went; the session ran the set-up and the id checks itself | RK-01 |
 | 2026-12-05 | The cold-start review's privacy reader found more personal details in pushed files, and the re-check found one more detail of the old machine | Fixed in `42304ec` and `da8f15d`; the public history keeps the old wording, and two fix messages point to it (Q-020) | RK-02 |
-| 2026-12-05 | On the fresh clone, `pnpm install --frozen-lockfile --offline` failed: one locked package was not in this machine's package store | Not downloaded (a download needs the owner's yes). The lockfile resolved, and `pnpm run check` passes on the working tree; in the clone it is unverified | RK-07 |
+| 2026-12-05 | On the fresh clones, `pnpm install --frozen-lockfile --offline` failed for one locked package. The final verification found why: the clones sat on a different filesystem from pnpm's package store, and pnpm keeps one store per filesystem, so it found an empty store; the package is in the existing store | Not downloaded (a download needs the owner's yes). `pnpm run check` passes on the working tree; in a clone it is unverified. On the new machine the install runs online, after the owner's yes ("New machine", step 4) | RK-07 |
 
 ## Verification
 
@@ -155,6 +156,32 @@ evidence lines had no line for the failure cases that the Definition of Done now
 by git, with one clause short, and the commits it names are exactly those that changed the stories or the
 Definition of Ready and Done; it found nothing to report in the added lines and commit messages. Both were fixed in
 row 5d; those two small fixes were not read again by a fresh reader.
+
+## Final verification
+
+After row 5d, two more fresh agents checked the pushed branch. One cloned it from GitHub over HTTPS (`2ee184e`) into
+a folder of its own and ran the set-up and the gates offline; the other compared the session's private notes with the
+repository, for anything a later story needs that only those notes held.
+
+- The clone: clean, `git fsck` without errors, and every path that `CLAUDE.md`, `TODO.md` and the hand-off index name
+  exists (`dashboard/dist/` is made by the build). `uv sync --frozen --offline` worked, and every Python gate passed:
+  ruff, the format check (81 files), mypy (100 files), and pytest with 2,659 passed and 6 skipped (fish, elvish,
+  pwsh). pnpm's offline install failed, for the reason in "Impediments", so `pnpm run check` did not run in the
+  clone.
+- The notes: most facts were already in the repository. Those that may be published were added (row 5e): notes
+  for 02.7.2 and 02.7.5, notes on local models for Compare, the Version lab's only measured result, the lab model's
+  recipe, the optional owner steps, the clock check for the 30-minute push, and the rule on unattended jobs. One
+  detail of the owner's set-up was still in two current files (which release the old machine's live install ran):
+  removed on this branch. `main` still shows it until the fix reaches it; Q-020 now covers `main`, its first commit
+  and those files. Details of the owner's own set-up and preferences stay
+  out on purpose. Nothing found blocks 01.1.4, 01.1.1 or the first Sprint Planning.
+- Left on the old machine: the Version lab's raw results (the plugin's run records and each lab home's database).
+  Unless the owner exports them before that machine is wiped, 05.3.1 keeps only the summary under feature 05.3.
+
+Row 5e's changes had an independent privacy read before the push ("Before a push", item 3). It found one more line
+with the same detail (the lab plan's install step), that Q-020 overstated the fix (only this branch was reworded), and
+wording on pnpm that hinted at the machine; all three were fixed before the push, and those fixes were not read again
+by a fresh reader.
 
 ## On the new machine
 
