@@ -10,7 +10,7 @@
 
 **Goal:** Install Hermes v0.23.4/v0.23.5/v0.23.6 side by side in isolated folders and let the dashboard run the same test prompts on each and compare their tokens.
 
-**Architecture:** `~/.hermes-lab/<version>/` holds a code folder (git worktree; v0.23.4 reuses the live checkout), an isolated `HERMES_HOME` and a launcher. A detached runner process runs the test suite through that launcher. The `version-usage` plugin gains `GET /lab` + `POST /lab/run` and a "Version lab" section in its panel; results are read read-only from each lab home's `state.db`.
+**Architecture:** `~/.hermes-lab/<version>/` holds a code folder (a git worktree of the live checkout at the version's tag), an isolated `HERMES_HOME` and a launcher. A detached runner process runs the test suite through that launcher. The `version-usage` plugin gains `GET /lab` + `POST /lab/run` and a "Version lab" section in its panel; results are read read-only from each lab home's `state.db`.
 
 **Tech Stack:** bash, Python 3.12+ (pure modules, pytest), FastAPI route in the plugin, TypeScript/React panel (vitest, esbuild).
 

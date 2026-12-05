@@ -44,8 +44,9 @@ the dashboard runs the same test prompts on each and compares the tokens.
 ## Design
 
 - **Lab root** `~/.hermes-lab/` (outside `~/.hermes`).
-  - `v0.23.5/code`, `v0.23.6/code`: `git worktree add --detach` of the live checkout at the tag (shared git
-    objects, separate files). v0.23.4 reuses the live checkout's code read-only (same commit).
+  - `<version>/code`: `git worktree add --detach` of the live checkout at the version's tag (shared git objects,
+    separate files), one for every version, so the lab never runs or updates the live checkout
+    (`scripts/lab-install.sh`).
   - `<version>/home`: that version's `HERMES_HOME`: a minimal `config.yaml` with **no messaging platforms**,
     no `.env`, no `auth.json`. Its own `state.db` (v0.23.6 migrates only this one).
   - `<version>/hermes`: launcher = `HERMES_HOME=<version>/home exec <code launcher> "$@"`. The worktree's code
