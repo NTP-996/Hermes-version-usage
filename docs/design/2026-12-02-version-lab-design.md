@@ -1,5 +1,11 @@
 # Version lab: try Hermes v0.23.4 / v0.23.5 / v0.23.6 side by side and compare their tokens
 
+> **Status (2026-12-05):** built and working. Compare C1 retires it (Compare design, "Decisions"); until then it
+> is kept as it is, and is not ported or restyled. Backlog: EPIC-05, feature 05.3. The scripts' header comments
+> say the live install is not touched; in fact `lab-install.sh` fetches each version's tag into the live checkout
+> and registers worktrees there, and `lab-remove.sh` deletes the worktree records but not the tags (their
+> code: `scripts/lab-install.sh`, `scripts/lab-remove.sh`).
+
 ## Intent
 
 The user wants to switch between Hermes versions in the dashboard and see whether a newer version spends
@@ -38,8 +44,9 @@ the dashboard runs the same test prompts on each and compares the tokens.
 ## Design
 
 - **Lab root** `~/.hermes-lab/` (outside `~/.hermes`).
-  - `v0.23.5/code`, `v0.23.6/code`: `git worktree add --detach` of the live checkout at the tag (shared git
-    objects, separate files). v0.23.4 reuses the live checkout's code read-only (same commit).
+  - `<version>/code`: `git worktree add --detach` of the live checkout at the version's tag (shared git objects,
+    separate files), one for every version, so the lab never runs or updates the live checkout
+    (`scripts/lab-install.sh`).
   - `<version>/home`: that version's `HERMES_HOME`: a minimal `config.yaml` with **no messaging platforms**,
     no `.env`, no `auth.json`. Its own `state.db` (v0.23.6 migrates only this one).
   - `<version>/hermes`: launcher = `HERMES_HOME=<version>/home exec <code launcher> "$@"`. The worktree's code
@@ -50,7 +57,7 @@ the dashboard runs the same test prompts on each and compares the tokens.
      schemas).
   2. `read`: read a small fixture file and summarise it (one or two tool calls).
   3. `search`: find a word in a fixture folder (tool use).
-  Each prompt runs twice per version (6 sessions per version, roughly 10-15 min on a CPU-only machine). Runs are queued
+  Each prompt runs twice per version (6 sessions per version; their length depends on the machine). Runs are queued
   one at a time and never while another lab job runs.
 - **Plugin backend** (`version-usage`): `GET /lab` (installed versions, last results), `POST /lab/run`
   (queue the suite for one version; a detached runner process, status in `plugin-data/version-usage/lab/`),

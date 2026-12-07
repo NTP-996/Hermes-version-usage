@@ -5,3 +5,14 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 dashboard/dist/
+.coverage
+coverage.xml
+htmlcov/
+# never committed in a public repository (R-038): secrets, local settings, raw machine facts (R-036)
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+/.local/
+# unpacked spike evidence (spikes/*/records.tar.xz); keep only the archive in git
+spikes/*/records/

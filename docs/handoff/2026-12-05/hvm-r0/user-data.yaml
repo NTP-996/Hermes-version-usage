@@ -1,0 +1,15 @@
+#cloud-config
+hostname: hvm-rehearsal
+users:
+  - name: hermes
+    groups: [sudo]
+    shell: /bin/bash
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
+    lock_passwd: true
+    ssh_authorized_keys:
+      - <the public half of a key made only for the rehearsal>
+package_update: true
+packages: [git, curl, ca-certificates, xz-utils, build-essential, sqlite3, jq, zip, unzip, rsync]
+growpart: {mode: auto, devices: ['/']}
+runcmd:
+  - [loginctl, enable-linger, hermes]

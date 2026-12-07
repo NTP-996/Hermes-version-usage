@@ -39,8 +39,8 @@ own folder with its own data, so it is safe to try versions your live Hermes can
   messaging platforms, no API keys, its own `state.db` and Python environment.
 - `~/.hermes-lab/<version>/hermes`: launcher for that version (never use it for `hermes update`).
 - Test prompts: a plain question (each version's fixed overhead: system prompt + tool list), reading a
-  file, searching a folder; two runs each on the local `qwen2.5-3b` model (about 10-15 minutes per
-  version on a CPU). They name files relative to the fixtures folder the runs start in, because a
+  file, searching a folder; two runs each on the local `qwen2.5-3b` model (how long a version takes
+  depends on the machine). They name files relative to the fixtures folder the runs start in, because a
   3B model garbles long absolute paths and the comparison would then measure its typos.
   Results: `~/.hermes/plugin-data/version-usage/lab/<version>/runs.jsonl`.
 - Compare only runs of the same prompts: after changing them, move every version's `runs.jsonl`
