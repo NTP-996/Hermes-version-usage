@@ -22,11 +22,11 @@ another machine, the "New machine" checklist comes first.
 
 ## The gate
 
-No code before a Ready story (`docs/pm/definition-of-ready-and-done.md`). Every change belongs to a user story
-under a feature and an epic (`docs/pm/backlog/`), except a commit that only records the owner's decisions
-(`Story: none (D-…)`). A change of scope goes into `docs/pm/change-log.md` first. A decision that belongs to the
-owner becomes a question there (Q-), never a guess. The project skill `story-gate` (`.claude/skills/story-gate/`)
-takes these steps before any code is written or changed (01.2.1).
+No code before a Ready story (`docs/pm/definition-of-ready-and-done.md`). Every change belongs to a user story under a
+feature and an epic (`docs/pm/backlog/`), except a commit that only records the owner's decisions, questions or calls
+(`Story: none (D-…)`, R-055). A change of scope goes into `docs/pm/change-log.md` first. A decision that belongs to the
+owner becomes a question there (Q-), never a guess. The project skill `story-gate` (`.claude/skills/story-gate/`) takes
+these steps before any code is written or changed (01.2.1).
 
 ## Standards
 

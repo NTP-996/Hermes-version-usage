@@ -9,7 +9,7 @@ up, and independent Ready work goes on meanwhile.
 
 ## Now
 
-01.2.1, the gate as a project skill: no code before a Ready story (Ready). 01.3.5 is Done: `pnpm run gate:push`
+01.2.1, the gate as a project skill (in progress). 01.3.5 is Done: `pnpm run gate:push`
 runs every check and names the first that fails.
 
 ## Next: EPIC-01, in order
@@ -44,7 +44,8 @@ no sprints); Q-015, Q-020 and Q-024 (D-017 to D-019); Q-019 (D-020).
 
 1. **For the next stories of EPIC-01:** Q-018 (may the tests stay in Python while they judge a port; 01.5.1).
 2. **For the rest of EPIC-01:** Q-017 (JavaScript exemptions, 01.4.1) · Q-016 (functional style in Rust and
-   Python, 01.6.2) · Q-026 (how code reaches `main`; by EPIC-01's acceptance).
+   Python, 01.6.2) · Q-027 (where security problems are reported, 01.7.2) · Q-026 (how code reaches `main`; by
+   EPIC-01's acceptance).
 3. **For the epics after it:** Q-005 · Q-006 · Q-007 · Q-008 · Q-009 · Q-010 · Q-011 · Q-012 · Q-025 (a sandbox
    on the new machine, when 03.4.1 or 03.9.1 is planned).
 4. **For hvm, last (D-015):** Q-001 (freeze the Python R1) · Q-002 (the shim) · Q-003 (hvm's name).

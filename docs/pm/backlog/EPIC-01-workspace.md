@@ -193,7 +193,8 @@ none is left on either branch, `main`'s README included (D-022). The owner merge
 
 ### 01.2.1 The gate as a project skill: no code before a Ready story
 
-**Points** 1 · **Status** Ready · **Depends on** none · **Traces to** D-009 ("epic -> features => user story");
+**Points** 1 · **Status** In progress (2026-12-08) · **Depends on** none · **Traces to** D-009 ("epic -> features =>
+user story");
 `docs/pm/definition-of-ready-and-done.md`
 
 As the owner, I want a project skill that stops any code change that does not belong to a Ready story, so that
@@ -606,7 +607,8 @@ dependencies, so that a green check on GitHub means the same as a green push her
 
 ### 01.7.2 Editor settings, line endings, pinned tools, and the standard project files
 
-**Points** 2 · **Status** Ready · **Depends on** none · **Traces to** the owner's standard; EPIC-05 05.4
+**Points** 2 · **Status** Ready after Q-027 · **Depends on** Q-027 (R-056) · **Traces to** the owner's standard;
+EPIC-05 05.4
 
 As a contributor, I want editor settings, fixed line endings, pinned tool versions, and a CONTRIBUTING, a
 CHANGELOG and a SECURITY file, so that I can contribute and report problems the right way.
