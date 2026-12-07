@@ -291,8 +291,8 @@ slowing the test-first loop.
 
 ### 01.3.4 On push: the full gate with coverage thresholds
 
-**Points** 2 · **Status** Ready after 01.3.1 and 01.3.5 · **Depends on** 01.3.1, 01.3.5 · **Traces to** the owner's
-standard (80 %)
+**Points** 2 · **Status** Ready after 01.3.1, 01.3.5 and Q-024 · **Depends on** 01.3.1, 01.3.5, Q-024 ·
+**Traces to** the owner's standard (80 %)
 
 As the owner, I want the push hook to run the full gate with a coverage floor of 80 %, so that nothing that would
 fail CI is pushed.
@@ -470,7 +470,8 @@ its reference is set up on something small.
 
 ### 01.7.1 CI runs the push gate for every language, plus dependency audits
 
-**Points** 3 · **Status** Ready after 01.3.5 · **Depends on** 01.3.5, Q-023 · **Traces to** LL-06; RK-07
+**Points** 3 · **Status** Ready after 01.3.5 and Q-024 · **Depends on** 01.3.5, Q-023, Q-024 · **Traces to** LL-06;
+RK-07
 
 As the owner, I want CI to run the same gate as the push hook, with every shell installed, and to audit the
 dependencies, so that a green check on GitHub means the same as a green push here.

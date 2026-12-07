@@ -25,6 +25,7 @@ which the owner installs the system packages (step 4).
   the next sprint (01.3.3, 01.3.4).
 - **Stories (13 points):** 01.1.2 (1) · 01.1.3 (2) · 01.1.5 (1; closed by 01.1.3 if that brings `hvm-r1` to `main`
   first) · 01.3.5 (1) · 01.2.1 (1) · 01.3.1 (2) · 01.3.2 (2) · 01.7.1 (3).
+- **If the owner adds the story Q-024 asks for:** 1 point more, before 01.7.1.
 - **Stretch:** 01.5.1 (3), if the owner answers Q-018 at Sprint Planning, so that its decision record has time
   for the owner's review.
 - **Usage budget (proposed):** workflows under 10 agents; one long job at a time; every job writes its results into
@@ -62,7 +63,8 @@ The arrival's questions (Q-021, Q-022, Q-023) were answered on 2026-12-07: D-012
 
 1. **For Sprint 1, at Sprint Planning:** Q-013 (sign the charter) · Q-014 (sprint length) · Q-015 (the trunk) ·
    Q-020 (the public history, and `main`'s current documents for 01.1.5; any time before) · Q-019 (the machine,
-   from 01.1.4's record) · Q-018 (only for the stretch story 01.5.1).
+   from 01.1.4's record) · Q-024 (a story for a test helper's race, before 01.3.4 and 01.7.1) · Q-018
+   (only for the stretch story 01.5.1).
 2. **For the rest of EPIC-01:** Q-003 (hvm's name) · Q-016 (functional style in Rust and Python) · Q-017
    (JavaScript exemptions) · Q-001 (freeze the Python R1).
 3. **For the epics after it:** Q-002 · Q-004 · Q-005 · Q-006 · Q-007 · Q-008 · Q-009 · Q-010 · Q-011 · Q-012.
