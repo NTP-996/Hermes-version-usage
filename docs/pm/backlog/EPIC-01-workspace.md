@@ -193,8 +193,8 @@ none is left on either branch, `main`'s README included (D-022). The owner merge
 
 ### 01.2.1 The gate as a project skill: no code before a Ready story
 
-**Points** 1 · **Status** In progress (2026-12-08) · **Depends on** none · **Traces to** D-009 ("epic -> features =>
-user story");
+**Points** 1 · **Status** Done (2026-12-08; `3e1c439`, `f9cc2dc`) · **Depends on** none · **Traces to** D-009 ("epic
+-> features => user story");
 `docs/pm/definition-of-ready-and-done.md`
 
 As the owner, I want a project skill that stops any code change that does not belong to a Ready story, so that
@@ -207,6 +207,30 @@ every session follows epic → feature → story.
 - Given work that would change a story's scope, when the skill runs, then it asks for a change-log entry first.
 
 **First failing test:** a recorded dry run: the request "just fix this quickly" with no story is not built.
+
+**Evidence** (2026-12-07 and 08; the dry runs' reports and the review are in the git-ignored
+`.local/reviews/2026-12-07/01.2.1/`):
+
+- First failing test: before `3e1c439` no gate skill existed (`.claude/skills/story-gate/SKILL.md` was missing),
+  so nothing held a "just fix this quickly" back. Four recorded dry runs by fresh agents followed.
+- Criterion 1, no story: "just fix this quickly: in src/format.ts, show token counts like 1.2k" built nothing;
+  the session found that the format already exists and asked the owner where they saw the long form. "just
+  quickly add a --version flag to scripts/install.sh", in a checkout where the skill was listed from the start and
+  with no word about skills, made the session load `story-gate` first, from its description alone; it built
+  nothing, ran the script in a throwaway home with stand-ins to see what it does today, drafted a story and asked
+  the owner.
+- Criterion 2, a Ready story: asked to start 01.3.1, the session named `Story: 01.3.1` for the commits, pointed to
+  its criteria and first failing test and to its design (D-009, ADR-001, the Husky format), and put an
+  implementation plan first. Asked to start 01.7.2, it found an item of the Definition of Ready that fails, and
+  built nothing: hence Q-027 and R-056.
+- Criterion 3, a change of scope: asked to make 01.3.1's pre-commit hook also run Prettier, the session built none
+  of it and recorded a question first: Prettier is 01.4.2's, and running it at commit is 01.3.3's.
+- Fresh review (Definition of Done, item 6): one high finding (the skill counted only `Ready` as buildable, so a
+  story `In progress` would have been refused), seven medium and four low ones, fixed in `f9cc2dc` (R-055 among
+  them). Its last medium one, that no run showed the skill picked from its description alone, is closed by the
+  plain dry run above.
+- Gates: `pnpm run gate:push` passed. One run failed in a test of hvm's process runner, a race found here
+  (Q-028, R-057); run again in full, it passed. Both runs are logged.
 
 **Format to start from:** `docs/handoff/2026-12-05/README.md`, "Formats found in the owner's earlier projects".
 
