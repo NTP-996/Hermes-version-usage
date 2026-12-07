@@ -13,7 +13,7 @@ put it in todo list, or backlog").
 | Item | Points | Status | Evidence |
 |---|---|---|---|
 | The hand-off plan (D-010), steps 1 to 6 | | Done on the old machine; step 6 was the hand-over message to the owner | "Work done", "Verification" |
-| 01.1.4 Record the machine's facts | 1 | Ready; on the new machine (R-037), marked Done once step 4's gates pass | "On the new machine" |
+| 01.1.4 Record the machine's facts | 1 | In progress (2026-12-07): the facts are recorded; Done after the fresh agents' privacy read and check, the gates' last run and the push | "On the new machine" |
 | 01.1.1 Set the machine up from the checklist and get every check green | 2 | Ready after Q-023; done on the new machine, after 01.1.4 | "On the new machine" |
 
 Sprint 00 closes when both stories are Done. The first Sprint Planning (01.1.2) follows, with the owner.
@@ -44,6 +44,7 @@ up in "Work done"; each session on the new machine adds its notes here.
 | Date | Start: next, and what blocks it | End: done (commits); next; blocked |
 |---|---|---|
 | 2026-12-05, old machine | Fix what the re-check of the cold-start fixes found, then what the final check, the two checks after it and the final verification found; then the hand-over, and the owner's last request; nothing blocks it | Done (rows 5a to 6); next: 01.1.4 and 01.1.1 on the new machine; blocked: the downloads wait for Q-023 |
+| 2026-12-07, new machine | Step 1 of "New machine" (the clone and the identity), then 01.1.4 and 01.1.1; blocked by the owner's answers to Q-021, Q-022 and Q-023 and by the owner's answer on the live Hermes, asked at the start and answered at once | Written at the session's end |
 
 ## Differences from the approved plan
 
@@ -72,6 +73,7 @@ up in "Work done"; each session on the new machine adds its notes here.
 | 2026-12-05 | The cold-start review's privacy reader found more personal details in pushed files, and the re-check found one more detail of the old machine | Fixed in `42304ec` and `da8f15d`; the public history keeps the old wording, and two fix messages point to it (Q-020) | RK-02 |
 | 2026-12-05 | On the fresh clones, `pnpm install --frozen-lockfile --offline` failed for one locked package. The final verification found why: the clones sat on a different filesystem from pnpm's package store, and pnpm keeps one store per filesystem, so it found an empty store; the package is in the existing store | Not downloaded (a download needs the owner's yes). `pnpm run check` passes on the working tree; in a clone it is unverified. On the new machine the install runs online, after the owner's yes ("New machine", step 4) | RK-07 |
 | 2026-12-07 | A race in a test helper failed pytest at random on the new machine (`ProcessLookupError` in `process_alive`, Q-024): in 2 of the day's first 11 full runs of the suite, both times in `test_a_program_that_outlives_the_timeout_is_killed_with_its_children`, and in 11 of 100 runs of that test alone. One more full run failed in a test whose output was not kept, so it could not be investigated | Not fixed: no Ready story covers it, and adding one is the owner's call (Q-024). Each failing run was followed by full runs that passed. From then on R-043: every gate run's output is kept in `.local/gate-logs/`, and any other failure stops the work | RK-15 |
+| 2026-12-07 | bubblewrap cannot start a sandbox on the new machine (01.1.4) | Recorded what it blocks (03.9.1, and 03.4.1 if it runs inside the sandbox); nothing was worked around; the owner decides (Q-025) | RK-08 |
 
 ## Verification
 
@@ -193,7 +195,20 @@ its value.
 
 | Checked | What it allows or blocks |
 |---|---|
-| | |
+| The operating system | Every gate and every Linux-only item of the checklist apply here (01.1.1): none is left out, so the owner need not choose which gates must pass. It is also what 02.5.1 and 03.9.1 need, with KVM and bubblewrap below |
+| KVM | Usable by this user, which the hvm rehearsal's virtual machine needs (02.5.1); 02.5.1 brings the rest (its tools, and the image after the owner's yes) and checks that the guest runs here |
+| bubblewrap | Cannot start a sandbox here (checked with a minimal sandbox; how it fails is in `.local/`). Blocks Compare's sealed copy (03.9.1), unless a container runtime serves instead (not checked), and 03.4.1 if it runs inside the sandbox as the spikes did. Nothing was worked around: unblocking it takes a change only the owner can make (Q-025) |
+| A live Hermes (the owner was asked) | Allows the checks on the plugin in a live install (05.1.1), Compare's runs with test installs (EPIC-03) and the Version lab's optional step 6, each only with the owner's go-ahead ("Working near a live Hermes"). It also means every check here runs next to a live install: the tests stay out of it (hvm's in a throwaway home whose tripwire only reads, the plugin's in temporary folders) |
+
+How the facts were read (01.1.4, 2026-12-07): the OS from `uname` and the release file; KVM from `/dev/kvm` and this
+user's access to it; bubblewrap from `bwrap --version` and, after the review, from starts of a minimal sandbox that runs
+`/usr/bin/true`, outside any sandbox of the session (nothing kept); the live Hermes from `command -v hermes`, the
+process list and the owner's answer, and nothing more: no file inside a Hermes home was opened. Separately, 01.1.1's
+test runs let the hvm tests' tripwire (`tests/hvm_tests/conftest.py`) take its read-only look at the real home: the
+sizes and times of the files hvm could write (startup files, the hermes launchers, the gateway unit, everything in
+`~/.hvm`), two of them inside the Hermes home, and, through git, the commit the live checkout is at. git reads that
+checkout's repository data, read-only, at the start and end of every test run, as "Working near a live Hermes" (item 2)
+allows; the tripwire itself reads no file's contents.
 
 - Commit identity (step 1): name, and the no-reply address:
 - Test counts, and each skip with its reason (`pytest -rs`), in the session's own words:
@@ -201,6 +216,10 @@ its value.
 - Checklist steps that did not work as written, and their fixes:
 - Each failure case in the criteria of 01.1.4 and 01.1.1 (Definition of Done, item 2): what was done, or that it
   did not happen:
+  - 01.1.4, a fact that blocks work or cannot be read (no KVM, not Linux, the owner unsure about a live Hermes):
+    happened once. bubblewrap cannot start a sandbox here: the table names what that blocks (03.9.1, and 03.4.1 if
+    it runs in the sandbox), nothing was worked around, and Q-025 asks the owner. Every other fact was read and
+    blocks nothing, and the owner answered the question on the live Hermes.
 - The scan before each push, and the fresh agent's privacy read of 01.1.4's record:
 - The fresh agent's check of each story against its criteria (Definition of Done, item 6):
 

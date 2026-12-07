@@ -51,7 +51,7 @@ refinement. The order is in `TODO.md`.
 
 | Id | Story | Value | Size | Depends on |
 |---|---|---|---|---|
-| 03.4.1 | S0: build a brand-new trial copy's environment on the machine (one download) | A first comparison without lab installs | ~2 | Q-006, 01.1.4 |
+| 03.4.1 | S0: build a brand-new trial copy's environment on the machine (one download) | A first comparison without lab installs | ~2 | Q-006, 01.1.4, Q-025 (if it runs in the sandbox) |
 | 03.4.2 | S2: try each sign-in route with a real sign-in; a provider with no working route goes back to the owner | Models behind a sign-in can be compared | ~5, split per route | Q-005 |
 
 ## Feature 03.5: C1 trial engine
@@ -96,4 +96,4 @@ refinement. The order is in `TODO.md`.
 
 | Id | Story | Value | Size | Depends on |
 |---|---|---|---|---|
-| 03.9.1 | Commands and edits inside a sealed copy (bubblewrap or a container) | Coding prompts can be compared safely | ~5, split | 03.8, 01.1.4 |
+| 03.9.1 | Commands and edits inside a sealed copy (bubblewrap or a container) | Coding prompts can be compared safely | ~5, split | 03.8, 01.1.4, Q-025 |

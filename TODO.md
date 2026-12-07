@@ -67,7 +67,8 @@ The arrival's questions (Q-021, Q-022, Q-023) were answered on 2026-12-07: D-012
    (only for the stretch story 01.5.1).
 2. **For the rest of EPIC-01:** Q-003 (hvm's name) · Q-016 (functional style in Rust and Python) · Q-017
    (JavaScript exemptions) · Q-001 (freeze the Python R1).
-3. **For the epics after it:** Q-002 · Q-004 · Q-005 · Q-006 · Q-007 · Q-008 · Q-009 · Q-010 · Q-011 · Q-012.
+3. **For the epics after it:** Q-002 · Q-004 · Q-005 · Q-006 · Q-007 · Q-008 · Q-009 · Q-010 · Q-011 · Q-012 ·
+   Q-025 (a sandbox on the new machine, when 03.4.1 or 03.9.1 is planned).
 
 ## Paused
 

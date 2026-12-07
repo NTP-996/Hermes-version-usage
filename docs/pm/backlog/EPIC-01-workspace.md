@@ -93,7 +93,8 @@ current project and nothing unaccepted is merged.
 
 ### 01.1.4 Record the machine's facts
 
-**Points** 1 · **Status** Ready · **Depends on** none · **Traces to** Q-019, Q-022; RK-08; R-036, R-037
+**Points** 1 · **Status** In sprint (Sprint 00) · **Depends on** none · **Traces to** Q-019, Q-022; RK-08; R-036,
+R-037
 
 As the owner, I want the new machine's facts written down (OS, KVM, bubblewrap, whether a live Hermes runs there),
 so that we know which epics can run on it. The shells are installed and checked in 01.1.1.
