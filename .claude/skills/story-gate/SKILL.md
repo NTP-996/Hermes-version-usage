@@ -44,8 +44,8 @@ Take these steps before the first edit, every time: also for a one-line change, 
 
 Before the first edit, say:
 
-- **The story id for the commits:** a `Story: <id>` line in the message body; once story 01.3.1 is Done, the id as
-  the Conventional Commits scope, for example `feat(01.4.2): …`.
+- **The story id for the commits:** the id as the Conventional Commits scope, for example `feat(01.4.2): …`; the
+  commit-msg hook refuses a message without it (01.3.1).
 - **Its criteria and its first failing test:** `docs/pm/backlog/EPIC-NN-<name>.md`, section `### <id>`.
 - **Its design section:** what its "Traces to" field names (a design in `docs/design/`, an ADR, a decision), and its
   implementation plan in `docs/superpowers/plans/` if it has one. Build nothing from a design or plan whose banner

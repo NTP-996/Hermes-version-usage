@@ -38,7 +38,7 @@ their status: `docs/coding-standards.md`. Until the story that changes a tool is
 | Area | Runs today | Target, and its story |
 |---|---|---|
 | Python environment | uv (`.venv`) | Miniconda (01.5.2) |
-| Git hooks | none | Husky: fast checks on commit, the full gate on push (01.3.1 to 01.3.5) |
+| Git hooks | Husky's commit-message check (01.3.1) | fast checks on commit (01.3.3), the full gate on push (01.3.4) |
 | TypeScript checks | `tsc` strict, vitest | plus ESLint with functional rules and Prettier (01.4.2) |
 | JavaScript | `scripts/build.mjs` | none tracked (01.4.1) |
 | Rust | none | a Cargo workspace in the gate (01.6.1) |
@@ -72,9 +72,10 @@ TypeScript coverage is not measured until story 01.4.4.
 ## Always
 
 - Test-first: a failing test, then the code, then tidy up.
-- Commit and push at least every 30 minutes while working; one topic per commit; Conventional Commits (the story
-  id as the scope once 01.3.1 is done, a `Story: <id>` line in the body until then); end each message with the
-  attribution trailers.
+- Commit and push at least every 30 minutes while working; one topic per commit; Conventional Commits with the
+  story id as the scope (`feat(01.4.2): …`), or `pm` for bookkeeping and for the owner's decisions, questions and
+  calls; the commit-msg hook checks it (01.3.1), and it is never skipped; end each message with the attribution
+  trailers.
 - A commit that changes only documents may be made while the tools are not installed yet (the arrival), without
   the gates. Its message says so (`docs/pm/checklists.md`, "Before a commit").
 - Commit with the repository's GitHub no-reply address (`git config user.email` ends in

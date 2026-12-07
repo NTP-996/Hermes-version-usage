@@ -130,8 +130,8 @@ skip.
    `uv run` and Volta would download. The commit message names the gates as not run or failing, and the story's evidence
    records it. The exception ends with the push hook (01.3.4): by then the tools are installed, and every push runs the
    full gate.
-2. One topic per commit; Conventional Commits; the story id as the scope once story 01.3.1 is done, and until then
-   a `Story: <id>` line in the message body; the attribution trailers.
+2. One topic per commit; Conventional Commits with the story id as the scope, or `pm` (the commit-msg hook checks
+   it; never skip it with `--no-verify`); the attribution trailers.
 3. `git diff --cached --stat` read. No `.env`, credentials, coverage files, local settings, `.local/` or unpacked
    spike records.
 

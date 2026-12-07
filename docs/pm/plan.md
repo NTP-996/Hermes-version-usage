@@ -48,10 +48,10 @@ repository as it goes, with its script kept in git so that it can resume.
   the owner merges (D-017); code only after the owner accepts it ("Release acceptance"), in the way Q-026
   settles. Never push to `main` directly; never force.
 - Commit and push at least every 30 minutes while working (D-008), each commit one topic, Conventional Commits with
-  the story id as the scope once story 01.3.1 is done (for example `feat(02.3.1): …`); until then a
-  `Story: <id>` line in the message body. A commit that only records the owner's decisions, questions or calls (the
-  change log and the documents they change) says `Story: none` with their ids, for example `Story: none (D-015)`,
-  and after 01.3.1 takes the scope `pm`; a commit that refines a story names it (R-055).
+  the story id as the scope (for example `feat(02.3.1): …`, or several ids: `docs(01.1.3,01.1.5): …`), which
+  Husky's commit-msg hook checks (01.3.1, R-058). A commit that only records the owner's decisions, questions or
+  calls (the change log and the documents they change) takes the scope `pm` and names their ids in its body, for
+  example `Story: none (D-015)`; a commit that refines a story takes that story's id as its scope (R-055).
 - Commits use the repository's GitHub no-reply address. Before every push, scan the changed files for personal
   details and secrets (`checklists.md`).
 

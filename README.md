@@ -183,7 +183,8 @@ prompts and comparison). `lab/` holds the lab's settings and fixtures; `plugin/`
 the Plugins page's rescan.
 
 Changes are written test-first; the checks above must pass, and commit messages follow
-[Conventional Commits](https://www.conventionalcommits.org/).
+[Conventional Commits](https://www.conventionalcommits.org/) with a story id as the scope, for example
+`feat(01.4.2): …`, or `pm` for bookkeeping. `pnpm install` installs a git hook that checks this (story 01.3.1).
 
 ## Project documents
 
