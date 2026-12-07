@@ -8,11 +8,10 @@ recommended: `docs/pm/change-log.md`. Updated at every Sprint Planning and whene
 Follow "New machine" in `docs/pm/checklists.md`: the owner's steps A to C come first, then the session's steps, in
 which the owner installs the system packages (step 4).
 
-1. Check the clone and set the commit identity; ask the owner Q-021 and Q-022 (R-035 and R-036 apply until they
-   answer).
-2. Story 01.1.4: record the machine's facts. Ask the owner whether a live Hermes runs there.
-3. Ask the owner for Q-023 (one yes for the table "Downloads"), then story 01.1.1: install and get every check
-   green.
+1. Check the clone and set the commit identity (D-012).
+2. Story 01.1.4: record the machine's facts (what may be published: D-013). Ask the owner whether a live Hermes
+   runs there.
+3. Story 01.1.1: install from the table "Downloads" (approved once: D-014) and get every check green.
 4. Both record their evidence in `docs/pm/sprints/sprint-00-handoff.md`. Then ask the owner for the first Sprint
    Planning (story 01.1.2), where Q-019 is answered from 01.1.4's record.
 
@@ -59,14 +58,14 @@ public release.
 
 In the order they are needed. The questions themselves, with recommendations: `docs/pm/change-log.md`.
 
-1. **For the arrival:** Q-023 (one yes for the downloads) · Q-021 (the name on commits, R-035 until then; and the
-   UTC offset in commit dates) · Q-022 (what may be said about a machine; R-036 until then; 01.1.5 needs it too).
-2. **For Sprint 1, at Sprint Planning:** Q-013 (sign the charter) · Q-014 (sprint length) · Q-015 (the trunk) ·
+The arrival's questions (Q-021, Q-022, Q-023) were answered on 2026-12-07: D-012, D-013, D-014.
+
+1. **For Sprint 1, at Sprint Planning:** Q-013 (sign the charter) · Q-014 (sprint length) · Q-015 (the trunk) ·
    Q-020 (the public history, and `main`'s current documents for 01.1.5; any time before) · Q-019 (the machine,
    from 01.1.4's record) · Q-018 (only for the stretch story 01.5.1).
-3. **For the rest of EPIC-01:** Q-003 (hvm's name) · Q-016 (functional style in Rust and Python) · Q-017
+2. **For the rest of EPIC-01:** Q-003 (hvm's name) · Q-016 (functional style in Rust and Python) · Q-017
    (JavaScript exemptions) · Q-001 (freeze the Python R1).
-4. **For the epics after it:** Q-002 · Q-004 · Q-005 · Q-006 · Q-007 · Q-008 · Q-009 · Q-010 · Q-011 · Q-012.
+3. **For the epics after it:** Q-002 · Q-004 · Q-005 · Q-006 · Q-007 · Q-008 · Q-009 · Q-010 · Q-011 · Q-012.
 
 ## Paused
 

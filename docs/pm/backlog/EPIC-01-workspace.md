@@ -15,15 +15,15 @@ and 01.1.5 at the owner's request (D-011).
 **Risk to a live Hermes, for every story below:** none. They change the repository and the tools on the machine,
 never a Hermes home; a story that finds it must go near a live Hermes stops and asks the owner.
 
-**Downloads:** the stories that install tools (01.1.1, 01.3.1, 01.4.2, 01.4.4, 01.5.2, 01.6.1, 01.7.1) are Ready
-only after the owner's yes to the table "Downloads" in `docs/pm/checklists.md` (Q-023). A download not in it is
-asked for on its own.
+**Downloads:** the stories that install tools (01.1.1, 01.3.1, 01.4.2, 01.4.4, 01.5.2, 01.6.1, 01.7.1) take them
+from the table "Downloads" in `docs/pm/checklists.md`, which the owner approved once (D-014, answering Q-023). A
+download not in it is asked for on its own.
 
 ## Feature 01.1: Arrive on the new machine
 
 ### 01.1.1 Set the machine up from the checklist and get every check green
 
-**Points** 2 · **Status** Ready after Q-023 · **Depends on** Q-023 (it runs after 01.1.4: `TODO.md`) · **Traces to**
+**Points** 2 · **Status** Ready · **Depends on** Q-023 (it runs after 01.1.4: `TODO.md`) · **Traces to**
 charter objective 1; `docs/pm/checklists.md`; R-037
 
 As the owner, I want a fresh clone on the new machine to pass every check by following the checklist alone, so
@@ -115,7 +115,7 @@ so that we know which epics can run on it. The shells are installed and checked 
 
 ### 01.1.5 No detail of the owner's set-up in `main`'s current documents
 
-**Points** 1 · **Status** Ready after Q-020 and Q-022 · **Depends on** Q-020, Q-022 (01.1.3 may close it first) ·
+**Points** 1 · **Status** Ready after Q-020 · **Depends on** Q-020, Q-022 (01.1.3 may close it first) ·
 **Traces to** D-011; Q-020; `sprint-00-handoff.md`, "Final verification"; RK-02; R-041
 
 As the owner, I want GitHub's default branch to show no detail of my set-up in its current files, so that a visitor
@@ -235,7 +235,7 @@ documents name each check once and the tools can change underneath.
 
 ### 01.3.1 Husky and commit messages that carry a story id
 
-**Points** 2 · **Status** Ready after 01.3.5 and Q-023 · **Depends on** 01.3.5, Q-023 · **Traces to** D-009 ("add husky because we
+**Points** 2 · **Status** Ready after 01.3.5 · **Depends on** 01.3.5, Q-023 · **Traces to** D-009 ("add husky because we
 work in TDD")
 
 As the owner, I want Husky installed with a commit-message check that accepts only Conventional Commits carrying a
@@ -322,7 +322,7 @@ that "TypeScript, not JavaScript" holds for the whole repository.
 
 ### 01.4.2 ESLint with strict TypeScript and functional rules, and Prettier
 
-**Points** 3 · **Status** Ready after 01.3.5 and Q-023 · **Depends on** 01.3.5, Q-023 · **Traces to** D-009 ("Functional
+**Points** 3 · **Status** Ready after 01.3.5 · **Depends on** 01.3.5, Q-023 · **Traces to** D-009 ("Functional
 programming"); `docs/coding-standards.md`
 
 As the owner, I want lint rules that check strict TypeScript and the functional style, and one formatter, so that
@@ -354,7 +354,7 @@ response, instead of throwing.
 
 ### 01.4.4 A coverage floor of 80 % for the TypeScript
 
-**Points** 1 · **Status** Ready after 01.3.5 and Q-023 · **Depends on** 01.3.5, Q-023 · **Traces to** the owner's standard
+**Points** 1 · **Status** Ready after 01.3.5 · **Depends on** 01.3.5, Q-023 · **Traces to** the owner's standard
 (80 %)
 
 As the owner, I want vitest to measure coverage and fail under 80 %, so that the UI code meets the same floor as
@@ -386,7 +386,7 @@ Rust, and how the remaining Python calls Rust, so that every later plan builds o
 
 ### 01.5.2 A Miniconda environment replaces uv and `.venv`
 
-**Points** 3 · **Status** Ready after 01.3.5, 01.5.1 and Q-023 · **Depends on** 01.3.5, 01.5.1, Q-023 ·
+**Points** 3 · **Status** Ready after 01.3.5 and 01.5.1 · **Depends on** 01.3.5, 01.5.1, Q-023 ·
 **Traces to** D-009 ("I want miniconda instead of venv")
 
 As the owner, I want the Python tools to come from a Miniconda environment defined in the repository, so that
@@ -420,7 +420,7 @@ types and the functional rules for Rust, so that every crate is built the same w
 
 ### 01.6.1 A Cargo workspace in the gate
 
-**Points** 3 · **Status** Ready after 01.3.5, 01.6.2 and Q-023 · **Depends on** 01.6.2, 01.3.5, Q-023 ·
+**Points** 3 · **Status** Ready after 01.3.5 and 01.6.2 · **Depends on** 01.6.2, 01.3.5, Q-023 ·
 **Traces to** ADR-001 (Rust toolchain row)
 
 As a developer, I want a Cargo workspace with a pinned toolchain, formatter, lints, tests, coverage and an audit,
@@ -470,7 +470,7 @@ its reference is set up on something small.
 
 ### 01.7.1 CI runs the push gate for every language, plus dependency audits
 
-**Points** 3 · **Status** Ready after 01.3.5 and Q-023 · **Depends on** 01.3.5, Q-023 · **Traces to** LL-06; RK-07
+**Points** 3 · **Status** Ready after 01.3.5 · **Depends on** 01.3.5, Q-023 · **Traces to** LL-06; RK-07
 
 As the owner, I want CI to run the same gate as the push hook, with every shell installed, and to audit the
 dependencies, so that a green check on GitHub means the same as a green push here.

@@ -68,10 +68,10 @@ TypeScript coverage is not measured until story 01.4.4.
   id as the scope once 01.3.1 is done, a `Story: <id>` line in the body until then); end each message with the
   attribution trailers.
 - A commit that changes only documents may be made while the tools are not installed yet (the arrival), without
-  the gates; before the owner's yes to the downloads they are not even run, because they would download. Its
-  message says so (`docs/pm/checklists.md`, "Before a commit").
+  the gates. Its message says so (`docs/pm/checklists.md`, "Before a commit").
 - Commit with the repository's GitHub no-reply address (`git config user.email` ends in
-  `users.noreply.github.com`) and the author name Q-021 settles; until then, the GitHub account name (R-035).
+  `users.noreply.github.com`) and the GitHub account name as author name; commit dates keep the machine's UTC
+  offset (D-012).
 - Until story 01.1.3 settles the trunk, commit on `hvm-r1`.
 - Record every decision, call and question in `docs/pm/change-log.md` the same day.
 - Before every push, the "Before a push" checklist: the repository is public.
@@ -80,9 +80,9 @@ TypeScript coverage is not measured until story 01.4.4.
 
 - Push to `main`, or force-push.
 - Publish personal details: home paths, user or machine names (also in part), e-mail addresses, the time zone
-  (except the UTC offset git writes into commit dates: Q-021), session ids (except the `Claude-Session` commit
+  (except the UTC offset git writes into commit dates: D-012), session ids (except the `Claude-Session` commit
   trailer: R-021), keys, details of the owner's own Hermes set-up or machine (what may be said about a machine:
-  Q-022), hashes derived from home paths. Do not name the owner's other projects or publish the research on
+  D-013), hashes derived from home paths. Do not name the owner's other projects or publish the research on
   similar projects.
 - Touch a live Hermes: open its `.env`, `auth.json`, `config.yaml`, `state.db`, sessions, memories, logs or token
   files; let tests write to its home, or lab and trial runs write there beyond the results the plugin keeps in its
@@ -98,7 +98,8 @@ TypeScript coverage is not measured until story 01.4.4.
 ## Ask the owner first
 
 Merging to `main`; publishing anything beyond pushing the working branch (a release, a tag, a listing, a post);
-downloads (say the file, source and size; the table "Downloads" in `docs/pm/checklists.md` gets one yes, Q-023);
+downloads not in the table "Downloads" in `docs/pm/checklists.md`, which has the owner's one yes (D-014): say the
+file, source and size;
 sign-ins; paid model calls;
 installing the plugin into a live Hermes, restarting its gateway or dashboard, and any end-to-end check on a live
 install; anything irreversible, destructive or security-sensitive; changing an approved design, including when a

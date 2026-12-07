@@ -45,7 +45,7 @@ charter ──► Product Backlog (epic → feature → story) ──► Sprint 
 | Governance | The charter; this plan; the Definition of Ready and Done; change control (below); ADRs in `docs/adr/` | A change control board: one owner decides |
 | Scope | The charter's scope; the backlog tree (epic → feature → story) is the work breakdown; each story names the design section it traces to; the Sprint Review accepts or rejects | A separate requirements traceability matrix: the "Traces to" field of each story is the trace |
 | Schedule | Milestones in the charter with targets the owner sets; one-week sprints; velocity in story points after Sprint 1 | Critical path and resource levelling: one team, one story at a time |
-| Finance | No money is spent. Paid model calls need the owner's yes each time; so do downloads, except those on a list the owner approved in advance (Q-023 asks this for EPIC-01) | Cost baselines and earned value |
+| Finance | No money is spent. Paid model calls need the owner's yes each time; so do downloads, except those on a list the owner approved in advance (for EPIC-01: the table "Downloads", D-014) | Cost baselines and earned value |
 | Stakeholders | The charter's register; the README for future users; the plugin catalog's rules for Hermes' maintainers | A communications plan for several parties: the owner is the only reader of the process documents |
 | Resources | The hats below; **the usage budget**: Claude Code usage limits have cut off long jobs in this project again and again (RK-01 holds the count). Each sprint states its budget (agents and long jobs it may start); long jobs are split, write their results into the repository as they go, and keep their scripts in git so they can resume | Acquiring and developing a team |
 | Risk | `risks.md`: probability × impact (1 to 5 each), scanned at each Sprint Review; a risk that happens becomes an impediment in the sprint file | Quantitative risk analysis |
@@ -85,7 +85,7 @@ Sprint 1 on.
   Sprint Goal, the story's acceptance criteria, the milestones and the budget unchanged, and cost at most one fix
   commit if it is wrong. It is recorded in the change log the same day and shown at the next Sprint Review.
 - A **change request** (CR-) is anything else, and always: a merge to `main`; publishing beyond pushing the working
-  branch; a download not on a list the owner approved in advance (Q-023); a sign-in; anything that touches a live
+  branch; a download not on a list the owner approved in advance (D-014); a sign-in; anything that touches a live
   Hermes; anything irreversible or destructive; anything security-sensitive; a spike result that changes an approved
   design. The session parks the story, carries on with independent work, and asks at the first natural pause.
 - Until the first baseline is set (the first Sprint Planning), there is no Sprint Goal or accepted scope to change:

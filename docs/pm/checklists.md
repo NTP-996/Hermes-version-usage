@@ -31,21 +31,21 @@ the similar projects ("Before a push", item 1).
    `NTP-996/Hermes-version-usage`, `git branch --show-current` says `hvm-r1`, and `git status --short` is empty. The
    e-mail is the GitHub no-reply address the earlier commits use, never a private address:
    `git config user.email "$(git log -1 --format=%ae)"`, then check that it ends in `users.noreply.github.com`. The
-   name is the one Q-021 settles; until the owner answers, the GitHub account name: `git config user.name NTP-996`
-   (R-035), not the name earlier commits carry. Ask the owner Q-021 and Q-022 now; R-035 and R-036 apply until
-   they answer.
+   name is the GitHub account name, `git config user.name NTP-996`, not the name earlier commits carry, and commit
+   dates keep the machine's UTC offset (D-012). Both settings are the repository's own: they override the machine's
+   global identity, which may hold a private address.
 2. **Facts** (story 01.1.4; they decide what can run there): the OS and its version; `ls /dev/kvm` (the hvm
    rehearsal needs KVM); `bwrap --version` (Compare's sandbox needs Linux with bubblewrap); whether a live Hermes
    runs there. Ask the owner about the live Hermes; a session may look at `command -v hermes` and the process list,
    and opens no file inside a live Hermes home. The raw facts go into `.local/machine-facts.md` (ignored by git);
-   the public record gets only what each fact allows or blocks (R-036). Commit and push the record without running a
-   gate: before step 3's yes, `uv run` would create the environment and download packages, and Volta would fetch
-   Node. Check only which tools are present (`command -v uv volta node pnpm`, noted in `.local/`), and name the
-   gates in the commit message as not run ("Before a commit", item 1). 01.1.4 is marked Done once step 4's gates
+   the public record gets only what each fact allows or blocks (D-013). Until step 4, check only which tools are
+   present (`command -v uv volta node pnpm`, noted in `.local/`): `uv run` would create the environment and
+   download packages, and Volta would fetch Node. A commit of the record before step 4 names the gates as not run
+   ("Before a commit", item 1). 01.1.4 is marked Done once step 4's gates
    pass (Definition of Done, item 3). If the machine is not Linux, record that, leave out the Linux-only items (KVM,
    bubblewrap, busybox, strace, the system Python), and ask the owner which gates must pass there.
-3. **One yes for the downloads** (Q-023): show the owner the table "Downloads" below, with the sizes where known.
-   A download not in the table is asked for on its own.
+3. **The downloads:** the owner approved the table "Downloads" below once (D-014). Tell the owner what this
+   machine still needs from it, with the sizes. A download not in the table is asked for on its own.
 4. **Install and run every check** (story 01.1.1): the owner installs the system packages of "Downloads" with root
    (the session gives the command for the machine's package manager and waits); the session installs the rest; then
    `pnpm install --frozen-lockfile && uv sync --frozen` (pnpm's install has never succeeded on a fresh clone, and
@@ -70,7 +70,7 @@ the similar projects ("Before a push", item 1).
    context-length setting makes the derived model unnecessary). Ollama still ran it at the 32k it was trained for
    (EPIC-03, notes on local models).
 
-### Downloads (Q-023)
+### Downloads (approved once: D-014)
 
 | Item | Source | Needed for |
 |---|---|---|
@@ -113,8 +113,8 @@ skip.
 1. The gates pass (`CLAUDE.md`). Coverage did not drop (Python: the coverage command in `CLAUDE.md`; TypeScript
    from story 01.4.4). One exception, for a machine whose tools are not installed yet (the arrival): a commit that
    changes only documents (Markdown: `docs/`, `TODO.md`, `CLAUDE.md`, `README.md`) may be made without the gates
-   passing. Before the owner's yes to the downloads (Q-023) they are not even run, because `uv run` and Volta would
-   download. The commit message names the gates as not run or failing, and the sprint file records it as an
+   passing. Until the tools are installed ("New machine", step 4) they are not even run, because `uv run` and Volta
+   would download. The commit message names the gates as not run or failing, and the sprint file records it as an
    impediment. The exception ends with the push hook (01.3.4): by then the tools are installed, and every push runs
    the full gate.
 2. One topic per commit; Conventional Commits; the story id as the scope once story 01.3.1 is done, and until then
@@ -128,7 +128,7 @@ skip.
    addresses other than no-reply and example addresses; time-zone names; session ids (other than the
    `Claude-Session` commit trailer, R-021); keys and tokens; hashes that Hermes or tools derive from home paths;
    details of the owner's own Hermes set-up (messaging platforms, profile count, ports, sign-ins and subscriptions)
-   and of the machine (the OS and its version, until Q-022 allows more; hardware, also as ratios next to totals;
+   and of the machine (the OS and its version, D-013; hardware, also as ratios next to totals;
    installed tools and their versions); the owner's other projects; the research on similar projects; owner and
    group names inside archives. Allowed: the Python version, the installed shells and the skip reasons (R-031,
    R-036). The session runs this whole scan itself before every push (grep or a short script), also once story
@@ -173,7 +173,7 @@ skip.
    the owner's go-ahead. Never `hermes gateway stop`; never kill processes by name or with a pattern taken from your own
    command line (`pkill -f`).
 5. Never `--yolo` or `-z`.
-6. Downloads not in the table "Downloads (Q-023)" the owner approved, sign-ins and paid model calls: only with the
+6. Downloads not in the table "Downloads" the owner approved (D-014), sign-ins and paid model calls: only with the
    owner's yes, each time (for a download: the file, its source and its size).
 7. A copy of the owner's data in a virtual machine has every messaging token and sign-in removed, and nothing
    leaves the machine (the R0 gate in `docs/handoff/2026-12-05/hvm-r0/README.md`).
