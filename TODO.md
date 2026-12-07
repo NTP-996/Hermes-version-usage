@@ -42,7 +42,8 @@ recommendations: `docs/pm/change-log.md`.
 Answered on 2026-12-07: Q-021, Q-022 and Q-023 (D-012 to D-014); Q-004 (D-015); Q-013 and Q-014 (D-016: no charter,
 no sprints); Q-015, Q-020 and Q-024 (D-017 to D-019); Q-019 (D-020).
 
-1. **For the next stories of EPIC-01:** Q-018 (may the tests stay in Python while they judge a port; 01.5.1).
+1. **For the next stories of EPIC-01:** Q-018 (may the tests stay in Python while they judge a port; 01.5.1) · Q-028
+   (a race in hvm's process runner, before 01.3.4 and 01.7.1).
 2. **For the rest of EPIC-01:** Q-017 (JavaScript exemptions, 01.4.1) · Q-016 (functional style in Rust and
    Python, 01.6.2) · Q-027 (where security problems are reported, 01.7.2) · Q-026 (how code reaches `main`; by
    EPIC-01's acceptance).

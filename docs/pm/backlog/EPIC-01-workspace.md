@@ -406,7 +406,8 @@ slowing the test-first loop.
 
 ### 01.3.4 On push: the full gate with coverage thresholds
 
-**Points** 2 · **Status** Ready after 01.3.1 · **Depends on** 01.3.1, 01.3.5 (Done), 01.3.6 (Done) ·
+**Points** 2 · **Status** Ready after 01.3.1 and Q-028 · **Depends on** 01.3.1, 01.3.5 (Done), 01.3.6 (Done),
+Q-028 ·
 **Traces to** the owner's standard (80 %)
 
 As the owner, I want the push hook to run the full gate with a coverage floor of 80 %, so that nothing that would
@@ -590,7 +591,8 @@ its reference is set up on something small.
 
 ### 01.7.1 CI runs the push gate for every language, plus dependency audits
 
-**Points** 3 · **Status** Ready · **Depends on** 01.3.5 (Done), Q-023, 01.3.6 (Done) · **Traces to** LL-06;
+**Points** 3 · **Status** Ready after Q-028 · **Depends on** 01.3.5 (Done), Q-023, 01.3.6 (Done), Q-028 · **Traces
+to** LL-06;
 RK-07
 
 As the owner, I want CI to run the same gate as the push hook, with every shell installed, and to audit the

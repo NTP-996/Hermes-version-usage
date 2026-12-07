@@ -58,7 +58,8 @@ pnpm run test                           # pytest (2,686 passed, 6 skipped: fish,
 pnpm run build                          # the esbuild bundle
 ```
 
-`pnpm run gate:commit` runs the first three checks (01.3.3 narrows it to the staged files). Two more commands, not
+`pnpm run gate:commit` runs the first three checks (01.3.3 narrows it to the staged files). A race in hvm's process
+runner fails pytest about once in a hundred runs until Q-028 is settled: R-057 says what to do. Two more commands, not
 gates:
 
 ```bash
