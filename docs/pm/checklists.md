@@ -47,9 +47,10 @@ the similar projects ("Before a push", item 1).
 3. **The downloads:** the owner approved the table "Downloads" below once (D-014). Tell the owner what this
    machine still needs from it, with the sizes. A download not in the table is asked for on its own.
 4. **Install and run every check** (story 01.1.1): the owner installs the system packages of "Downloads" with root
-   (the session gives the command for the machine's package manager and waits); the session installs the rest; then
-   `pnpm install --frozen-lockfile && uv sync --frozen` (pnpm's install has never succeeded on a fresh clone, and
-   uv's ran only offline: a failure is a fix to this checklist), the gates listed in `CLAUDE.md`, and
+   (the session gives the command for the machine's package manager and waits); the session installs the rest; then,
+   with `VOLTA_FEATURE_PNPM=1` exported and `pnpm --version` printing the pin (R-042),
+   `pnpm install --frozen-lockfile && uv sync --frozen` (both worked online on a fresh clone on 2026-12-07: a
+   failure is a fix to this checklist), the gates listed in `CLAUDE.md`, and
    `uv run pytest -q -p no:cacheprovider -rs` for the list of skips. On the old machine: 2,659 passed and 6 skipped
    (fish, elvish and pwsh not installed). Run the tests as a normal user: as root, the file-permission tests skip.
    With `HVM_REQUIRE_ALL_SHELLS=1` the shim contract tests fail when dash, bash, zsh or busybox is missing; a
@@ -86,7 +87,9 @@ the similar projects ("Before a push", item 1).
 
 Sizes: the locked packages took about 60 MB (`node_modules`) and 125 MB (`.venv`) on the old machine; the session
 states each other item's size when it shows the table or installs the item. Volta's pnpm support is experimental:
-it follows the pin in `package.json` only with `VOLTA_FEATURE_PNPM=1`, so check `pnpm --version` against the pin.
+it follows the pin in `package.json` only with `VOLTA_FEATURE_PNPM=1`, and without it `pnpm` need not be the pinned
+version: export it in every shell that runs pnpm, check `pnpm --version` against the pin, and keep it out of shell
+profiles, where it would change pnpm for every project on the machine (R-042).
 `/usr/bin/python3` is the OS's own: if it is older than 3.12, one more test skips, which is recorded as an expected
 skip.
 

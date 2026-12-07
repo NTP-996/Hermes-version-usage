@@ -44,6 +44,7 @@ their status: `docs/coding-standards.md`. Until the story that changes a tool is
 ## Commands (today)
 
 ```bash
+export VOLTA_FEATURE_PNPM=1             # in every shell that runs pnpm: Volta then runs the pinned pnpm (R-042)
 pnpm install --frozen-lockfile && uv sync --frozen
 uv run ruff check .
 uv run ruff format --check hvm tests/hvm_tests
