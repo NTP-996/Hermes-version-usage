@@ -284,3 +284,5 @@ allows; the tripwire itself reads no file's contents.
 
 The owner reviews this hand-off at the first Sprint Planning (story 01.1.2). Lessons: `docs/pm/lessons.md`, LL-01
 to LL-08.
+
+No Sprint Planning followed: on 2026-12-07 the owner dropped sprints, and story 01.1.2 with them (D-016).

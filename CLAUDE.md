@@ -4,15 +4,15 @@ A Hermes plugin that shows which model and Hermes version serve a user best, mea
 setup (Compare, Cost & speed, tokens by version), and hvm, a version manager for Hermes. **The repository is
 public.**
 
-**Phase (2026-12-07):** all product work is paused. Next is EPIC-01, the workspace refactor. Sprint 00 is closed
-(`docs/pm/sprints/sprint-00-handoff.md`); Sprint 1 is not planned yet. The next session starts with: *"Read CLAUDE.md
-and TODO.md, then ask the owner for the first Sprint Planning (01.1.2)."* On yet another machine, the "New machine"
-checklist comes first.
+**Phase (2026-12-07):** all product work is paused. Next is EPIC-01, the workspace refactor. There are no sprints
+(D-016): the work follows the WBS in `docs/pm/backlog/`, one story at a time in the order of `TODO.md`. The next
+session starts with: *"Read CLAUDE.md and TODO.md, then take the story that TODO.md names under Now."* On yet
+another machine, the "New machine" checklist comes first.
 
 ## Start here, every session
 
-1. Work from the repository root. Read this file, then `TODO.md`, then the current sprint file in
-   `docs/pm/sprints/` (until Sprint 1 is planned: `sprint-00-handoff.md`).
+1. Work from the repository root. Read this file, then `TODO.md`, then the story it names under "Now", in its
+   epic file in `docs/pm/backlog/`.
 2. Run the "Session start" checklist in `docs/pm/checklists.md`. On a new machine, first do step 1 of its "New
    machine" checklist (check the clone, set the commit identity), then "Session start", then the rest of "New
    machine".
@@ -28,7 +28,7 @@ decision that belongs to the owner becomes a question there (Q-), never a guess.
 
 The owner's directives of 2026-12-05 override the owner's global standards (ADR-001): Rust where Python is not
 necessary; Python only where Hermes loads code into its own process; TypeScript, not JavaScript; a functional style;
-test-first, enforced by Husky; Miniconda instead of venv; Scrum with PMBOK 8; epic → feature → user story. Rules and
+test-first, enforced by Husky; Miniconda instead of venv; the WBS, epic → feature → user story (D-016). Rules and
 their status: `docs/coding-standards.md`. Until the story that changes a tool is Done, today's tool stays in force:
 
 | Area | Runs today | Target, and its story |
@@ -103,25 +103,24 @@ Merging to `main`; publishing anything beyond pushing the working branch (a rele
 downloads not in the table "Downloads" in `docs/pm/checklists.md`, which has the owner's one yes (D-014): say the file,
 source and size; sign-ins; paid model calls; installing the plugin into a live Hermes, restarting its gateway or
 dashboard, and any end-to-end check on a live install; anything irreversible, destructive or security-sensitive;
-changing an approved design, including when a spike result changes it; changing the criteria of a story in a sprint, the
-Sprint Goal, a milestone or the usage budget (a change request: `docs/pm/plan.md`; refining a story outside a sprint is
-a call); each Sprint Goal; accepting an increment.
+changing an approved design, including when a spike result changes it; adding or dropping a story, changing the
+criteria of a story that has started, or the usage rules below (refining a story before it starts is a call:
+`docs/pm/plan.md`); accepting work before it is merged to `main`.
 
 ## Key documents
 
 | Document | Read it when |
 |---|---|
 | `TODO.md` | Every session: what comes next, and what waits for the owner |
-| `docs/pm/sprints/` | Every session: the current sprint, its notes and evidence |
-| `docs/pm/backlog/` | Picking or refining a story |
-| `docs/pm/definition-of-ready-and-done.md` | Before pulling a story, and before calling it done |
+| `docs/pm/backlog/` | Every session: the WBS, with each story's criteria, status and evidence |
+| `docs/pm/definition-of-ready-and-done.md` | Before starting a story, and before calling it done |
 | `docs/pm/change-log.md` | Before deciding anything; to find who decided what |
 | `docs/pm/checklists.md` | New machine, session start and end, before a commit or push, near a live Hermes |
-| `docs/pm/charter.md`, `docs/pm/plan.md` | What the project is for, and how it is run |
+| `docs/pm/plan.md` | How the work is run: change control, branches and pushes, one home per fact |
 | `docs/adr/`, `docs/coding-standards.md` | Before writing code |
 | `docs/design/` | Before working on hvm, Compare, Cost & speed or the Version lab |
 | `docs/superpowers/plans/` | The implementation plan of a story (they need the `superpowers` plugin) |
-| `docs/pm/risks.md`, `docs/pm/lessons.md` | At the Sprint Review and the Retrospective |
+| `docs/pm/sprints/`, `docs/pm/charter.md`, `docs/pm/risks.md`, `docs/pm/lessons.md` | Retired by D-016: the record of Sprint 00, the charter and the registers as they stood |
 | `docs/handoff/2026-12-05/README.md` | Where something came from; the state on 2026-12-05 |
 | `spikes/README.md` | The evidence behind design results. Never build on spike code |
 
@@ -133,5 +132,5 @@ a call); each Sprint Goal; accepting an increment.
 nothing, which the gateway imports · `hvm/` the version manager (R1, Python) and `tests/hvm_tests/` ·
 `scripts/` install and lab scripts · `docs/` · `spikes/` evidence only.
 
-Usage limits have cut off long multi-agent jobs again and again (RK-01): keep workflows under 10 agents, run one
+Usage limits have cut off long multi-agent jobs again and again: keep workflows under 10 agents, run one
 long job at a time, and have every job write its results into the repository as it goes.

@@ -1,12 +1,12 @@
 # Checklists
 
-Short, in the order they are used. Each box is checked in the sprint file's notes when it matters.
+Short, in the order they are used.
 
 ## New machine (stories 01.1.4 and 01.1.1)
 
-Before the first Sprint Planning (R-037). The evidence goes into `docs/pm/sprints/sprint-00-handoff.md`: its story
-table, its Daily Scrum notes and the section "On the new machine". On a later machine, the evidence goes into the
-current sprint file, under a story the owner adds: 01.1.4 and 01.1.1 are Done.
+The arrival of 2026-12-07 put its evidence into `docs/pm/sprints/sprint-00-handoff.md`, "On the new machine"
+(R-037). On a later machine, the evidence goes under a story the owner adds, in its epic file: 01.1.4 and 01.1.1
+are Done.
 
 **The owner, before the session** (a session cannot or must not do these):
 
@@ -66,7 +66,7 @@ installs the system packages in step 4):
    when dash, bash, zsh or busybox is missing; a missing fish, elvish, pwsh, strace, `zsh/zpty` module or older Python
    only adds skips (the shell tests look for fish, elvish and pwsh only in `/usr/bin` and `/bin`). A test helper's race
    fails pytest at random until Q-024's fix is Done: R-043 says what to do.
-5. **Record** in `sprint-00-handoff.md`, "On the new machine": the identity, the test counts, each skip with its
+5. **Record** under the story, in its epic file: the identity, the test counts, each skip with its
    reason (in the session's own words, not raw error output), the run with `HVM_REQUIRE_ALL_SHELLS=1`, every step
    that did not work as written (and its fix to this checklist), what each machine fact allows or blocks, and each
    failure case in the criteria of 01.1.4 and 01.1.1: what was done, or that it did not happen (Definition of Done,
@@ -105,13 +105,11 @@ skip.
 
 ## Session start
 
-1. Start in the repository root. Read `CLAUDE.md`, then `TODO.md`, then the current sprint file.
+1. Start in the repository root. Read `CLAUDE.md`, then `TODO.md`, then the story it names under "Now".
 2. `git status --short`; `git log --oneline origin/$(git branch --show-current)..HEAD` (anything left unpushed?);
    `git config user.email` ends in `users.noreply.github.com`.
-3. Daily Scrum note (start) in the sprint file: what is next, what blocks it.
-4. Take the top Ready story of the Sprint Backlog. If none is Ready, refine it (a call, `plan.md`) or ask the owner.
-   Before the first Sprint Planning the Sprint Backlog is Sprint 00's story table, which is Done: ask the owner for
-   Sprint Planning (01.1.2).
+3. Take the story under "Now", or else the next Ready story in `TODO.md`'s order. If it is not Ready, refine it (a
+   call, `plan.md`) or ask the owner the question that blocks it, and go on with the next Ready story meanwhile.
 
 ## Before code (the gate)
 
@@ -127,8 +125,8 @@ skip.
    from story 01.4.4). One exception, for a machine whose tools are not installed yet (the arrival): a commit that
    changes only documents (Markdown: `docs/`, `TODO.md`, `CLAUDE.md`, `README.md`) may be made without the gates
    passing. Until the tools are installed ("New machine", step 4) they are not even run, because `uv run` and Volta
-   would download. The commit message names the gates as not run or failing, and the sprint file records it as an
-   impediment. The exception ends with the push hook (01.3.4): by then the tools are installed, and every push runs
+   would download. The commit message names the gates as not run or failing, and the story's evidence records it.
+   The exception ends with the push hook (01.3.4): by then the tools are installed, and every push runs
    the full gate.
 2. One topic per commit; Conventional Commits; the story id as the scope once story 01.3.1 is done, and until then
    a `Story: <id>` line in the message body; the attribution trailers.
@@ -159,9 +157,9 @@ skip.
 
 ## Session end
 
-1. Daily Scrum note (end): done, with commit ids; next; blocked.
+1. `TODO.md`'s "Now" says what is in progress, what comes next and what blocks it.
 2. Every decision, call and question of the session is in `docs/pm/change-log.md`.
-3. `TODO.md` updated if the order changed; story status updated in the epic and sprint files.
+3. `TODO.md` updated if the order changed; each story's status and evidence updated in its epic file.
 4. Committed and pushed: `git status` clean and nothing unpushed.
 
 ## Release acceptance

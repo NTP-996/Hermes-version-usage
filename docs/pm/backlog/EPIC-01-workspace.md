@@ -1,7 +1,7 @@
 # EPIC-01: Workspace and way of working
 
 **Goal:** the project runs on any machine from a clone, with the owner's standards built in rather than written
-down: Scrum and its records, hooks that enforce test-first work, TypeScript only and in a functional style, Python
+down: the WBS and its change log, hooks that enforce test-first work, TypeScript only and in a functional style, Python
 only where Hermes needs it and on Miniconda, Rust foundations, and CI that runs the same gate as the push hook.
 
 **Traces to:** the owner's directives of 2026-12-05 (`docs/pm/change-log.md`, D-009); ADR-001; charter objective 1.
@@ -11,7 +11,8 @@ only where Hermes needs it and on Miniconda, Rust foundations, and CI that runs 
 checklist alone.
 
 The order is in `TODO.md`. Ids are not order: 01.1.4, 01.3.5 and 01.7.5 were added after the approved list (R-027),
-and 01.1.5 at the owner's request (D-011). 01.6.3 was dropped when hvm went last (D-015).
+and 01.1.5 at the owner's request (D-011). 01.6.3 was dropped when hvm went last (D-015), and 01.1.2 and 01.2.2 when
+the sprints went (D-016).
 
 **Risk to a live Hermes, for every story below:** none. They change the repository and the tools on the machine,
 never a Hermes home; a story that finds it must go near a live Hermes stops and asks the owner.
@@ -51,7 +52,7 @@ that I know git carried everything the project needs.
 
 ### 01.1.2 First Sprint Planning
 
-**Points** 1 · **Status** Ready (needs the owner) · **Depends on** 01.1.1, 01.1.4 ·
+**Points** 1 · **Status** Dropped (2026-12-07, D-016: no sprints) · **Depends on** 01.1.1, 01.1.4 ·
 **Traces to** `docs/pm/plan.md`, "Scrum" and "Sign-offs"
 
 As the owner, I want to sign the charter, set the sprint length, order the backlog and answer the questions that
@@ -77,7 +78,7 @@ block Sprint 1, so that the sprint starts from my decisions and not from proposa
 
 ### 01.1.3 Bring the trunk in order
 
-**Points** 2 · **Status** Ready after Q-015 (asked at Sprint Planning) · **Depends on** Q-015 · **Traces to**
+**Points** 2 · **Status** Ready after Q-015 · **Depends on** Q-015 · **Traces to**
 RK-14; R-015
 
 As the owner, I want a decision on how and when a branch reaches `main`, so that GitHub's default branch shows the
@@ -137,8 +138,8 @@ learns nothing about my machine from `main` while `hvm-r1` waits to reach it.
   there), its message names the kind of detail and never how to work it out, and it passed the scan in "Before
   a push".
 - Given that branch, when it is pushed and merged, then the owner's yes to both is in the change log before the
-  story is pulled: a decision that, for this one commit, sets aside `CLAUDE.md`'s "commit on `hvm-r1`" and R-015 (a
-  change request after the first baseline); the owner opens or merges the pull request, and the session never
+  story starts: a decision that, for this one commit, sets aside `CLAUDE.md`'s "commit on `hvm-r1`" and R-015; the
+  owner opens or merges the pull request, and the session never
   pushes to `main` itself.
 - Given 01.1.3 brings `hvm-r1` to `main` first, when that merge is done, then this story closes with the merge as
   its evidence, once any hardware wording that Q-022 rules out is fixed on `hvm-r1`.
@@ -148,7 +149,7 @@ learns nothing about my machine from `main` while `hvm-r1` waits to reach it.
 **First failing test:** the places that `9913b85` and `9764148` reworded on `hvm-r1` read differently on
 `origin/main` today (three places in two files).
 
-## Feature 01.2: Scrum in the workspace
+## Feature 01.2: The way of working in the workspace
 
 ### 01.2.1 The gate as a project skill: no code before a Ready story
 
@@ -170,7 +171,8 @@ every session follows epic → feature → story.
 
 ### 01.2.2 Commands for the Scrum events
 
-**Points** 3 · **Status** Ready · **Depends on** none · **Traces to** `docs/pm/plan.md`, "Scrum"
+**Points** 3 · **Status** Dropped (2026-12-07, D-016: no Scrum events) · **Depends on** none · **Traces to**
+`docs/pm/plan.md`, "Scrum" (before D-016)
 
 As the owner, I want commands for Sprint Planning, the Daily Scrum note, refinement, the Sprint Review and the
 Retrospective, so that each event leaves the same record in the same place every time.
@@ -193,7 +195,7 @@ ends in `STORY VERIFIED` or lists what is missing, so that Done is checked the s
 
 - Given the repository, when `verify` runs, then it runs the push gate by its script name and reports each check.
 - Given a story id, when the story check runs, then it reads the story's criteria, looks for the evidence of each in
-  the sprint file and git, runs the gate and changes nothing.
+  its epic file and git, runs the gate and changes nothing.
 - Given a criterion without evidence, when the story check runs, then it does not print `STORY VERIFIED`.
 
 **First failing test:** the story check on a story with a missing criterion must not pass.
@@ -210,7 +212,7 @@ session starts informed and safe.
   commands need no prompt, and a forced push, a push to `main`, `pkill -f` and reading Hermes' private files are
   refused.
 - Given a new session, when it starts, then a hook prints the branch, commits not pushed, whether the commit
-  e-mail is the no-reply address, and the current Sprint Goal.
+  e-mail is the no-reply address, and the story under `TODO.md`'s "Now".
 - Given two stories with one id, or a reference to a story, question or file that does not exist, when the backlog
   check runs (it is part of the gate), then it fails and names them.
 
@@ -248,7 +250,7 @@ story id, so that every commit traces to a story.
 - Given a message such as `feat(02.3.1): resolve pins`, when committing, then it is accepted, attribution trailers
   included.
 - Given `fix stuff`, or a type outside the Conventional list, when committing, then it is refused with the reason.
-- Given bookkeeping (sprint file, backlog status), when committing with the scope `pm`, then it is accepted.
+- Given bookkeeping (backlog, `TODO.md`, change log), when committing with the scope `pm`, then it is accepted.
 
 **First failing test:** a commit with the message `fix stuff` succeeds today.
 

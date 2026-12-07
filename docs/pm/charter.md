@@ -2,12 +2,16 @@
 title: hermes-version-usage
 type: project
 created: 2026-12-05
-status: chartered, waiting for the sponsor's signature
+status: retired 2026-12-07 (D-016), never signed
 outcome: "A Hermes user can find out, from their own prompts, their own setup and their own judgement, which model and Hermes version serve them best and at what cost, and can move between Hermes versions without risk to their live install."
 target: "set by the owner per milestone at Sprint Planning"
 tags: [hermes, plugin, scrum, pmbok8]
 ---
 # Project Charter: hermes-version-usage
+
+> **Retired on 2026-12-07 (D-016):** the project keeps no charter. This file is the record of what it held and is
+> not kept up to date. The goal lives in `docs/pm/backlog/README.md`, the order of work in `TODO.md`, decisions in
+> `docs/pm/change-log.md`.
 
 > Initiating, per `docs/pm/plan.md`. Chartered on 2026-12-05, after the work had begun (2026-12-02): the work log
 > below records what came before. The charter changes only through a change request (`docs/pm/change-log.md`).

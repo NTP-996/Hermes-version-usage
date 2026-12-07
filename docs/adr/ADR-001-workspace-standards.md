@@ -1,7 +1,7 @@
 # ADR-001: Workspace standards: languages, style, tooling, process
 
 Status: **Accepted in part.** The owner's directives are decisions (D-009, 2026-12-05). How this record applies
-them where they meet the owner's global standards is proposed, for review at the first Sprint Planning.
+them where they meet the owner's global standards is proposed, for the owner's review.
 Story: written during the hand-off; carried out by EPIC-01.
 
 ## Context
@@ -51,7 +51,7 @@ global standards → the tools' defaults.
 | Containers | Multi-stage images, non-root | None: nothing is deployed as a service | Tailored out |
 | Databases | 3NF, migrations | The plugin's own SQLite stores get versioned migrations; Hermes' store is read only through its public readers | Applies from EPIC-04 |
 | Commits | Conventional Commits, enforced | Conventional Commits with the story id as the scope, enforced by a commit-message hook; attribution trailers kept (R-021); the GitHub no-reply address | Conventional Commits in force; the hook is target 01.3.1 and 01.3.2 |
-| Process | Not specified | Scrum with PMBOK 8 tailored for one person; epic → feature → user story; Definition of Ready and Done (`docs/pm/`) | In force from the hand-off |
+| Process | Not specified | The WBS (epic → feature → user story), one story at a time in the order of `TODO.md`; the change log; Definition of Ready and Done (`docs/pm/`). Scrum and PMBOK 8's other records were dropped (D-016) | In force (D-016) |
 | Documents | README sections, ADRs, doc comments | The same; design documents follow the outline above | In force |
 
 ## Consequences

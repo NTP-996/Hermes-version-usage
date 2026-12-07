@@ -1,9 +1,9 @@
 # Definition of Ready and Definition of Done
 
-A story is **pulled** into a sprint only when it is Ready, and **closed** only when it is Done. Nothing is built
+A story is **started** only when it is Ready, and **closed** only when it is Done. Nothing is built
 outside a Ready story: no product code, no scaffolding, no dependency installed (`CLAUDE.md`, "The gate").
 
-## Definition of Ready (a story may be pulled)
+## Definition of Ready (a story may start)
 
 A story is Ready when all of these hold:
 
@@ -19,7 +19,7 @@ A story is Ready when all of these hold:
 6. **It is estimated** at 1, 2, 3 or 5 points. Larger stories are split.
 7. **Its risk to a live Hermes is stated.** "None" is a valid statement, and one statement for the whole epic
    counts. If it touches a live install, sign-ins or the network, the owner's go-ahead is recorded in the change log
-   before it is pulled; a download on a list the owner approved in advance (the table "Downloads", D-014) needs no
+   before it starts; a download on a list the owner approved in advance (the table "Downloads", D-014) needs no
    second yes, and the owner's own set-up of GitHub access on a machine is the go-ahead for pushing the working
    branch from it.
 8. **If it carries material into the public repository**, its criteria include the privacy scan and, for material
@@ -31,12 +31,12 @@ A story is Done when every item is true. No partial credit.
 
 **Built right**
 
-1. Each acceptance criterion is met, with evidence recorded in the sprint file: a test name, a command and its
-   output, or a screenshot. Raw machine facts are the exception: they stay in `.local/`, and the sprint file records
-   what each allows or blocks (R-036).
+1. Each acceptance criterion is met, with evidence recorded under the story in its epic file: a test name, a command
+   and its output, or a screenshot. Raw machine facts are the exception: they stay in `.local/`, and the evidence
+   records what each allows or blocks (R-036).
 2. Test-first: the named test failed before the change and passes after it; the failure case has its own test. For a
    story without code (documents, a decision record, a machine's set-up), the named check counts as the test, and
-   each failure case in its criteria gets a line in the sprint file: what was done when it happened, or that it did
+   each failure case in its criteria gets a line in its evidence: what was done when it happened, or that it did
    not happen.
 3. Every gate passes (the list in `CLAUDE.md`). No gate was weakened, skipped or switched off to get there.
 4. Coverage did not drop, and stays at least 80 % where the gate measures it (enforced from story 01.3.4).
@@ -54,7 +54,7 @@ A story is Done when every item is true. No partial credit.
 8. Documents that the change makes wrong are updated in the same story; each fact keeps one home (`plan.md`).
 9. Committed as Conventional Commits, scanned for personal details and secrets, with the repository's no-reply
    identity, and pushed. Never to `main`, never forced.
-10. The story's status in its epic file and the sprint file says Done, with the commit ids.
+10. The story's status in its epic file says Done, with the commit ids.
 
 **For a release (a set of stories that the owner accepts together)**
 

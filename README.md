@@ -185,14 +185,14 @@ Changes are written test-first; the checks above must pass, and commit messages 
 
 ## Project documents
 
-The project is run with Scrum and PMBOK 8, tailored for one owner. Work is broken down epic → feature → user
-story, and no code is written before its story is Ready.
+The work is broken down epic → feature → user story and done one story at a time, in the order of `TODO.md`; no
+code is written before its story is Ready.
 
 | Document | What it holds |
 |---|---|
 | [`CLAUDE.md`](CLAUDE.md) | Standing orders for Claude Code sessions: the gate, the commands, what is never done |
 | [`TODO.md`](TODO.md) | The order of work and what waits for the owner |
-| [`docs/pm/`](docs/pm/) | Charter, plan, backlog, sprints, Definition of Ready and Done, decision log, risks, lessons, checklists |
+| [`docs/pm/`](docs/pm/) | The backlog, how the work is run, the Definition of Ready and Done, the decision log, checklists |
 | [`docs/adr/`](docs/adr/), [`docs/coding-standards.md`](docs/coding-standards.md) | The workspace standards and the coding rules |
 | [`docs/design/`](docs/design/), [`docs/superpowers/plans/`](docs/superpowers/plans/) | Designs, and the implementation plans built from them |
 | [`docs/handoff/2026-12-05/`](docs/handoff/2026-12-05/) | The state of the work when the project moved to another machine |

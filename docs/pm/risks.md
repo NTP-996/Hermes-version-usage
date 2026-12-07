@@ -1,5 +1,9 @@
 # Risk register
 
+> **Retired on 2026-12-07 (D-016):** the project keeps no risk register. This file is the record of the risks as
+> they stood and is not kept up to date; what a risk asks of the work lives in `CLAUDE.md`, the checklists and the
+> backlog.
+
 Probability (P) and impact (I) from 1 (low) to 5 (high); score = P × I. Scanned at every Sprint Review; a risk that
 happens becomes an impediment in the sprint file and its row says so. Ids are never reused.
 

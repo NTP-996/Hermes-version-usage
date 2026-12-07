@@ -1,5 +1,8 @@
 # Lessons learned
 
+> **Retired on 2026-12-07 (D-016):** the project keeps no lessons register. This file is the record of the lessons
+> as they stood, none confirmed by the owner; each action lives where its row says.
+
 Each lesson has an action, and the action has a home. Added at every Retrospective; confirmed by the owner at the
 Sprint Review. Ids are never reused.
 
