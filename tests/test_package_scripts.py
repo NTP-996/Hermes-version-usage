@@ -70,7 +70,9 @@ def test_the_scripts_are_the_named_checks_and_nothing_else() -> None:
         "build",
         "gate:commit",
         "gate:push",
+        "prepare",
     }
+    assert SCRIPTS["prepare"] == "husky"  # pnpm install installs Husky's hooks (01.3.1)
 
 
 def fake_pnpm(tmp_path: Path, failing: str) -> tuple[dict[str, str], Path]:
