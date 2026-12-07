@@ -327,8 +327,8 @@ documents name each check once and the tools can change underneath.
 
 ### 01.3.1 Husky and commit messages that carry a story id
 
-**Points** 2 · **Status** Ready · **Depends on** 01.3.5 (Done), Q-023 · **Traces to** D-009 ("add husky because we
-work in TDD")
+**Points** 2 · **Status** In progress (2026-12-08) · **Depends on** 01.3.5 (Done), Q-023 · **Traces to** D-009 ("add
+husky because we work in TDD"); plan: `docs/superpowers/plans/2026-12-08-01.3.1-commit-messages.md`
 
 As the owner, I want Husky installed with a commit-message check that accepts only Conventional Commits carrying a
 story id, so that every commit traces to a story.

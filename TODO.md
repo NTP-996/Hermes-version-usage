@@ -9,7 +9,7 @@ up, and independent Ready work goes on meanwhile.
 
 ## Now
 
-01.3.1, Husky and commit messages that carry a story id (Ready). 01.2.1 is Done: the project skill `story-gate`
+01.3.1, Husky and commit messages that carry a story id (in progress). 01.2.1 is Done: the project skill `story-gate`
 holds the gate before any code change.
 
 ## Next: EPIC-01, in order
