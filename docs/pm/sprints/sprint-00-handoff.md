@@ -14,7 +14,7 @@ put it in todo list, or backlog").
 |---|---|---|---|
 | The hand-off plan (D-010), steps 1 to 6 | | Done on the old machine; step 6 was the hand-over message to the owner | "Work done", "Verification" |
 | 01.1.4 Record the machine's facts | 1 | In progress (2026-12-07): the facts are recorded; Done after the fresh agents' privacy read and check, the gates' last run and the push | "On the new machine" |
-| 01.1.1 Set the machine up from the checklist and get every check green | 2 | Ready after Q-023; done on the new machine, after 01.1.4 | "On the new machine" |
+| 01.1.1 Set the machine up from the checklist and get every check green | 2 | In progress (2026-12-07): every gate passes; Done after the fresh agents' check, the gates' last run and the push | "On the new machine" |
 
 Sprint 00 closes when both stories are Done. The first Sprint Planning (01.1.2) follows, with the owner.
 
@@ -210,16 +210,43 @@ sizes and times of the files hvm could write (startup files, the hermes launcher
 checkout's repository data, read-only, at the start and end of every test run, as "Working near a live Hermes" (item 2)
 allows; the tripwire itself reads no file's contents.
 
-- Commit identity (step 1): name, and the no-reply address:
-- Test counts, and each skip with its reason (`pytest -rs`), in the session's own words:
-- The run with `HVM_REQUIRE_ALL_SHELLS=1` (dash, bash, zsh and busybox present):
-- Checklist steps that did not work as written, and their fixes:
+- Commit identity (step 1): name, and the no-reply address: the GitHub account name and the GitHub no-reply address
+  the earlier commits use, set in the repository's own git config, which overrides the machine's global identity
+  (D-012). Every commit of the day carries them, from `fd67bee` on, with the machine's UTC offset in their dates.
+- Test counts, and each skip with its reason (`pytest -rs`), in the session's own words: 2,659 passed and 6
+  skipped, the same counts as on the old machine, on Python 3.14.9 (uv's choice: nothing pins the exact version
+  until 01.5.2). The 6 skips are the fish, elvish and pwsh cases of
+  `test_the_block_run_by_its_shell_exports_hvm_home_and_puts_its_bin_first` (`tests/hvm_tests/unit/test_shells.py`),
+  two per shell: each runs the block hvm writes into that shell's startup file in the shell itself, with the default
+  and with an unusual hvm home, and skips because the shell is not installed (optional in the table "Downloads").
+  The test of hvm's message to an older Python ran (no skip). The other gates: ruff (all checks passed), the
+  format check (81 files), mypy (100 source files, no issues) and `pnpm run check` (tsc, 46 vitest tests, the
+  build). Python line coverage: 95 % (3,308 statements, 181 missed), as on 2026-12-05. A test helper's race fails
+  pytest at random (the tally: Impediments; Q-024); every gate's last run passed.
+- The run with `HVM_REQUIRE_ALL_SHELLS=1` (dash, bash, zsh and busybox present): the first run had 1 failure, the
+  race of Q-024, in a test of hvm's process runner that does not depend on which shells are installed (2,658
+  passed, 6 skipped); run again, 2,659 passed and 6 skipped.
+  dash, bash, zsh and busybox are present, so the shim contract tests ran and passed; fish, elvish and pwsh appear
+  only in the skip list.
+- Checklist steps that did not work as written, and their fixes: Volta follows the pnpm pin only with
+  `VOLTA_FEATURE_PNPM=1`, and no command set it; with it exported, `pnpm --version` printed the pin. `CLAUDE.md`'s
+  commands, the README and the checklist's step 4 now export it (`4a93637`, R-042). Step 4 also said that pnpm's install
+  had never worked on a fresh clone, and uv's only offline: both worked online here, and the note is gone (`4a93637`).
+  Everything else worked as written: the owner's steps A to C were done before the session; in step 3 the session told
+  the owner what the table would still download here, with sizes, and under D-014 it installed what the arrival still
+  needed from the table, the superpowers plugin among it, at Claude Code's default scope (user, R-047); pnpm warned that
+  it ignored esbuild's install scripts, and the build passed regardless; the build left the tracked files unchanged.
 - Each failure case in the criteria of 01.1.4 and 01.1.1 (Definition of Done, item 2): what was done, or that it
   did not happen:
   - 01.1.4, a fact that blocks work or cannot be read (no KVM, not Linux, the owner unsure about a live Hermes):
     happened once. bubblewrap cannot start a sandbox here: the table names what that blocks (03.9.1, and 03.4.1 if
     it runs in the sandbox), nothing was worked around, and Q-025 asks the owner. Every other fact was read and
     blocks nothing, and the owner answered the question on the live Hermes.
+  - 01.1.1, a step that does not work as written: happened once (pnpm, above); the checklist was corrected in the
+    same story. Step 4's pytest gate also failed at random, which is no fault of the checklist (Q-024, R-043).
+  - 01.1.1, the machine is not Linux: did not happen.
+  - 01.1.1, `HVM_REQUIRE_ALL_SHELLS=1` with dash, bash, zsh or busybox missing: did not happen; all four are
+    present.
 - The scan before each push, and the fresh agent's privacy read of 01.1.4's record:
 - The fresh agent's check of each story against its criteria (Definition of Done, item 6):
 

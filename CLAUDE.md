@@ -49,7 +49,7 @@ pnpm install --frozen-lockfile && uv sync --frozen
 uv run ruff check .
 uv run ruff format --check hvm tests/hvm_tests
 uv run mypy
-uv run pytest -q -p no:cacheprovider   # old machine: 2,659 passed, 6 skipped (fish, elvish, pwsh not installed)
+uv run pytest -q -p no:cacheprovider   # both machines: 2,659 passed, 6 skipped (fish, elvish, pwsh not installed)
 pnpm run check                          # tsc, vitest, esbuild build
 ```
 

@@ -23,8 +23,8 @@ download not in it is asked for on its own.
 
 ### 01.1.1 Set the machine up from the checklist and get every check green
 
-**Points** 2 · **Status** Ready · **Depends on** Q-023 (it runs after 01.1.4: `TODO.md`) · **Traces to**
-charter objective 1; `docs/pm/checklists.md`; R-037
+**Points** 2 · **Status** In sprint (Sprint 00) · **Depends on** Q-023 (it runs after 01.1.4: `TODO.md`) ·
+**Traces to** charter objective 1; `docs/pm/checklists.md`; R-037
 
 As the owner, I want a fresh clone on the new machine to pass every check by following the checklist alone, so
 that I know git carried everything the project needs.

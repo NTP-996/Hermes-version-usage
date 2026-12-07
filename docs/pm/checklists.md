@@ -51,7 +51,7 @@ the similar projects ("Before a push", item 1).
    with `VOLTA_FEATURE_PNPM=1` exported and `pnpm --version` printing the pin (R-042),
    `pnpm install --frozen-lockfile && uv sync --frozen` (both worked online on a fresh clone on 2026-12-07: a
    failure is a fix to this checklist), the gates listed in `CLAUDE.md`, and
-   `uv run pytest -q -p no:cacheprovider -rs` for the list of skips. On the old machine: 2,659 passed and 6 skipped
+   `uv run pytest -q -p no:cacheprovider -rs` for the list of skips. On both machines: 2,659 passed and 6 skipped
    (fish, elvish and pwsh not installed). Run the tests as a normal user: as root, the file-permission tests skip.
    With `HVM_REQUIRE_ALL_SHELLS=1` the shim contract tests fail when dash, bash, zsh or busybox is missing; a
    missing fish, elvish, pwsh, strace, `zsh/zpty` module or older Python only adds skips (the shell tests look for
