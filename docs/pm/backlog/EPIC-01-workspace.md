@@ -262,8 +262,8 @@ session starts informed and safe.
 
 ### 01.3.5 One script name per check, over today's tools
 
-**Points** 1 · **Status** In progress (2026-12-07) · **Depends on** none · **Traces to** ADR-001 (hooks call package
-scripts); R-053
+**Points** 1 · **Status** Done (2026-12-07; `9933bc4`, `9f97f90`) · **Depends on** none · **Traces to** ADR-001
+(hooks call package scripts); R-053, R-054
 
 As a developer, I want each check to have one script name that calls today's tools, so that hooks, CI and the
 documents name each check once and the tools can change underneath.
@@ -278,6 +278,27 @@ documents name each check once and the tools can change underneath.
 - Given the documents, when the story is done, then `CLAUDE.md`, the checklists and the README use the names.
 
 **First failing test:** `pnpm run gate:push` does not exist today.
+
+**Evidence** (2026-12-07; logs in the git-ignored `.local/gate-logs/2026-12-07/01.3.5/`):
+
+- First failing test: `pnpm run gate:push` failed with "Missing script: gate:push". `tests/test_package_scripts.py`
+  failed in 14 of its first 15 tests before the change (the 15th, `build`, already held) and passes after it.
+- Criteria 1 and 2: `package.json` names `lint`, `format:check` (on `hvm` and `tests/hvm_tests`), `typecheck`
+  (`typecheck:py`, mypy; `typecheck:ts`, tsc), `test` (`test:py`, pytest; `test:ts`, vitest), `build` (esbuild),
+  `gate:commit` (lint, format:check, typecheck) and `gate:push` (every check, without `HVM_REQUIRE_ALL_SHELLS`).
+  The tests pin each command and the exact set of names, so the old `check` is gone for good.
+- Criterion 3: `scripts/gate.sh` runs a gate's checks in order and names the first that fails. With an unused
+  import planted, `pnpm run gate:push` exited 1 and printed "gate:push: lint failed"; its first real run caught a
+  line-length error in the new test file the same way. The review's planted failures (lint, format, mypy, tsc,
+  pytest, vitest, the build) were each caught and named.
+- Criterion 4: `CLAUDE.md`, the README and the checklists use the names, and so do the coding standards and the
+  paused M1 plan (R-053).
+- Gates: `pnpm run gate:push` passed: pytest 2,686 passed and 6 skipped, vitest 46 passed, the build. Coverage did
+  not drop: no measured source changed.
+- Fresh review (Definition of Done, item 6), by two agents: no high finding. The two medium ones (pnpm's
+  `--if-present` let a missing check pass; vitest's `.only` hid tests) and the low ones are fixed in `9f97f90`
+  (R-054). Left as they are, with R-054's reasons: `uv run` without `--locked`, and a test run that exits 0 having
+  run nothing. That an esbuild warning passes became a criterion of 01.4.1.
 
 ### 01.3.1 Husky and commit messages that carry a story id
 
