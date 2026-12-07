@@ -61,11 +61,12 @@ installs the system packages in step 4):
    session gives the command for the machine's package manager and waits); the session installs the rest; then, with
    `VOLTA_FEATURE_PNPM=1` exported and `pnpm --version` printing the pin (R-042),
    `pnpm install --frozen-lockfile && uv sync --frozen` (both worked online on a fresh clone on 2026-12-07: a failure is
-   a fix to this checklist), the gates listed in `CLAUDE.md`, and `uv run pytest -q -p no:cacheprovider -rs` for the
-   list of skips. Last count: 2,666 passed and 6 skipped (fish, elvish and pwsh not installed). Run the tests as a
-   normal user: as root, the file-permission tests skip. With `HVM_REQUIRE_ALL_SHELLS=1` the shim contract tests fail
-   when dash, bash, zsh or busybox is missing; a missing fish, elvish, pwsh, strace, `zsh/zpty` module or older Python
-   only adds skips (the shell tests look for fish, elvish and pwsh only in `/usr/bin` and `/bin`).
+   a fix to this checklist), the gate, `pnpm run gate:push` (`CLAUDE.md`), and
+   `uv run pytest -q -p no:cacheprovider -rs` for the list of skips. Last count: 2,681 passed and 6 skipped (fish,
+   elvish and pwsh not installed). Run the tests as a normal user: as root, the file-permission tests skip. With
+   `HVM_REQUIRE_ALL_SHELLS=1` the shim contract tests fail when dash, bash, zsh or busybox is missing; a missing fish,
+   elvish, pwsh, strace, `zsh/zpty` module or older Python only adds skips (the shell tests look for fish, elvish and
+   pwsh only in `/usr/bin` and `/bin`).
 5. **Record** under the story, in its epic file: the identity, the test counts, each skip with its
    reason (in the session's own words, not raw error output), the run with `HVM_REQUIRE_ALL_SHELLS=1`, every step
    that did not work as written (and its fix to this checklist), what each machine fact allows or blocks, and each
@@ -85,7 +86,7 @@ installs the system packages in step 4):
 
 | Item | Source | Needed for |
 |---|---|---|
-| Volta, then Node 22 and pnpm 10 at the versions in `package.json` (the `volta` block) | volta.sh; Volta fetches Node and pnpm | `pnpm run check`, the build |
+| Volta, then Node 22 and pnpm 10 at the versions in `package.json` (the `volta` block) | volta.sh; Volta fetches Node and pnpm | `pnpm run typecheck`, `test:ts` and `build` |
 | uv, and Python 3.12 or later through it (nothing pins the exact version until 01.5.2) | astral.sh | the Python gates |
 | The locked packages of `pnpm-lock.yaml` and `uv.lock` (shellcheck comes with the Python dev dependencies) | the npm registry, PyPI | every gate |
 | bash and rsync, if missing (git comes before the clone: owner step B) | the OS's package manager (the owner, in step 4) | the bash scripts and the shell tests; `scripts/install.sh` needs rsync |
@@ -121,13 +122,13 @@ skip.
 
 ## Before a commit
 
-1. The gates pass (`CLAUDE.md`). Coverage did not drop (Python: the coverage command in `CLAUDE.md`; TypeScript
-   from story 01.4.4). One exception, for a machine whose tools are not installed yet (the arrival): a commit that
-   changes only documents (Markdown: `docs/`, `TODO.md`, `CLAUDE.md`, `README.md`) may be made without the gates
-   passing. Until the tools are installed ("New machine", step 4) they are not even run, because `uv run` and Volta
-   would download. The commit message names the gates as not run or failing, and the story's evidence records it.
-   The exception ends with the push hook (01.3.4): by then the tools are installed, and every push runs
-   the full gate.
+1. The gate passes: `pnpm run gate:push` (`CLAUDE.md`). Coverage did not drop (Python: the coverage command in
+   `CLAUDE.md`; TypeScript from story 01.4.4). One exception, for a machine whose tools are not installed yet (the
+   arrival): a commit that changes only documents (Markdown: `docs/`, `TODO.md`, `CLAUDE.md`, `README.md`) may be made
+   without the gates passing. Until the tools are installed ("New machine", step 4) they are not even run, because
+   `uv run` and Volta would download. The commit message names the gates as not run or failing, and the story's evidence
+   records it. The exception ends with the push hook (01.3.4): by then the tools are installed, and every push runs the
+   full gate.
 2. One topic per commit; Conventional Commits; the story id as the scope once story 01.3.1 is done, and until then
    a `Story: <id>` line in the message body; the attribution trailers.
 3. `git diff --cached --stat` read. No `.env`, credentials, coverage files, local settings, `.local/` or unpacked

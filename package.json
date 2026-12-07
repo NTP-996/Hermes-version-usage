@@ -12,10 +12,17 @@
     "node": ">=22"
   },
   "scripts": {
+    "lint": "uv run ruff check .",
+    "format:check": "uv run ruff format --check hvm tests/hvm_tests",
+    "typecheck": "pnpm run typecheck:py && pnpm run typecheck:ts",
+    "typecheck:py": "uv run mypy",
+    "typecheck:ts": "tsc --noEmit -p .",
+    "test": "pnpm run test:py && pnpm run test:ts",
+    "test:py": "uv run pytest -q -p no:cacheprovider",
+    "test:ts": "vitest run",
     "build": "node scripts/build.mjs",
-    "typecheck": "tsc --noEmit -p .",
-    "test": "vitest run",
-    "check": "pnpm run typecheck && pnpm run test && pnpm run build"
+    "gate:commit": "sh scripts/gate.sh gate:commit lint format:check typecheck",
+    "gate:push": "sh scripts/gate.sh gate:push lint format:check typecheck test build"
   },
   "devDependencies": {
     "@types/react": "19.1.8",

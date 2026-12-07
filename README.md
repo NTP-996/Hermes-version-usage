@@ -166,10 +166,12 @@ Requirements: Node 22 + pnpm (pinned via Volta), Python 3.12+ with [uv](https://
 ```bash
 export VOLTA_FEATURE_PNPM=1                       # with Volta: only then is pnpm the pinned version
 pnpm install --frozen-lockfile && uv sync --frozen
-pnpm run check                                   # tsc (strict) + vitest + esbuild build
-uv run ruff check . && uv run ruff format --check hvm tests/hvm_tests && uv run mypy
-uv run pytest -q -p no:cacheprovider             # some shell tests skip without dash, zsh, busybox, fish, elvish, pwsh
+pnpm run gate:push                               # every check; it names the first that fails
 ```
+
+The checks also run one by one: `pnpm run lint` (ruff), `format:check` (ruff format), `typecheck` (mypy, then tsc
+strict), `test` (pytest, then vitest; some shell tests skip without dash, zsh, busybox, fish, elvish or pwsh) and
+`build` (esbuild).
 
 Layout: `src/` is the panel and the Version lab card (TypeScript + React from the dashboard's plugin SDK,
 bundled by `scripts/build.mjs` into `dashboard/dist/`); `dashboard/plugin_api.py` holds the FastAPI routes

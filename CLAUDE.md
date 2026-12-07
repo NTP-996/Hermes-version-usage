@@ -49,14 +49,16 @@ their status: `docs/coding-standards.md`. Until the story that changes a tool is
 ```bash
 export VOLTA_FEATURE_PNPM=1             # in every shell that runs pnpm: Volta then runs the pinned pnpm (R-042)
 pnpm install --frozen-lockfile && uv sync --frozen
-uv run ruff check .
-uv run ruff format --check hvm tests/hvm_tests
-uv run mypy
-uv run pytest -q -p no:cacheprovider   # 2,666 passed, 6 skipped (fish, elvish, pwsh not installed)
-pnpm run check                          # tsc, vitest, esbuild build
+pnpm run gate:push                      # the gate: the checks below, in order; it names the first that fails
+pnpm run lint                           # ruff check .
+pnpm run format:check                   # ruff format --check, on hvm and tests/hvm_tests
+pnpm run typecheck                      # mypy, then tsc
+pnpm run test                           # pytest (2,681 passed, 6 skipped: fish, elvish, pwsh not installed), vitest
+pnpm run build                          # the esbuild bundle
 ```
 
-All of them are the gate. After story 01.3.5, `pnpm run gate:push` runs them all. Two more commands, not gates:
+`pnpm run gate:commit` runs the first three checks (01.3.3 narrows it to the staged files). Two more commands, not
+gates:
 
 ```bash
 uv run pytest -q -p no:cacheprovider -rs   # lists every skipped test and why

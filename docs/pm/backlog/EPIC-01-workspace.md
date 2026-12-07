@@ -262,7 +262,8 @@ session starts informed and safe.
 
 ### 01.3.5 One script name per check, over today's tools
 
-**Points** 1 · **Status** Ready · **Depends on** none · **Traces to** ADR-001 (hooks call package scripts)
+**Points** 1 · **Status** In progress (2026-12-07) · **Depends on** none · **Traces to** ADR-001 (hooks call package
+scripts); R-053
 
 As a developer, I want each check to have one script name that calls today's tools, so that hooks, CI and the
 documents name each check once and the tools can change underneath.

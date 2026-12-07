@@ -80,7 +80,7 @@ anti-goals" and "Verification".
   - Live Hermes data is read only through public readers.
   - Restarting the gateway or dashboard, and the end-to-end check, happen only with the owner.
 - **Gates per task:** `uv run ruff check . && uv run mypy && uv run pytest -q`. Frontend tasks also run
-  `pnpm run check`. At the end, coverage of `version_usage` must be ≥ 80 %.
+  `pnpm run typecheck`, `pnpm run test:ts` and `pnpm run build`. At the end, coverage of `version_usage` must be ≥ 80 %.
 
 ## Review Focus
 
@@ -244,7 +244,7 @@ def test_plugin_yaml_declares_the_hermes_floor() -> None:
   (no script, no floor).
 - [ ] **Step 3: Move and update the paths.** Do the move and the edits listed above, then run `pnpm run build`
   so `plugin/dashboard/dist/` exists.
-- [ ] **Step 4: Run every gate.** `uv run ruff check . && uv run mypy && uv run pytest -q && pnpm run check`.
+- [ ] **Step 4: Run every gate.** `pnpm run gate:push`.
   Expected: all pass, and the existing suites are unchanged.
 - [ ] **Step 5: Stage.** `git add -A plugin scripts tests/cost_speed pyproject.toml .gitignore README.md`.
 
@@ -1276,7 +1276,7 @@ it("rejects a v1 payload", () => { expect(() => parseSummary(V1_FIXTURE)).toThro
 
 - [ ] **Step 2: Run them.** `uv run pytest tests/cost_speed/test_card.py -v && pnpm vitest run`. Expected: FAIL.
 - [ ] **Step 3: Implement**, then `pnpm run build` (the bundle is committed).
-- [ ] **Step 4: Run every gate.** Run them, including `pnpm run check`, and expect PASS. **Check in a browser:**
+- [ ] **Step 4: Run every gate.** Run them, `pnpm run gate:push`, and expect PASS. **Check in a browser:**
   run the dashboard with the staged plugin and look at the card on the Analytics page, in the default and one dark
   Hermes theme.
 - [ ] **Step 5: Stage** the code, the tests and `plugin/dashboard/dist/`.
@@ -1286,9 +1286,10 @@ it("rejects a v1 payload", () => { expect(() => parseSummary(V1_FIXTURE)).toThro
 **Files:**
 - Create:
   - `CHANGELOG.md` (Keep a Changelog; "Unreleased: cost & speed measurement").
-  - `.github/workflows/ci.yml`: `uv sync --frozen`; ruff; mypy; `pytest --cov=plugin/dashboard/version_usage
-    --cov-fail-under=80`; `pnpm install --frozen-lockfile`; `pnpm run check`; then `git diff --exit-code
-    plugin/dashboard/dist`, so the committed bundle must match a fresh build.
+  - `.github/workflows/ci.yml`: `uv sync --frozen`; ruff; mypy;
+    `pytest --cov=plugin/dashboard/version_usage --cov-fail-under=80`; `pnpm install --frozen-lockfile`;
+    `pnpm run typecheck`, `test:ts` and `build`; then `git diff --exit-code plugin/dashboard/dist`, so the committed
+    bundle must match a fresh build.
   - `docs/catalog-entry.md`: a draft entry with `capabilities: hooks:` = `HOOKS`, `requires_hermes: ">=0.23.4"`,
     and the disclosure lines below.
   - `scripts/audit_facts.py <facts.db>`: fails when any text value outside `settings`/`meta` is longer than 200
