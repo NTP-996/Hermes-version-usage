@@ -227,7 +227,7 @@ Retrospective, so that each event leaves the same record in the same place every
 
 ### 01.2.3 `verify` commands
 
-**Points** 3 · **Status** Ready after 01.3.5 · **Depends on** 01.3.5 · **Traces to** the bootcamp reference
+**Points** 3 · **Status** Ready · **Depends on** 01.3.5 (Done) · **Traces to** the bootcamp reference
 (ADR-001)
 
 As a developer, I want one command that runs every check, and one that checks a story against its criteria and
@@ -242,7 +242,7 @@ ends in `STORY VERIFIED` or lists what is missing, so that Done is checked the s
 
 ### 01.2.4 Permissions, a session-start status hook, a backlog integrity check
 
-**Points** 3 · **Status** Ready after 01.3.5 · **Depends on** 01.3.5 · **Traces to** RK-06, RK-12
+**Points** 3 · **Status** Ready · **Depends on** 01.3.5 (Done) · **Traces to** RK-06, RK-12
 
 As the owner, I want project permissions that allow the routine checks and refuse the dangerous commands, a
 session-start note of where things stand, and a check that the backlog's ids and references hold, so that every
@@ -302,7 +302,7 @@ documents name each check once and the tools can change underneath.
 
 ### 01.3.1 Husky and commit messages that carry a story id
 
-**Points** 2 · **Status** Ready after 01.3.5 · **Depends on** 01.3.5, Q-023 · **Traces to** D-009 ("add husky because we
+**Points** 2 · **Status** Ready · **Depends on** 01.3.5 (Done), Q-023 · **Traces to** D-009 ("add husky because we
 work in TDD")
 
 As the owner, I want Husky installed with a commit-message check that accepts only Conventional Commits carrying a
@@ -389,7 +389,7 @@ error escapes the helper.
 
 ### 01.3.3 On commit: fast checks of the staged files
 
-**Points** 3 · **Status** Ready after 01.3.1 and 01.3.5 · **Depends on** 01.3.1, 01.3.5 · **Traces to** ADR-001;
+**Points** 3 · **Status** Ready after 01.3.1 · **Depends on** 01.3.1, 01.3.5 (Done) · **Traces to** ADR-001;
 RK-10
 
 As a developer, I want the commit hook to check formatting, lint and types of the staged files and run the tests
@@ -405,7 +405,7 @@ slowing the test-first loop.
 
 ### 01.3.4 On push: the full gate with coverage thresholds
 
-**Points** 2 · **Status** Ready after 01.3.1 and 01.3.5 · **Depends on** 01.3.1, 01.3.5, 01.3.6 (Done) ·
+**Points** 2 · **Status** Ready after 01.3.1 · **Depends on** 01.3.1, 01.3.5 (Done), 01.3.6 (Done) ·
 **Traces to** the owner's standard (80 %)
 
 As the owner, I want the push hook to run the full gate with a coverage floor of 80 %, so that nothing that would
@@ -439,7 +439,7 @@ that "TypeScript, not JavaScript" holds for the whole repository.
 
 ### 01.4.2 ESLint with strict TypeScript and functional rules, and Prettier
 
-**Points** 3 · **Status** Ready after 01.3.5 · **Depends on** 01.3.5, Q-023 · **Traces to** D-009 ("Functional
+**Points** 3 · **Status** Ready · **Depends on** 01.3.5 (Done), Q-023 · **Traces to** D-009 ("Functional
 programming"); `docs/coding-standards.md`
 
 As the owner, I want lint rules that check strict TypeScript and the functional style, and one formatter, so that
@@ -471,7 +471,7 @@ response, instead of throwing.
 
 ### 01.4.4 A coverage floor of 80 % for the TypeScript
 
-**Points** 1 · **Status** Ready after 01.3.5 · **Depends on** 01.3.5, Q-023 · **Traces to** the owner's standard
+**Points** 1 · **Status** Ready · **Depends on** 01.3.5 (Done), Q-023 · **Traces to** the owner's standard
 (80 %)
 
 As the owner, I want vitest to measure coverage and fail under 80 %, so that the UI code meets the same floor as
@@ -503,7 +503,7 @@ Rust, and how the remaining Python calls Rust, so that every later plan builds o
 
 ### 01.5.2 A Miniconda environment replaces uv and `.venv`
 
-**Points** 3 · **Status** Ready after 01.3.5 and 01.5.1 · **Depends on** 01.3.5, 01.5.1, Q-023 ·
+**Points** 3 · **Status** Ready after 01.5.1 · **Depends on** 01.3.5 (Done), 01.5.1, Q-023 ·
 **Traces to** D-009 ("I want miniconda instead of venv")
 
 As the owner, I want the Python tools to come from a Miniconda environment defined in the repository, so that
@@ -537,7 +537,7 @@ types and the functional rules for Rust, so that every crate is built the same w
 
 ### 01.6.1 A Cargo workspace in the gate
 
-**Points** 3 · **Status** Ready after 01.3.5 and 01.6.2 · **Depends on** 01.6.2, 01.3.5, Q-023 ·
+**Points** 3 · **Status** Ready after 01.6.2 · **Depends on** 01.6.2, 01.3.5 (Done), Q-023 ·
 **Traces to** ADR-001 (Rust toolchain row)
 
 As a developer, I want a Cargo workspace with a pinned toolchain, formatter, lints, tests, coverage and an audit,
@@ -589,7 +589,7 @@ its reference is set up on something small.
 
 ### 01.7.1 CI runs the push gate for every language, plus dependency audits
 
-**Points** 3 · **Status** Ready after 01.3.5 · **Depends on** 01.3.5, Q-023, 01.3.6 (Done) · **Traces to** LL-06;
+**Points** 3 · **Status** Ready · **Depends on** 01.3.5 (Done), Q-023, 01.3.6 (Done) · **Traces to** LL-06;
 RK-07
 
 As the owner, I want CI to run the same gate as the push hook, with every shell installed, and to audit the
