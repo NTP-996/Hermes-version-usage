@@ -58,7 +58,7 @@ rules), with `ports.py` and `adapters/` for everything outside. In force.
 | TypeScript: `tsc` strict with `noUncheckedIndexedAccess`; vitest; esbuild | In force |
 | TypeScript: ESLint and Prettier | Target, 01.4.2 |
 | Rust: pinned toolchain, rustfmt, clippy (pedantic; `unwrap` denied), `cargo test`, coverage, `cargo audit` | Target, 01.6.1 |
-| One script name per check, used by hooks, CI and documents alike | Target, 01.3.5 |
+| One script name per check, used by hooks, CI and documents alike | In force for the package scripts and the documents (01.3.5); hooks (01.3.3, 01.3.4) and CI (01.7.1) use the names when they come |
 | Husky: fast checks on commit, the full gate on push | Target, 01.3.3 and 01.3.4 |
 | CI runs the push gate for every language, plus dependency audits | Target, 01.7.1 |
 

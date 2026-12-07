@@ -408,6 +408,9 @@ that "TypeScript, not JavaScript" holds for the whole repository.
 
 - Given `scripts/build.mjs`, when the story is done, then it is a TypeScript file run by a TypeScript runner, and
   `pnpm run build` produces the same `dashboard/dist/` files as before.
+- Given an esbuild warning, when `pnpm run build` runs, then the build fails and shows the warning. Today a
+  warning passes: for example an unresolvable CSS `@import` at the end of a file is dropped from the bundle
+  (01.3.5's review, R-054).
 - Given a tracked `.js`, `.mjs`, `.cjs` or `.jsx` file outside the exemptions (R-030), when the gate runs, then it
   fails and names the file.
 

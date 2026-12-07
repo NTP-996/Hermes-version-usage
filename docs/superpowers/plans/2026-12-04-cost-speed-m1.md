@@ -80,7 +80,8 @@ anti-goals" and "Verification".
   - Live Hermes data is read only through public readers.
   - Restarting the gateway or dashboard, and the end-to-end check, happen only with the owner.
 - **Gates per task:** `uv run ruff check . && uv run mypy && uv run pytest -q`. Frontend tasks also run
-  `pnpm run typecheck`, `pnpm run test:ts` and `pnpm run build`. At the end, coverage of `version_usage` must be ≥ 80 %.
+  `pnpm run typecheck:ts`, `pnpm run test:ts` and `pnpm run build`. At the end, coverage of `version_usage` must be ≥ 80
+  %.
 
 ## Review Focus
 
@@ -1288,7 +1289,7 @@ it("rejects a v1 payload", () => { expect(() => parseSummary(V1_FIXTURE)).toThro
   - `CHANGELOG.md` (Keep a Changelog; "Unreleased: cost & speed measurement").
   - `.github/workflows/ci.yml`: `uv sync --frozen`; ruff; mypy;
     `pytest --cov=plugin/dashboard/version_usage --cov-fail-under=80`; `pnpm install --frozen-lockfile`;
-    `pnpm run typecheck`, `test:ts` and `build`; then `git diff --exit-code plugin/dashboard/dist`, so the committed
+    `pnpm run typecheck:ts`, `test:ts` and `build`; then `git diff --exit-code plugin/dashboard/dist`, so the committed
     bundle must match a fresh build.
   - `docs/catalog-entry.md`: a draft entry with `capabilities: hooks:` = `HOOKS`, `requires_hermes: ">=0.23.4"`,
     and the disclosure lines below.

@@ -6,7 +6,7 @@ import json
 import os
 import shutil
 import subprocess
-import sys
+import sysconfig
 from pathlib import Path
 
 import pytest
@@ -14,6 +14,9 @@ import pytest
 REPO = Path(__file__).resolve().parents[1]
 SCRIPTS: dict[str, str] = json.loads((REPO / "package.json").read_text(encoding="utf-8"))["scripts"]
 GATE = REPO / "scripts" / "gate.sh"
+SHELLCHECK = shutil.which(
+    "shellcheck", path=os.pathsep.join((sysconfig.get_path("scripts"), os.environ["PATH"]))
+)
 
 
 def gate_checks(name: str) -> list[str]:
@@ -31,7 +34,7 @@ def gate_checks(name: str) -> list[str]:
         ("typecheck:py", "uv run mypy"),
         ("typecheck:ts", "tsc --noEmit -p ."),
         ("test:py", "uv run pytest -q -p no:cacheprovider"),
-        ("test:ts", "vitest run"),
+        ("test:ts", "vitest run --allowOnly=false"),
         ("build", "node scripts/build.mjs"),
     ],
 )
@@ -53,21 +56,51 @@ def test_the_push_gate_runs_every_check_and_leaves_all_shells_to_ci() -> None:
     assert not any("HVM_REQUIRE_ALL_SHELLS" in command for command in SCRIPTS.values())
 
 
-def test_no_second_name_runs_the_same_checks() -> None:
-    assert "check" not in SCRIPTS
+def test_the_scripts_are_the_named_checks_and_nothing_else() -> None:
+    # A new name, or a second name for the same checks, needs this test changed first.
+    assert set(SCRIPTS) == {
+        "lint",
+        "format:check",
+        "typecheck",
+        "typecheck:py",
+        "typecheck:ts",
+        "test",
+        "test:py",
+        "test:ts",
+        "build",
+        "gate:commit",
+        "gate:push",
+    }
 
 
 def fake_pnpm(tmp_path: Path, failing: str) -> tuple[dict[str, str], Path]:
-    """A `pnpm` first on PATH: it writes down each script it runs and fails `failing`."""
+    """A `pnpm` first on PATH: it writes down each script it runs and fails `failing`.
+
+    Each line it writes holds the script, then what `npm_config_if_present` and
+    `HVM_REQUIRE_ALL_SHELLS` were set to for it ("unset" when they were not set).
+    """
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     ran = tmp_path / "ran"
     pnpm = bin_dir / "pnpm"
     pnpm.write_text(
-        f'#!/bin/sh\nprintf \'%s\\n\' "$2" >> "{ran}"\n[ "$2" != "{failing}" ]\n', encoding="utf-8"
+        "#!/bin/sh\n"
+        f'printf \'%s %s %s\\n\' "$2" "${{npm_config_if_present-unset}}" '
+        f'"${{HVM_REQUIRE_ALL_SHELLS-unset}}" >> "{ran}"\n'
+        f'[ "$2" != "{failing}" ]\n',
+        encoding="utf-8",
     )
     pnpm.chmod(0o755)
-    return {**os.environ, "PATH": f"{bin_dir}{os.pathsep}/usr/bin:/bin"}, ran
+    env = {
+        key: value
+        for key, value in os.environ.items()
+        if key not in ("npm_config_if_present", "HVM_REQUIRE_ALL_SHELLS")
+    }
+    return {**env, "PATH": f"{bin_dir}{os.pathsep}/usr/bin:/bin"}, ran
+
+
+def ran_lines(ran: Path) -> list[list[str]]:
+    return [line.split() for line in ran.read_text(encoding="utf-8").splitlines()]
 
 
 def run_gate(env: dict[str, str], *args: str) -> subprocess.CompletedProcess[str]:
@@ -83,7 +116,7 @@ def test_the_gate_stops_at_the_first_failing_check_and_names_it(tmp_path: Path) 
 
     assert result.returncode != 0
     assert "gate:push: typecheck failed" in result.stderr
-    assert ran.read_text(encoding="utf-8").split() == ["lint", "typecheck"]
+    assert [line[0] for line in ran_lines(ran)] == ["lint", "typecheck"]
 
 
 def test_the_gate_passes_when_every_check_passes(tmp_path: Path) -> None:
@@ -92,7 +125,25 @@ def test_the_gate_passes_when_every_check_passes(tmp_path: Path) -> None:
     result = run_gate(env, "gate:commit", "lint", "format:check")
 
     assert result.returncode == 0
-    assert ran.read_text(encoding="utf-8").split() == ["lint", "format:check"]
+    assert "gate:commit: every check passed" in result.stdout
+    assert [line[0] for line in ran_lines(ran)] == ["lint", "format:check"]
+
+
+def test_the_gate_turns_if_present_off_so_a_missing_check_cannot_pass(tmp_path: Path) -> None:
+    env, ran = fake_pnpm(tmp_path, failing="none")
+
+    result = run_gate({**env, "npm_config_if_present": "true"}, "gate:push", "lint", "test")
+
+    assert result.returncode == 0
+    assert [line[1] for line in ran_lines(ran)] == ["false", "false"]
+
+
+def test_the_gate_leaves_hvm_require_all_shells_to_ci(tmp_path: Path) -> None:
+    env, ran = fake_pnpm(tmp_path, failing="none")
+
+    run_gate(env, "gate:push", "lint", "test")
+
+    assert [line[2] for line in ran_lines(ran)] == ["unset", "unset"]
 
 
 def test_a_gate_without_checks_is_refused(tmp_path: Path) -> None:
@@ -105,13 +156,25 @@ def test_a_gate_without_checks_is_refused(tmp_path: Path) -> None:
     assert not ran.exists()
 
 
+@pytest.mark.parametrize("name", ["", "--help", "-r"])
+def test_a_check_name_that_is_empty_or_an_option_is_refused_before_anything_runs(
+    tmp_path: Path, name: str
+) -> None:
+    # `pnpm run` with such a name runs nothing and exits 0, so it would pass unseen.
+    env, ran = fake_pnpm(tmp_path, failing="none")
+
+    result = run_gate(env, "gate:push", "lint", name)
+
+    assert result.returncode == 2
+    assert f"gate:push: '{name}' is not a check name" in result.stderr
+    assert not ran.exists()
+
+
 def test_the_gate_script_passes_shellcheck() -> None:
-    shellcheck = shutil.which("shellcheck", path=str(Path(sys.executable).parent))
-    if shellcheck is None:
-        pytest.skip("shellcheck is not installed")
+    assert SHELLCHECK is not None, "shellcheck comes with the dev dependencies: run uv sync"
 
     result = subprocess.run(
-        [shellcheck, "--shell=sh", str(GATE)], capture_output=True, text=True, check=False
+        [SHELLCHECK, "--shell=sh", str(GATE)], capture_output=True, text=True, check=False
     )
 
     assert result.returncode == 0, result.stdout

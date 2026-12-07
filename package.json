@@ -19,7 +19,7 @@
     "typecheck:ts": "tsc --noEmit -p .",
     "test": "pnpm run test:py && pnpm run test:ts",
     "test:py": "uv run pytest -q -p no:cacheprovider",
-    "test:ts": "vitest run",
+    "test:ts": "vitest run --allowOnly=false",
     "build": "node scripts/build.mjs",
     "gate:commit": "sh scripts/gate.sh gate:commit lint format:check typecheck",
     "gate:push": "sh scripts/gate.sh gate:push lint format:check typecheck test build"

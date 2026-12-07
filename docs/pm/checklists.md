@@ -62,7 +62,7 @@ installs the system packages in step 4):
    `VOLTA_FEATURE_PNPM=1` exported and `pnpm --version` printing the pin (R-042),
    `pnpm install --frozen-lockfile && uv sync --frozen` (both worked online on a fresh clone on 2026-12-07: a failure is
    a fix to this checklist), the gate, `pnpm run gate:push` (`CLAUDE.md`), and
-   `uv run pytest -q -p no:cacheprovider -rs` for the list of skips. Last count: 2,681 passed and 6 skipped (fish,
+   `uv run pytest -q -p no:cacheprovider -rs` for the list of skips. Last count: 2,686 passed and 6 skipped (fish,
    elvish and pwsh not installed). Run the tests as a normal user: as root, the file-permission tests skip. With
    `HVM_REQUIRE_ALL_SHELLS=1` the shim contract tests fail when dash, bash, zsh or busybox is missing; a missing fish,
    elvish, pwsh, strace, `zsh/zpty` module or older Python only adds skips (the shell tests look for fish, elvish and
@@ -86,7 +86,7 @@ installs the system packages in step 4):
 
 | Item | Source | Needed for |
 |---|---|---|
-| Volta, then Node 22 and pnpm 10 at the versions in `package.json` (the `volta` block) | volta.sh; Volta fetches Node and pnpm | `pnpm run typecheck`, `test:ts` and `build` |
+| Volta, then Node 22 and pnpm 10 at the versions in `package.json` (the `volta` block) | volta.sh; Volta fetches Node and pnpm | every check: each is a pnpm script, and `pnpm run gate:push` runs them all |
 | uv, and Python 3.12 or later through it (nothing pins the exact version until 01.5.2) | astral.sh | the Python gates |
 | The locked packages of `pnpm-lock.yaml` and `uv.lock` (shellcheck comes with the Python dev dependencies) | the npm registry, PyPI | every gate |
 | bash and rsync, if missing (git comes before the clone: owner step B) | the OS's package manager (the owner, in step 4) | the bash scripts and the shell tests; `scripts/install.sh` needs rsync |
