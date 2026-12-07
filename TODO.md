@@ -9,8 +9,9 @@ up, and independent Ready work goes on meanwhile.
 
 ## Now
 
-01.1.3: bring the documents to `main` by a pull request the owner merges (D-017, R-048); its merge also closes
-01.1.5 (D-018).
+01.1.3: the documents pull request waits for the owner, who opens it from
+https://github.com/NTP-996/Hermes-version-usage/pull/new/documents-to-main and merges it (D-022); its
+merge also closes 01.1.5 (D-018).
 
 ## Next: EPIC-01, in order
 

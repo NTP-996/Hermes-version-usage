@@ -142,10 +142,11 @@ skip.
    and its version, D-013; hardware, also as ratios next to totals; installed tools and their versions); the owner's
    other projects; the research on similar projects; owner and group names inside archives. Allowed: the Python version,
    the installed shells, the skip reasons and that a machine runs Linux (R-031, R-036, D-013, R-045). The session runs
-   this whole scan itself before every push (grep or a short script), also once story 01.3.2's hook exists: the hook
-   adds the checks it covers and replaces none of this. Known false positives: the SSH remote `git@github.com`, the
-   placeholder paths (`/home/user`, `/home/u`, `/home/someone`) and made-up test values. No pattern list is committed:
-   it would hold the very names it looks for, so it stays in `.local/`.
+   this whole scan itself before every push (grep or a short script), and its result stops the push until every match is
+   judged: its exit status is never hidden, for example behind a pipe (R-052). It runs also once story 01.3.2's hook
+   exists: the hook adds the checks it covers and replaces none of this. Known false positives: the SSH remote
+   `git@github.com`, the placeholder paths (`/home/user`, `/home/u`, `/home/someone`) and made-up test values. No
+   pattern list is committed: it would hold the very names it looks for, so it stays in `.local/`.
 2. The commits themselves: `git log --format='%an %ae %cn %ce' origin/<branch>..HEAD` shows only the agreed name
    and the no-reply address, and the messages (`git log --format=%B origin/<branch>..HEAD`) pass the scan of item 1
    (the `Claude-Session` trailer excepted). A fix's message says what kind of detail it removed, never how to

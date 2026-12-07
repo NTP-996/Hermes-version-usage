@@ -81,7 +81,8 @@ block Sprint 1, so that the sprint starts from my decisions and not from proposa
 
 ### 01.1.3 Bring the trunk in order
 
-**Points** 2 · **Status** In progress (2026-12-07) · **Depends on** Q-015 (D-017) · **Traces to** Q-015, D-017,
+**Points** 2 · **Status** In progress (2026-12-07; the pull request waits for the owner) · **Depends on** Q-015
+(D-017) · **Traces to** Q-015, D-017,
 D-022; R-015, R-048, R-050, R-051
 
 As the owner, I want GitHub's default branch to show the project's current documents, so that a visitor reads how
@@ -105,6 +106,26 @@ the project stands today, while code I have not accepted stays off `main`.
   the clone instructions keep `--branch hvm-r1`, where the code and the work stay.
 
 **First failing test:** `git ls-tree origin/main -- CLAUDE.md` is empty today.
+
+**Evidence so far** (2026-12-07; logs in the git-ignored `.local/gate-logs/2026-12-07/01.1.3/`):
+
+- First failing test: `git ls-tree origin/main -- CLAUDE.md` printed nothing before the branch was made.
+- Criterion 1: D-017 and R-049 record how work reaches `main`; `plan.md`, "Branches, commits and pushes", says
+  it: documents by a documents-only pull request the owner merges, code as Q-026 settles.
+- Criterion 2: branch `documents-to-main`, one commit (`ade92b7`) on `origin/main`, made in a separate worktree.
+  `CLAUDE.md`, `TODO.md`, `.gitignore` and every file under `docs/` are as on `hvm-r1` at `940fdc5` (`git diff`
+  against it is empty), the README changes in one phrase (D-022), and nothing else changes: 61 files.
+- Criterion 3: a workflow of 8 fresh agents read every document, and each finding was checked against `main`: 62
+  of 92 held. They are fixed on `hvm-r1` in `940fdc5` (R-050); named to the owner before the pull request, and
+  decided (D-022): `main`'s `.gitignore`, the README's phrase, and who opens the pull request.
+- Criterion 4: the scan of the branch against `origin/main` matched 172 lines, every one of them already on
+  `hvm-r1`, word for word in the same file: no new detail. Every commit has the agreed identity. `main`'s own
+  checks passed on the branch with no download (R-051): ruff, mypy, pytest (58 passed), `pnpm run check`. The
+  owner opens the pull request (D-022). The session never pushed to `main`.
+- Not yet: criterion 5, after the owner's merge.
+- A slip on the way: `940fdc5` was pushed before its scan's matches were judged, because the scan's output went
+  through a pipe, which hid its exit status. Judged right after the push: its two matches were lines already
+  public in the same files (the rehearsal guest's image), so no new detail was published (R-052).
 
 ### 01.1.4 Record the machine's facts
 
