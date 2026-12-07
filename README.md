@@ -8,9 +8,8 @@ Hermes versions you pick, lets you rate the answers without knowing which is whi
 cost in time, tokens and money.
 
 > **Status.** The comparison described here ("Compare") is designed, not built: every section about it describes
-> the design. Its build resumes after the project's workspace is rebuilt and hvm R1 is finished (the order is in
-> [TODO.md](TODO.md)). The token panel and the Version lab work today. See [Status](#status) for what you get if
-> you install now.
+> the design. Its build resumes after the project's workspace is rebuilt (the order is in [TODO.md](TODO.md)). The
+> token panel and the Version lab work today. See [Status](#status) for what you get if you install now.
 
 ## How it works
 
@@ -75,11 +74,11 @@ Design: [`docs/design/2026-12-04-compare-design.md`](docs/design/2026-12-04-comp
 |---|---|
 | Tokens by Hermes version (panel on the Analytics page) | Works today |
 | Version lab (fixed test prompts on side-by-side installs) | Works today; Compare will replace it |
-| Compare: prompt, trial runs, blind rating, reveal | Designed; paused until the workspace is rebuilt and hvm R1 is finished (order: [TODO.md](TODO.md)) |
+| Compare: prompt, trial runs, blind rating, reveal | Designed; paused until the workspace is rebuilt (order: [TODO.md](TODO.md)) |
 | Views across prompts: charts, filters, data table | Planned |
-| hvm, a version manager for Hermes (release R1) | Built in Python on branch `hvm-r1`, not accepted; paused until the workspace is rebuilt |
+| hvm, a version manager for Hermes (release R1) | Built in Python on branch `hvm-r1`, not accepted; paused, and last in the order: after Compare, Cost & speed and the plugin's public release |
 
-Further out: dashboards for cost and speed, and hvm's later releases.
+Further out: dashboards for cost and speed, then hvm.
 
 ## Tokens by Hermes version
 

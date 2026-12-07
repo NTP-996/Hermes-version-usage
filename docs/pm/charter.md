@@ -73,7 +73,8 @@ Targets are set by the owner at Sprint Planning; none is invented here.
 
 EPIC-04 feature 04.5 (optional checks on saved prompts) and EPIC-05 features 05.1 to 05.3 run alongside and belong
 to no milestone. Milestones are named MS so that they are not confused with Cost & speed's releases M1 to M3. The
-order after MS1 is the owner's (`docs/pm/change-log.md`, D-007 and Q-004).
+order after MS1 is the owner's (`docs/pm/change-log.md`): D-015 puts hvm last, so MS2 and MS6 come after MS3, MS4,
+MS5 and MS7, and the numbers do not show the order.
 
 ## 5. High-level risks
 

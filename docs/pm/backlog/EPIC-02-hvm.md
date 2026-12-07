@@ -4,7 +4,7 @@
 live install, and switches the live install with a way back that always works.
 
 **Traces to:** `docs/design/2026-12-03-hvm-design.md` (it wins over the detailed `2026-12-03-hvm-approved-plan.md`);
-the owner's decisions D-003, D-004 and D-007; charter objective 3.
+the owner's decisions D-003, D-004, D-007 and D-015 (hvm comes last); charter objective 3.
 
 **State on 2026-12-05:** R1 is built in Python (`hvm/`, `tests/hvm_tests/`, commit `0c0be57`), reviewed, and fixed,
 but the fixes were never re-checked and the release was not accepted. R0 has not run. How R1 is finished is open
@@ -41,7 +41,7 @@ round's calls (R-001 to R-008, R-033, R-034); where they differ, the code, the t
 
 | Id | Story | Value | Size | Depends on |
 |---|---|---|---|---|
-| 02.3.1 | Core crate: versions, pin files with `extends`, resolution | The first behaviour in Rust | ~5 | 01.6.3, 02.1.2 |
+| 02.3.1 | Core crate: versions, pin files with `extends`, resolution. Versions come first, as the slice that sets up how the port proves it matches its reference: test cases in a data file that both the Python and the Rust tests read (formerly 01.6.3, dropped from EPIC-01 by D-015) | The first behaviour in Rust | ~5, split | 01.6.1, 02.1.2 |
 | 02.3.2 | `which` and the shim, with the shim's time budget measured against an interleaved baseline (R1's budget: 5 ms; a tighter target for Rust is a decision for 02.1.2) | The first suite file green; `hermes` resolves without Python | ~5 | 02.3.1 |
 | 02.3.3 | `pin` and `unpin` | | ~3 | 02.3.1 |
 | 02.3.4 | `list` (installed, current, available from the version index) | | ~3 | 02.3.1 |

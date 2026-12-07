@@ -92,7 +92,8 @@ R2 isolated installs (+ dashboard list; adopts Compare's trial copies, see Order
 R4 restore points in general · R5 polish (project hooks with trust, plugin compatibility matrix, macOS pass,
 Windows design). Linux and macOS are supported; Windows is designed later.
 
-**Order (amended 2026-12-04).** R1 is finished first. Compare C1 → C3 (`2026-12-04-compare-design.md`) and
-Cost & speed M1 → M3 are then built before R2. Compare retires the Version lab and builds trial copies that
-stand on their own (own clone, own Python, own launcher, own lock folder), with a new home per run and a
-stop ladder for hung runs. R2 adopts those as its isolated installs instead of migrating the Version lab.
+**Order (amended 2026-12-04 and 2026-12-07).** hvm comes last (D-015): Compare C1 → C3
+(`2026-12-04-compare-design.md`), Cost & speed M1 → M3 and the plugin's public release come first, then R1 is
+finished. Compare retires the Version lab and builds trial copies that stand on their own (own clone, own Python,
+own launcher, own lock folder), with a new home per run and a stop ladder for hung runs. R2 adopts those as its
+isolated installs instead of migrating the Version lab.

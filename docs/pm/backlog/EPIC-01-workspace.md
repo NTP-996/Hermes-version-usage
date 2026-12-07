@@ -6,11 +6,12 @@ only where Hermes needs it and on Miniconda, Rust foundations, and CI that runs 
 
 **Traces to:** the owner's directives of 2026-12-05 (`docs/pm/change-log.md`, D-009); ADR-001; charter objective 1.
 
-**Done when:** every story below is Done and Accepted, `docs/coding-standards.md` has no "target" row left that
-this epic owns, and a fresh clone passes `pnpm run gate:push` on a machine set up from the checklist alone.
+**Done when:** every story below that is not Dropped is Done and Accepted, `docs/coding-standards.md` has no
+"target" row left that this epic owns, and a fresh clone passes `pnpm run gate:push` on a machine set up from the
+checklist alone.
 
 The order is in `TODO.md`. Ids are not order: 01.1.4, 01.3.5 and 01.7.5 were added after the approved list (R-027),
-and 01.1.5 at the owner's request (D-011).
+and 01.1.5 at the owner's request (D-011). 01.6.3 was dropped when hvm went last (D-015).
 
 **Risk to a live Hermes, for every story below:** none. They change the repository and the tools on the machine,
 never a Hermes home; a story that finds it must go near a live Hermes stops and asks the owner.
@@ -407,8 +408,8 @@ Python work follows my standard.
 
 ### 01.6.2 Decision record: crates and layers, and the functional rules for Rust
 
-**Points** 2 · **Status** Ready after Q-003 and Q-016 · **Depends on** Q-003 (the name), Q-016 ·
-**Traces to** ADR-001
+**Points** 2 · **Status** Ready after Q-016 · **Depends on** Q-016; hvm's name (Q-003) and crates wait for 02.1
+(D-015) · **Traces to** ADR-001
 
 As a developer, I want a decision record that fixes the crate layout, the layers inside each crate, the error
 types and the functional rules for Rust, so that every crate is built the same way.
@@ -455,7 +456,8 @@ that the plugin can be listed and users can trust what they run.
 
 ### 01.6.3 A first slice in Rust, proved against its Python reference
 
-**Points** 5 · **Status** New · **Depends on** 01.6.1, Q-001 · **Traces to** Q-018; EPIC-02 feature 02.2
+**Points** 5 · **Status** Dropped (2026-12-07, D-015: hvm comes last; this slice is now part of 02.3.1) ·
+**Depends on** 01.6.1, Q-001 · **Traces to** Q-018; EPIC-02 feature 02.2
 
 As a developer, I want hvm's version parsing and ordering (`hvm/core/version.py`) built in Rust, test-first, from
 test cases in a data file that both the Python and the Rust tests read, so that the way a port proves it matches
@@ -532,7 +534,7 @@ start without reading the process documents.
 
 ### 01.7.5 Bring the documents in line with the built workspace
 
-**Points** 2 · **Status** New · **Depends on** every other story of this epic · **Traces to** R-022
+**Points** 2 · **Status** New · **Depends on** every other story of this epic that is not Dropped · **Traces to** R-022
 
 As the owner, I want `CLAUDE.md`, the coding standards and ADR-001 rewritten from what was actually built, so that
 every rule says truthfully whether it is in force, and no document names a tool that is not there.
