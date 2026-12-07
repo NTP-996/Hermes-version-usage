@@ -54,7 +54,7 @@ pnpm run check                          # tsc, vitest, esbuild build
 ```
 
 All of them are the gate. After story 01.3.5, `pnpm run gate:push` runs them all. A test helper's race fails pytest
-at random until Q-024's fix is Done: R-043 says what to do. Two more commands, not gates:
+at random until story 01.3.6 is Done: R-043 says what to do. Two more commands, not gates:
 
 ```bash
 uv run pytest -q -p no:cacheprovider -rs   # lists every skipped test and why

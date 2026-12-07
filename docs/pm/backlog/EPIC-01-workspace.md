@@ -11,7 +11,7 @@ only where Hermes needs it and on Miniconda, Rust foundations, and CI that runs 
 checklist alone.
 
 The order is in `TODO.md`. Ids are not order: 01.1.4, 01.3.5 and 01.7.5 were added after the approved list (R-027),
-and 01.1.5 at the owner's request (D-011). 01.6.3 was dropped when hvm went last (D-015), and 01.1.2 and 01.2.2 when
+and 01.1.5 and 01.3.6 at the owner's request (D-011, D-019). 01.6.3 was dropped when hvm went last (D-015), and 01.1.2 and 01.2.2 when
 the sprints went (D-016).
 
 **Risk to a live Hermes, for every story below:** none. They change the repository and the tools on the machine,
@@ -78,7 +78,7 @@ block Sprint 1, so that the sprint starts from my decisions and not from proposa
 
 ### 01.1.3 Bring the trunk in order
 
-**Points** 2 · **Status** Ready after Q-015 · **Depends on** Q-015 · **Traces to**
+**Points** 2 · **Status** Ready · **Depends on** Q-015 (D-017) · **Traces to**
 RK-14; R-015
 
 As the owner, I want a decision on how and when a branch reaches `main`, so that GitHub's default branch shows the
@@ -119,7 +119,7 @@ so that we know which epics can run on it. The shells are installed and checked 
 
 ### 01.1.5 No detail of the owner's set-up in `main`'s current documents
 
-**Points** 1 · **Status** Ready after Q-020 · **Depends on** Q-020, Q-022 (01.1.3 may close it first) ·
+**Points** 1 · **Status** Ready · **Depends on** Q-020 (D-018), Q-022 (D-013) (01.1.3 may close it first) ·
 **Traces to** D-011; Q-020; `sprint-00-handoff.md`, "Final verification"; RK-02; R-041
 
 As the owner, I want GitHub's default branch to show no detail of my set-up in its current files, so that a visitor
@@ -278,6 +278,31 @@ by mistake.
 
 **First failing test:** a staged change that adds a home path with a made-up user name can be committed today.
 
+### 01.3.6 A test helper that cannot race
+
+**Points** 1 · **Status** Ready · **Depends on** none · **Traces to** Q-024, D-019; R-043, R-044
+
+As the owner, I want the test helper that tells whether a killed child process is gone to count a process that
+vanishes while it looks as gone, so that the gate fails only for a real defect, before the push hook (01.3.4) and CI
+(01.7.1) run it on every push.
+
+- Given a read of `/proc/<pid>/stat` that raises `ProcessLookupError`, as it does when the child is reaped between
+  the opening and the reading of that file, when `process_alive` (`tests/hvm_tests/unit/test_procs_adapter.py`)
+  checks that process, then it returns False and raises nothing.
+- Given a read that raises `FileNotFoundError`, or a process whose state is a zombie or dead (`Z`, `X`), when the
+  helper checks it, then it returns False, as today; given a process that still runs after its 5 s wait, then True.
+- Given any other error from the read (for example `PermissionError`), when the helper checks, then the error is
+  raised, not swallowed.
+- Given the two tests that call the helper, when the story is done, then no assertion of either has changed, so
+  hvm's tests stay the specification (Q-001); the helper's twin in `test_git_adapter.py` either becomes the one
+  helper both files use or stays as it is, and the evidence says which.
+- Given the fix, when the gates run, then every gate passes, and
+  `test_a_program_that_outlives_the_timeout_is_killed_with_its_children`, run 100 times on its own, fails in none
+  of them (it failed in 11 of 100 before, Q-024).
+
+**First failing test:** a test of `process_alive` whose read of the stat file raises `ProcessLookupError`: today the
+error escapes the helper.
+
 ### 01.3.3 On commit: fast checks of the staged files
 
 **Points** 3 · **Status** Ready after 01.3.1 and 01.3.5 · **Depends on** 01.3.1, 01.3.5 · **Traces to** ADR-001;
@@ -296,7 +321,7 @@ slowing the test-first loop.
 
 ### 01.3.4 On push: the full gate with coverage thresholds
 
-**Points** 2 · **Status** Ready after 01.3.1, 01.3.5 and Q-024 · **Depends on** 01.3.1, 01.3.5, Q-024 ·
+**Points** 2 · **Status** Ready after 01.3.1, 01.3.5 and 01.3.6 · **Depends on** 01.3.1, 01.3.5, 01.3.6 ·
 **Traces to** the owner's standard (80 %)
 
 As the owner, I want the push hook to run the full gate with a coverage floor of 80 %, so that nothing that would
@@ -476,7 +501,7 @@ its reference is set up on something small.
 
 ### 01.7.1 CI runs the push gate for every language, plus dependency audits
 
-**Points** 3 · **Status** Ready after 01.3.5 and Q-024 · **Depends on** 01.3.5, Q-023, Q-024 · **Traces to** LL-06;
+**Points** 3 · **Status** Ready after 01.3.5 and 01.3.6 · **Depends on** 01.3.5, Q-023, 01.3.6 · **Traces to** LL-06;
 RK-07
 
 As the owner, I want CI to run the same gate as the push hook, with every shell installed, and to audit the
