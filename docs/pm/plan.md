@@ -13,7 +13,7 @@ of Ready and Done, and every gate.
 | Order | The owner orders the work; the session keeps the list | `TODO.md` |
 | Build | One story at a time, test-first, reviewed, committed and pushed | git |
 | Check | The gates on every commit and push; a fresh reviewer before Done (Definition of Done) | the story's evidence, in its epic file |
-| Accept | The owner accepts work before it is merged to `main` (`checklists.md`, "Release acceptance") | the change log |
+| Accept | The owner accepts work before it is merged to `main` (`checklists.md`, "Release acceptance"); EPIC-01's stories together, before its code reaches `main` (Q-026) | the change log |
 
 | Role | Who |
 |---|---|
@@ -38,16 +38,19 @@ repository as it goes, with its script kept in git so that it can resume.
   The session goes on with independent Ready work meanwhile.
 - Always a question: adding or dropping a story; changing the criteria of a story that has started; a merge to
   `main`; publishing beyond pushing the working branch; a download not on a list the owner approved in advance
-  (D-014); a sign-in; anything that touches a live Hermes; anything irreversible or destructive; anything
-  security-sensitive; a spike result that changes an approved design.
+  (D-014); a sign-in; a paid model call; anything that touches a live Hermes; anything irreversible or
+  destructive; anything security-sensitive; a spike result that changes an approved design.
+- Anything that is not a call is a question: when in doubt, ask.
 
 ## Branches, commits and pushes
 
-- One branch per release or group of stories; `main` receives a branch only after the owner accepts it. Never push
-  to `main` directly; never force.
+- The work is committed on `hvm-r1`. Documents reach `main` by a pull request that holds documents only and that
+  the owner merges (D-017); code only after the owner accepts it ("Release acceptance"), in the way Q-026
+  settles. Never push to `main` directly; never force.
 - Commit and push at least every 30 minutes while working (D-008), each commit one topic, Conventional Commits with
   the story id as the scope once story 01.3.1 is done (for example `feat(02.3.1): …`); until then a
-  `Story: <id>` line in the message body.
+  `Story: <id>` line in the message body. A commit that only records the owner's decisions (the change log and the
+  documents they change) says `Story: none (D-…)`, and after 01.3.1 takes the scope `pm`.
 - Commits use the repository's GitHub no-reply address. Before every push, scan the changed files for personal
   details and secrets (`checklists.md`).
 

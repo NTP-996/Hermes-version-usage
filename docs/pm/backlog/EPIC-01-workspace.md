@@ -11,8 +11,8 @@ only where Hermes needs it and on Miniconda, Rust foundations, and CI that runs 
 checklist alone.
 
 The order is in `TODO.md`. Ids are not order: 01.1.4, 01.3.5 and 01.7.5 were added after the approved list (R-027),
-and 01.1.5 and 01.3.6 at the owner's request (D-011, D-019). 01.6.3 was dropped when hvm went last (D-015), and 01.1.2 and 01.2.2 when
-the sprints went (D-016).
+and 01.1.5 and 01.3.6 at the owner's request (D-011, D-019). 01.6.3 was dropped when hvm went last (D-015), and
+01.1.2 and 01.2.2 when the sprints went (D-016).
 
 **Risk to a live Hermes, for every story below:** none. They change the repository and the tools on the machine,
 never a Hermes home; a story that finds it must go near a live Hermes stops and asks the owner.
@@ -78,19 +78,25 @@ block Sprint 1, so that the sprint starts from my decisions and not from proposa
 
 ### 01.1.3 Bring the trunk in order
 
-**Points** 2 · **Status** Ready · **Depends on** Q-015 (D-017) · **Traces to**
-RK-14; R-015
+**Points** 2 · **Status** Ready · **Depends on** Q-015 (D-017) · **Traces to** Q-015, D-017; R-015, R-048
 
-As the owner, I want a decision on how and when a branch reaches `main`, so that GitHub's default branch shows the
-current project and nothing unaccepted is merged.
+As the owner, I want GitHub's default branch to show the project's current documents, so that a visitor reads how
+the project stands today, while code I have not accepted stays off `main`.
 
-- Given the options (merge the documents now and keep product code on its branch; make `hvm-r1` the default
-  branch; wait for the first accepted release), when the owner chooses, then a decision record says how branches
-  reach `main` from now on.
-- Given the choice is to merge now, when it is carried out, then `main` holds `CLAUDE.md`, `TODO.md` and
-  `docs/pm/`, by the way the owner chose (for example a pull request the owner merges), and the clone instructions
-  drop `--branch hvm-r1`.
-- Given any outcome, then the session never pushes to `main` itself.
+- Given D-017, when the story is done, then the change log records how work reaches `main` from now on: documents
+  by a pull request that holds documents only and that the owner merges; code only after the owner accepts it
+  ("Release acceptance"), in the way Q-026 settles.
+- Given a new branch from `origin/main`, when it is prepared, then it brings `CLAUDE.md`, `TODO.md` and every file
+  under `docs/` to their `hvm-r1` versions and changes nothing else: no code, no `README.md` (on `main` it keeps
+  describing `main`'s code), no `spikes/`. For its one commit this branch sets aside `CLAUDE.md`'s "commit on
+  `hvm-r1`" and R-015 (D-017).
+- Given a document that would say something false on `main` (it describes code that only `hvm-r1` has, without
+  saying so), when the branch is prepared, then that document says where the code lives, alike on both branches,
+  or the session names it to the owner before the pull request.
+- Given the branch, when it is pushed, then it passed the scan in "Before a push"; the session opens the pull
+  request, the owner reviews and merges it, and the session never pushes to `main` itself.
+- Given the merge, when it is done, then `main`'s two lab documents read as on `hvm-r1`, which closes 01.1.5, and
+  the clone instructions keep `--branch hvm-r1`, where the code and the work stay.
 
 **First failing test:** `git ls-tree origin/main -- CLAUDE.md` is empty today.
 
@@ -134,15 +140,14 @@ learns nothing about my machine from `main` while `hvm-r1` waits to reach it.
   says what hardware the old machine had, with the same wording on both branches; when it allows them, the record
   says so.
 - Given the fix, when it is made, then it is one commit on a new branch from `origin/main` that changes only the
-  documents of criteria 1 and 2 (an edit to `main`'s README conflicts with 01.1.3's merge: take `hvm-r1`'s side
-  there), its message names the kind of detail and never how to work it out, and it passed the scan in "Before
-  a push".
+  documents of criteria 1 and 2, its message names the kind of detail and never how to work it out, and it passed
+  the scan in "Before a push".
 - Given that branch, when it is pushed and merged, then the owner's yes to both is in the change log before the
   story starts: a decision that, for this one commit, sets aside `CLAUDE.md`'s "commit on `hvm-r1`" and R-015; the
   owner opens or merges the pull request, and the session never
   pushes to `main` itself.
-- Given 01.1.3 brings `hvm-r1` to `main` first, when that merge is done, then this story closes with the merge as
-  its evidence, once any hardware wording that Q-022 rules out is fixed on `hvm-r1`.
+- Given 01.1.3 brings `hvm-r1`'s documents to `main` first (D-017), when that merge is done, then this story closes
+  with the merge as its evidence, once any hardware wording that D-013 rules out is fixed on `hvm-r1`.
 - Given the owner would rather wait for 01.1.3, or keep the detail on `main`, when they say so, then that is a
   decision (D-) and the story is Dropped, with the reason.
 
@@ -435,8 +440,8 @@ Python work follows my standard.
 
 ### 01.6.2 Decision record: crates and layers, and the functional rules for Rust
 
-**Points** 2 · **Status** Ready after Q-016 · **Depends on** Q-016; hvm's name (Q-003) and crates wait for 02.1
-(D-015) · **Traces to** ADR-001
+**Points** 2 · **Status** Ready after Q-016 · **Depends on** Q-016 (hvm's own crates and their names wait for
+02.1: D-015) · **Traces to** ADR-001
 
 As a developer, I want a decision record that fixes the crate layout, the layers inside each crate, the error
 types and the functional rules for Rust, so that every crate is built the same way.
@@ -459,7 +464,8 @@ run by the same script names as the other languages, so that Rust work starts te
 - Given `rust-toolchain.toml`, `rustfmt.toml` and the workspace lints (`unsafe_code` forbidden, clippy pedantic,
   `unwrap_used` and `panic` denied), when `pnpm run gate:push` runs, then format, clippy with warnings as errors,
   tests, coverage and `cargo audit` run.
-- Given a crate from 01.6.2 with one test, when the gate runs, then the test runs; a clippy warning fails the gate.
+- Given a first crate laid out as 01.6.2's record says, with one test and no hvm code (hvm's crates wait for 02.1:
+  D-015), when the gate runs, then the test runs; a clippy warning fails the gate.
 
 **First failing test:** the crate's first test, before its code.
 

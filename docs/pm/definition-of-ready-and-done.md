@@ -59,4 +59,4 @@ A story is Done when every item is true. No partial credit.
 **For a release (a set of stories that the owner accepts together)**
 
 11. Shown to the owner (a demo or a written walk-through); the owner's acceptance is in the change log in their
-    words; only then is the branch merged to `main`.
+    words; only then is the work merged to `main` (documents: D-017; code: Q-026).

@@ -5,8 +5,8 @@ Short, in the order they are used.
 ## New machine (stories 01.1.4 and 01.1.1)
 
 The arrival of 2026-12-07 put its evidence into `docs/pm/sprints/sprint-00-handoff.md`, "On the new machine"
-(R-037). On a later machine, the evidence goes under a story the owner adds, in its epic file: 01.1.4 and 01.1.1
-are Done.
+(R-037). On a later machine, the session first asks the owner to add a story for the arrival, before anything is
+installed (01.1.4 and 01.1.1 are Done), and records the evidence under that story in its epic file.
 
 **The owner, before the session** (a session cannot or must not do these):
 
@@ -158,7 +158,8 @@ skip.
 ## Session end
 
 1. `TODO.md`'s "Now" says what is in progress, what comes next and what blocks it.
-2. Every decision, call and question of the session is in `docs/pm/change-log.md`.
+2. Every decision, call and question of the session is in `docs/pm/change-log.md`, and the session's last message
+   to the owner names each new call (R-) and question (Q-).
 3. `TODO.md` updated if the order changed; each story's status and evidence updated in its epic file.
 4. Committed and pushed: `git status` clean and nothing unpushed.
 
@@ -167,7 +168,8 @@ skip.
 1. Every story of the release is Done.
 2. The release's acceptance tests (from its design and plan) pass on a fresh clone.
 3. Shown to the owner; the owner's acceptance is in the change log in their own words.
-4. Only then merged to `main` (how: Q-015), tagged, and noted in the changelog (once story 01.7.2 adds one).
+4. Only then merged to `main` (documents: D-017; code: Q-026), tagged, and noted in the changelog (once story
+   01.7.2 adds one).
 
 ## Working near a live Hermes
 

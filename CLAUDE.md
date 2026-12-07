@@ -21,8 +21,9 @@ another machine, the "New machine" checklist comes first.
 ## The gate
 
 No code before a Ready story (`docs/pm/definition-of-ready-and-done.md`). Every change belongs to a user story
-under a feature and an epic (`docs/pm/backlog/`). A change of scope goes into `docs/pm/change-log.md` first. A
-decision that belongs to the owner becomes a question there (Q-), never a guess.
+under a feature and an epic (`docs/pm/backlog/`), except a commit that only records the owner's decisions
+(`Story: none (D-…)`). A change of scope goes into `docs/pm/change-log.md` first. A decision that belongs to the
+owner becomes a question there (Q-), never a guess.
 
 ## Standards
 
@@ -74,7 +75,8 @@ TypeScript coverage is not measured until story 01.4.4.
 - Commit with the repository's GitHub no-reply address (`git config user.email` ends in
   `users.noreply.github.com`) and the GitHub account name as author name; commit dates keep the machine's UTC
   offset (D-012).
-- Until story 01.1.3 settles the trunk, commit on `hvm-r1`.
+- Commit on `hvm-r1`. Documents reach `main` by documents-only pull requests the owner merges (D-017); how code
+  reaches it waits for Q-026.
 - Record every decision, call and question in `docs/pm/change-log.md` the same day.
 - Before every push, the "Before a push" checklist: the repository is public.
 
