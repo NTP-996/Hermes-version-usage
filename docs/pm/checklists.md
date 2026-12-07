@@ -5,7 +5,8 @@ Short, in the order they are used. Each box is checked in the sprint file's note
 ## New machine (stories 01.1.4 and 01.1.1)
 
 Before the first Sprint Planning (R-037). The evidence goes into `docs/pm/sprints/sprint-00-handoff.md`: its story
-table, its Daily Scrum notes and the section "On the new machine".
+table, its Daily Scrum notes and the section "On the new machine". On a later machine, the evidence goes into the
+current sprint file, under a story the owner adds: 01.1.4 and 01.1.1 are Done.
 
 **The owner, before the session** (a session cannot or must not do these):
 
@@ -108,9 +109,9 @@ skip.
 2. `git status --short`; `git log --oneline origin/$(git branch --show-current)..HEAD` (anything left unpushed?);
    `git config user.email` ends in `users.noreply.github.com`.
 3. Daily Scrum note (start) in the sprint file: what is next, what blocks it.
-4. Take the top Ready story of the Sprint Backlog. If none is Ready, refine it (a call, `plan.md`) or ask the
-   owner. Before the first Sprint Planning the Sprint Backlog is Sprint 00's story table: do 01.1.4 and 01.1.1,
-   then ask the owner for Sprint Planning (01.1.2).
+4. Take the top Ready story of the Sprint Backlog. If none is Ready, refine it (a call, `plan.md`) or ask the owner.
+   Before the first Sprint Planning the Sprint Backlog is Sprint 00's story table, which is Done: ask the owner for
+   Sprint Planning (01.1.2).
 
 ## Before code (the gate)
 

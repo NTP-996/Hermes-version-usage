@@ -4,10 +4,10 @@ A Hermes plugin that shows which model and Hermes version serve a user best, mea
 setup (Compare, Cost & speed, tokens by version), and hvm, a version manager for Hermes. **The repository is
 public.**
 
-**Phase (2026-12-05):** all product work is paused. Next is EPIC-01, the workspace refactor. Sprint 1 is not
-planned yet. A new session on a new machine starts with: *"Read CLAUDE.md and TODO.md, then do stories 01.1.4 and
-01.1.1."* Those two follow the "New machine" checklist and close Sprint 00; the first Sprint Planning (01.1.2) comes
-after them, with the owner.
+**Phase (2026-12-07):** all product work is paused. Next is EPIC-01, the workspace refactor. Sprint 00 is closed
+(`docs/pm/sprints/sprint-00-handoff.md`); Sprint 1 is not planned yet. The next session starts with: *"Read CLAUDE.md
+and TODO.md, then ask the owner for the first Sprint Planning (01.1.2)."* On yet another machine, the "New machine"
+checklist comes first.
 
 ## Start here, every session
 

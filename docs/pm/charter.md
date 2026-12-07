@@ -62,7 +62,7 @@ Targets are set by the owner at Sprint Planning; none is invented here.
 
 | Milestone | Done when | Target | Actual |
 |---|---|---|---|
-| MS0 Hand-off | The repository alone lets a new session continue (`docs/pm/sprints/sprint-00-handoff.md`) | 2026-12-05 for the documents; the arrival on the new machine closes it (R-037) | |
+| MS0 Hand-off | The repository alone lets a new session continue (`docs/pm/sprints/sprint-00-handoff.md`) | 2026-12-05 for the documents; the arrival on the new machine closes it (R-037) | 2026-12-07: Sprint 00 closed on the new machine; the owner reviews it at 01.1.2 |
 | MS1 Workspace ready | EPIC-01 done | | |
 | MS2 hvm R1 accepted | EPIC-02 features 02.1 to 02.4 | | |
 | MS3 Compare C1 accepted | EPIC-03 features 03.1 to 03.7 (D-006 puts models behind a sign-in in C1) | | |

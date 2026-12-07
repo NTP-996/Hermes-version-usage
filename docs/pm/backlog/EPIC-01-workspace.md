@@ -23,8 +23,9 @@ download not in it is asked for on its own.
 
 ### 01.1.1 Set the machine up from the checklist and get every check green
 
-**Points** 2 · **Status** In sprint (Sprint 00) · **Depends on** Q-023 (it runs after 01.1.4: `TODO.md`) ·
-**Traces to** charter objective 1; `docs/pm/checklists.md`; R-037
+**Points** 2 · **Status** Done (2026-12-07; `fd67bee`, `4a93637`, `5132de8`, `1d4a371`, `858216e` and the commits that
+close Sprint 00) · **Depends on** Q-023 (it ran after 01.1.4) · **Traces to** charter objective 1;
+`docs/pm/checklists.md`; R-037
 
 As the owner, I want a fresh clone on the new machine to pass every check by following the checklist alone, so
 that I know git carried everything the project needs.
@@ -49,7 +50,7 @@ that I know git carried everything the project needs.
 
 ### 01.1.2 First Sprint Planning
 
-**Points** 1 · **Status** Ready after 01.1.1 and 01.1.4 (needs the owner) · **Depends on** 01.1.1, 01.1.4 ·
+**Points** 1 · **Status** Ready (needs the owner) · **Depends on** 01.1.1, 01.1.4 ·
 **Traces to** `docs/pm/plan.md`, "Scrum" and "Sign-offs"
 
 As the owner, I want to sign the charter, set the sprint length, order the backlog and answer the questions that
@@ -93,8 +94,8 @@ current project and nothing unaccepted is merged.
 
 ### 01.1.4 Record the machine's facts
 
-**Points** 1 · **Status** In sprint (Sprint 00) · **Depends on** none · **Traces to** Q-019, Q-022; RK-08; R-036,
-R-037
+**Points** 1 · **Status** Done (2026-12-07; `fd67bee`, `13c3734`, `858216e` and the commits that close Sprint 00) ·
+**Depends on** none · **Traces to** Q-019, Q-022; RK-08; R-036, R-037
 
 As the owner, I want the new machine's facts written down (OS, KVM, bubblewrap, whether a live Hermes runs there),
 so that we know which epics can run on it. The shells are installed and checked in 01.1.1.

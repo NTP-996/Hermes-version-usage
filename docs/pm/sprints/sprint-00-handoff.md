@@ -7,14 +7,15 @@ alone.
 **Plan:** approved by the owner on 2026-12-05 (D-010), copied to `docs/handoff/2026-12-05/handoff-plan.md`.
 **Scope rule:** documents only; no product code, no refactor (the owner: "no need to do the refactor inmedatly, just
 put it in todo list, or backlog").
+**Closed:** 2026-12-07 (2026-W50), on the new machine, when stories 01.1.4 and 01.1.1 were Done.
 
 ## Sprint Backlog
 
 | Item | Points | Status | Evidence |
 |---|---|---|---|
 | The hand-off plan (D-010), steps 1 to 6 | | Done on the old machine; step 6 was the hand-over message to the owner | "Work done", "Verification" |
-| 01.1.4 Record the machine's facts | 1 | In progress (2026-12-07): the facts are recorded; Done after the fresh agents' privacy read and check, the gates' last run and the push | "On the new machine" |
-| 01.1.1 Set the machine up from the checklist and get every check green | 2 | In progress (2026-12-07): every gate passes; Done after the fresh agents' check, the gates' last run and the push | "On the new machine" |
+| 01.1.4 Record the machine's facts | 1 | Done (2026-12-07): `fd67bee`, `13c3734`, `858216e` and the commits that close the sprint | "On the new machine" |
+| 01.1.1 Set the machine up from the checklist and get every check green | 2 | Done (2026-12-07): `fd67bee`, `4a93637`, `5132de8`, `1d4a371`, `858216e` and the commits that close the sprint | "On the new machine" |
 
 Sprint 00 closes when both stories are Done. The first Sprint Planning (01.1.2) follows, with the owner.
 
@@ -44,7 +45,7 @@ up in "Work done"; each session on the new machine adds its notes here.
 | Date | Start: next, and what blocks it | End: done (commits); next; blocked |
 |---|---|---|
 | 2026-12-05, old machine | Fix what the re-check of the cold-start fixes found, then what the final check, the two checks after it and the final verification found; then the hand-over, and the owner's last request; nothing blocks it | Done (rows 5a to 6); next: 01.1.4 and 01.1.1 on the new machine; blocked: the downloads wait for Q-023 |
-| 2026-12-07, new machine | Step 1 of "New machine" (the clone and the identity), then 01.1.4 and 01.1.1; blocked by the owner's answers to Q-021, Q-022 and Q-023 and by the owner's answer on the live Hermes, asked at the start and answered at once | Written at the session's end |
+| 2026-12-07, new machine | Step 1 of "New machine" (the clone and the identity), then 01.1.4 and 01.1.1; blocked by the owner's answers to Q-021, Q-022 and Q-023 and by the owner's answer on the live Hermes, asked at the start and answered at once | Done: the identity and the owner's answers (`fd67bee`); pnpm's pin (`4a93637`); the race, Q-024 (`5132de8`); 01.1.4's record, with Q-025 (`13c3734`); 01.1.1's record (`1d4a371`); corrections after the review (`858216e`); the close. Next: the first Sprint Planning (01.1.2), with the owner. Blocked: nothing; Q-024 and Q-025 wait for the owner, Q-024 before 01.3.4 and 01.7.1 |
 
 ## Differences from the approved plan
 
@@ -72,8 +73,9 @@ up in "Work done"; each session on the new machine adds its notes here.
 | 2026-12-05 | The first cold-start review stopped in all seven agents on a usage limit; nothing was saved | Run again with four readers that wrote their findings to files as they went; the session ran the set-up and the id checks itself | RK-01 |
 | 2026-12-05 | The cold-start review's privacy reader found more personal details in pushed files, and the re-check found one more detail of the old machine | Fixed in `42304ec` and `da8f15d`; the public history keeps the old wording, and two fix messages point to it (Q-020) | RK-02 |
 | 2026-12-05 | On the fresh clones, `pnpm install --frozen-lockfile --offline` failed for one locked package. The final verification found why: the clones sat on a different filesystem from pnpm's package store, and pnpm keeps one store per filesystem, so it found an empty store; the package is in the existing store | Not downloaded (a download needs the owner's yes). `pnpm run check` passes on the working tree; in a clone it is unverified. On the new machine the install runs online, after the owner's yes ("New machine", step 4) | RK-07 |
-| 2026-12-07 | A race in a test helper failed pytest at random on the new machine (`ProcessLookupError` in `process_alive`, Q-024): in 2 of the day's first 11 full runs of the suite, both times in `test_a_program_that_outlives_the_timeout_is_killed_with_its_children`, and in 11 of 100 runs of that test alone. One more full run failed in a test whose output was not kept, so it could not be investigated | Not fixed: no Ready story covers it, and adding one is the owner's call (Q-024). Each failing run was followed by full runs that passed. From then on R-043: every gate run's output is kept in `.local/gate-logs/`, and any other failure stops the work | RK-15 |
+| 2026-12-07 | A race in a test helper failed pytest at random on the new machine (`ProcessLookupError` in `process_alive`, Q-024): in 2 of the day's 16 full runs of the suite, both times in `test_a_program_that_outlives_the_timeout_is_killed_with_its_children`, and in 11 of 100 runs of that test alone. One more full run failed in a test whose output was not kept, so it could not be investigated | Not fixed: no Ready story covers it, and adding one is the owner's call (Q-024). Each failing run was followed by full runs that passed. From then on R-043: every gate run's output is kept in `.local/gate-logs/`, and any other failure stops the work | RK-15, RK-07 |
 | 2026-12-07 | bubblewrap cannot start a sandbox on the new machine (01.1.4) | Recorded what it blocks (03.9.1, and 03.4.1 if it runs inside the sandbox); nothing was worked around; the owner decides (Q-025) | RK-08 |
+| 2026-12-07 | Two pushes came late: the one after 15:34 at 16:09, 35 minutes later, and the close, more than 30 minutes after 16:09; D-008 asks for one at least every 30 minutes | Each time, the independent privacy reads' findings on the machine's facts were fixed first, as "Before a push" requires (the response to RK-02): at 16:09 the commits without machine facts went out as soon as they were fixed, and the close waited for three rounds of reads | RK-13 |
 
 ## Verification
 
@@ -210,45 +212,73 @@ sizes and times of the files hvm could write (startup files, the hermes launcher
 checkout's repository data, read-only, at the start and end of every test run, as "Working near a live Hermes" (item 2)
 allows; the tripwire itself reads no file's contents.
 
-- Commit identity (step 1): name, and the no-reply address: the GitHub account name and the GitHub no-reply address
-  the earlier commits use, set in the repository's own git config, which overrides the machine's global identity
-  (D-012). Every commit of the day carries them, from `fd67bee` on, with the machine's UTC offset in their dates.
-- Test counts, and each skip with its reason (`pytest -rs`), in the session's own words: 2,659 passed and 6
-  skipped, the same counts as on the old machine, on Python 3.14.9 (uv's choice: nothing pins the exact version
-  until 01.5.2). The 6 skips are the fish, elvish and pwsh cases of
-  `test_the_block_run_by_its_shell_exports_hvm_home_and_puts_its_bin_first` (`tests/hvm_tests/unit/test_shells.py`),
-  two per shell: each runs the block hvm writes into that shell's startup file in the shell itself, with the default
-  and with an unusual hvm home, and skips because the shell is not installed (optional in the table "Downloads").
-  The test of hvm's message to an older Python ran (no skip). The other gates: ruff (all checks passed), the
-  format check (81 files), mypy (100 source files, no issues) and `pnpm run check` (tsc, 46 vitest tests, the
-  build). Python line coverage: 95 % (3,308 statements, 181 missed), as on 2026-12-05. A test helper's race fails
-  pytest at random (the tally: Impediments; Q-024); every gate's last run passed.
-- The run with `HVM_REQUIRE_ALL_SHELLS=1` (dash, bash, zsh and busybox present): the first run had 1 failure, the
-  race of Q-024, in a test of hvm's process runner that does not depend on which shells are installed (2,658
-  passed, 6 skipped); run again, 2,659 passed and 6 skipped.
-  dash, bash, zsh and busybox are present, so the shim contract tests ran and passed; fish, elvish and pwsh appear
-  only in the skip list.
+- Commit identity (step 1): name, and the no-reply address: the GitHub account name and the GitHub no-reply address the
+  earlier commits use, set in the repository's own git config, which overrides the machine's global identity (D-012).
+  Every commit of the day carries them, from `fd67bee` on, with the machine's UTC offset in their dates.
+- Test counts, and each skip with its reason (`pytest -rs`), in the session's own words: 2,659 passed and 6 skipped, the
+  same counts as on the old machine, on Python 3.14.9 (uv's choice: nothing pins the exact version until 01.5.2). The 6
+  skips are the fish, elvish and pwsh cases of `test_the_block_run_by_its_shell_exports_hvm_home_and_puts_its_bin_first`
+  (`tests/hvm_tests/unit/test_shells.py`), two per shell: each runs the block hvm writes into that shell's startup file
+  in the shell itself, with the default and with an unusual hvm home, and skips because the shell is not installed
+  (optional in the table "Downloads"). The test of hvm's message to an older Python ran (no skip). The other gates: ruff
+  (all checks passed), the format check (81 files), mypy (100 source files, no issues) and `pnpm run check` (tsc, 46
+  vitest tests, the build). Python line coverage: 95 % (3,308 statements, 181 missed), as on 2026-12-05. A test helper's
+  race fails pytest at random (the tally: Impediments; Q-024); every gate's last run passed.
+- The run with `HVM_REQUIRE_ALL_SHELLS=1` (dash, bash, zsh and busybox present): the first run had 1 failure, the race
+  of Q-024, in a test of hvm's process runner that does not depend on which shells are installed (2,658 passed, 6
+  skipped); run again, 2,659 passed and 6 skipped. dash, bash, zsh and busybox are present, so the shim contract tests
+  ran and passed; fish, elvish and pwsh appear only in the skip list.
 - Checklist steps that did not work as written, and their fixes: Volta follows the pnpm pin only with
   `VOLTA_FEATURE_PNPM=1`, and no command set it; with it exported, `pnpm --version` printed the pin. `CLAUDE.md`'s
   commands, the README and the checklist's step 4 now export it (`4a93637`, R-042). Step 4 also said that pnpm's install
   had never worked on a fresh clone, and uv's only offline: both worked online here, and the note is gone (`4a93637`).
-  Everything else worked as written: the owner's steps A to C were done before the session; in step 3 the session told
-  the owner what the table would still download here, with sizes, and under D-014 it installed what the arrival still
-  needed from the table, the superpowers plugin among it, at Claude Code's default scope (user, R-047); pnpm warned that
-  it ignored esbuild's install scripts, and the build passed regardless; the build left the tracked files unchanged.
+  Step 2 checked bubblewrap by its version alone, which cannot tell whether a sandbox starts: step 2 now also starts a
+  minimal one (`858216e`). Everything else worked as written: the owner's steps A to C were done before the session; in
+  step 3 the session told the owner what the table would still download here, with sizes, and under D-014 it installed
+  what the arrival still needed from the table, the superpowers plugin among it, at Claude Code's default scope (user,
+  R-047); pnpm warned that it ignored esbuild's install scripts, and the build passed regardless; the build left the
+  tracked files unchanged.
 - Each failure case in the criteria of 01.1.4 and 01.1.1 (Definition of Done, item 2): what was done, or that it
   did not happen:
   - 01.1.4, a fact that blocks work or cannot be read (no KVM, not Linux, the owner unsure about a live Hermes):
     happened once. bubblewrap cannot start a sandbox here: the table names what that blocks (03.9.1, and 03.4.1 if
     it runs in the sandbox), nothing was worked around, and Q-025 asks the owner. Every other fact was read and
     blocks nothing, and the owner answered the question on the live Hermes.
-  - 01.1.1, a step that does not work as written: happened once (pnpm, above); the checklist was corrected in the
-    same story. Step 4's pytest gate also failed at random, which is no fault of the checklist (Q-024, R-043).
+  - 01.1.1, a step that does not work as written: happened twice (pnpm's pin and step 2's bubblewrap check, above); the
+    checklist was corrected in the same story. Step 4's pytest gate also failed at random, which is no fault of the
+    checklist (Q-024, R-043).
   - 01.1.1, the machine is not Linux: did not happen.
   - 01.1.1, `HVM_REQUIRE_ALL_SHELLS=1` with dash, bash, zsh or busybox missing: did not happen; all four are
     present.
-- The scan before each push, and the fresh agent's privacy read of 01.1.4's record:
-- The fresh agent's check of each story against its criteria (Definition of Done, item 6):
+- The scan before each push, and the fresh agent's privacy read of 01.1.4's record: the session ran its scan (the list
+  of "Before a push", item 1, as patterns kept in `.local/`, tried first on planted strings) before each push, with
+  every commit in the agreed identity: `fd67bee` at 15:34; `4a93637` and `5132de8` at 16:09; the close later
+  (Impediments). From round 2 on it also reads each commit's own lines, not only the whole range's. Every scan's matches
+  were judged by hand, and none was a leak; the close's scan ran on the final commits just before their push. Round 1:
+  two fresh agents read every added line and commit message of the first versions of the day's first five commits, one
+  without the raw facts and one against them: no high or medium finding; three wordings that hinted at the machine's
+  set-up were made neutral in the commits themselves, which were rebuilt locally before their first push, and the scan's
+  gaps were closed. Round 2: two more fresh agents read the rebuilt commits and found that the new wording on bubblewrap
+  said more about the machine than what the fact blocks (one high, one medium) and that this line claimed round 1 had
+  read text written after it (high); the wording now says only what the fact blocks, the commits were rebuilt again, and
+  this line was rewritten. Round 3: two more fresh agents read the commits rebuilt after round 2, and a third checked
+  that round 2's findings were fixed. They found two lines of this record that still said more about the machine than
+  its facts allow (rated high), and smaller points of the same kind; all were fixed in the commits before their first
+  push, by removal or in the reviewers' own words, and those last fixes were not read again by a fresh reader. The scan
+  holds no names of the owner's other projects or of the similar projects, which only the owner knows.
+- The fresh agent's check of each story against its criteria (Definition of Done, item 6): in round 1, one fresh agent
+  each checked 01.1.4 and 01.1.1 against their criteria and the Definition of Done, and a third the consistency of every
+  changed document; the 01.1.1 checker ran every gate again (pytest failed once in the race and passed when run again,
+  R-043). With the two privacy readers they found 1 high, 10 medium and 49 low findings, many of them the same: among
+  them a false line in this record (that the race's test starts no shell), a bubblewrap row that claimed what had not
+  been checked (checked now: no sandbox starts; Q-025, R-046), the race's second caller and the fixed twin of its helper
+  (Q-024, R-043, R-044), and the README's pnpm commands (R-042). In round 2, one fresh agent judged every round-1
+  finding against the rebuilt commits (most fixed, seven only in part) and, with the two privacy readers, found 4 high,
+  5 medium and 20 low findings more: among them that this record named a file of dispositions that did not exist, that
+  step 2 still checked bubblewrap by its version alone, and that "Session start" and 01.1.2's status still sent a
+  session back to the arrival. Every high and medium finding of the three rounds is fixed; each low one is fixed or left
+  with its reason. Each finding, and what was done about it, is in the git-ignored `.local/reviews/2026-12-07/`
+  (`dispositions.md`), because the findings quote private values.
 
 ## Review and retrospective
 

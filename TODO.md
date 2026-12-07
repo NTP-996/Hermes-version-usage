@@ -3,17 +3,11 @@
 This file holds the order and nothing else. What a story is: `docs/pm/backlog/`. What a question asks and what is
 recommended: `docs/pm/change-log.md`. Updated at every Sprint Planning and whenever the order changes.
 
-## Now: the arrival on the new machine (closes Sprint 00, R-037)
+## Now: the first Sprint Planning (story 01.1.2), with the owner
 
-Follow "New machine" in `docs/pm/checklists.md`: the owner's steps A to C come first, then the session's steps, in
-which the owner installs the system packages (step 4).
-
-1. Check the clone and set the commit identity (D-012).
-2. Story 01.1.4: record the machine's facts (what may be published: D-013). Ask the owner whether a live Hermes
-   runs there.
-3. Story 01.1.1: install from the table "Downloads" (approved once: D-014) and get every check green.
-4. Both record their evidence in `docs/pm/sprints/sprint-00-handoff.md`. Then ask the owner for the first Sprint
-   Planning (story 01.1.2), where Q-019 is answered from 01.1.4's record.
+Ask the owner for the first Sprint Planning (01.1.2): Sprint 00 is closed (`docs/pm/sprints/sprint-00-handoff.md`). It
+starts from the proposal below, shows the arrival's record and every call not yet shown, and answers Q-019 from 01.1.4's
+record, Q-024 (a test helper's race) and the other questions listed for it under "Waiting for the owner".
 
 ## Then: Sprint 1
 
