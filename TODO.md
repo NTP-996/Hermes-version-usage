@@ -9,15 +9,13 @@ up, and independent Ready work goes on meanwhile.
 
 ## Now
 
-01.1.3: the documents pull request waits for the owner, who opens it from
-https://github.com/NTP-996/Hermes-version-usage/pull/new/documents-to-main and merges it (D-022); its
-merge also closes 01.1.5 (D-018).
+01.3.5, one script name per check over today's tools (Ready). 01.1.3 and 01.1.5 are Accepted: the documents are
+on `main` (D-023).
 
 ## Next: EPIC-01, in order
 
-01.1.3 · 01.1.5 (it closes with 01.1.3's merge: R-048) · 01.3.5 · 01.2.1 · 01.3.1
-· 01.3.2 · 01.7.1 · 01.5.1 · 01.4.1 · 01.4.2 · 01.4.3 · 01.4.4 · 01.3.3 · 01.3.4 · 01.2.3 · 01.2.4 · 01.6.4
-· 01.6.2 · 01.5.2 · 01.6.1 · 01.7.3 · 01.7.2 · 01.7.4 · 01.7.5
+01.3.5 · 01.2.1 · 01.3.1 · 01.3.2 · 01.7.1 · 01.5.1 · 01.4.1 · 01.4.2 · 01.4.3 · 01.4.4 · 01.3.3 · 01.3.4 · 01.2.3 ·
+01.2.4 · 01.6.4 · 01.6.2 · 01.5.2 · 01.6.1 · 01.7.3 · 01.7.2 · 01.7.4 · 01.7.5
 
 **Read-only work that can run alongside, if the owner wants it:** 03.1.1 (finish the Compare design review) and
 03.2.1 (finish the Hermes facts) need the owner's yes to download Hermes' source, and their workflows split into runs

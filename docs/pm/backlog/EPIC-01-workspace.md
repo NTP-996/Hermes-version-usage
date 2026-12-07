@@ -81,9 +81,8 @@ block Sprint 1, so that the sprint starts from my decisions and not from proposa
 
 ### 01.1.3 Bring the trunk in order
 
-**Points** 2 · **Status** In progress (2026-12-07; the pull request waits for the owner) · **Depends on** Q-015
-(D-017) · **Traces to** Q-015, D-017,
-D-022; R-015, R-048, R-050, R-051
+**Points** 2 · **Status** Accepted (2026-12-07; `ade92b7`, merged by the owner as `dec19bd`, pull request #2: D-023) ·
+**Depends on** Q-015 (D-017) · **Traces to** Q-015, D-017, D-022; R-015, R-048, R-050, R-051
 
 As the owner, I want GitHub's default branch to show the project's current documents, so that a visitor reads how
 the project stands today, while code I have not accepted stays off `main`.
@@ -107,7 +106,7 @@ the project stands today, while code I have not accepted stays off `main`.
 
 **First failing test:** `git ls-tree origin/main -- CLAUDE.md` is empty today.
 
-**Evidence so far** (2026-12-07; logs in the git-ignored `.local/gate-logs/2026-12-07/01.1.3/`):
+**Evidence** (2026-12-07; logs in the git-ignored `.local/gate-logs/2026-12-07/01.1.3/`):
 
 - First failing test: `git ls-tree origin/main -- CLAUDE.md` printed nothing before the branch was made.
 - Criterion 1: D-017 and R-049 record how work reaches `main`; `plan.md`, "Branches, commits and pushes", says
@@ -122,7 +121,10 @@ the project stands today, while code I have not accepted stays off `main`.
   `hvm-r1`, word for word in the same file: no new detail. Every commit has the agreed identity. `main`'s own
   checks passed on the branch with no download (R-051): ruff, mypy, pytest (58 passed), `pnpm run check`. The
   owner opens the pull request (D-022). The session never pushed to `main`.
-- Not yet: criterion 5, after the owner's merge.
+- - Criterion 5: the owner merged pull request #2 as `dec19bd`. `main`'s tree is `ade92b7`'s, its two lab documents read
+  as on `hvm-r1`, and its clone instruction keeps `--branch hvm-r1`; this closes 01.1.5. A pull request from `hvm-r1`
+  itself (#1), which would have brought hvm's code and `spikes/` to `main`, was closed without merging. Definition of
+  Done, item 6: the owner reviewed and merged the work.
 - A slip on the way: `940fdc5` was pushed before its scan's matches were judged, because the scan's output went
   through a pipe, which hid its exit status. Judged right after the push: its two matches were lines already
   public in the same files (the rehearsal guest's image), so no new detail was published (R-052).
@@ -152,7 +154,8 @@ so that we know which epics can run on it. The shells are installed and checked 
 
 ### 01.1.5 No detail of the owner's set-up in `main`'s current documents
 
-**Points** 1 · **Status** Ready · **Depends on** Q-020 (D-018), Q-022 (D-013) (01.1.3 may close it first) ·
+**Points** 1 · **Status** Accepted (2026-12-07: closed by 01.1.3's merge, `dec19bd`) · **Depends on** Q-020
+(D-018), Q-022 (D-013) ·
 **Traces to** D-011; Q-020; `sprint-00-handoff.md`, "Final verification"; RK-02; R-041
 
 As the owner, I want GitHub's default branch to show no detail of my set-up in its current files, so that a visitor
@@ -180,6 +183,11 @@ learns nothing about my machine from `main` while `hvm-r1` waits to reach it.
 
 **First failing test:** the places that `9913b85` and `9764148` reworded on `hvm-r1` read differently on
 `origin/main` today (three places in two files).
+
+**Evidence** (2026-12-07): closed by 01.1.3's merge (`dec19bd`), as its fifth criterion allows. The two lab documents
+now read the same on both branches, word for word (their `git diff` between `origin/main` and `hvm-r1` is empty), so the
+first failing test passes. The hardware wording D-013 rules out was removed on `hvm-r1` first (`940fdc5`, R-050), and
+none is left on either branch, `main`'s README included (D-022). The owner merged the pull request (D-023).
 
 ## Feature 01.2: The way of working in the workspace
 
