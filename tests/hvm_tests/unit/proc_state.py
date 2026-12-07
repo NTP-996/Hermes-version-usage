@@ -2,23 +2,35 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
 from time import monotonic, sleep
 
 
-def process_alive(pid: int) -> bool:
+def read_stat(pid: int) -> str:
+    """The contents of `pid`'s stat file."""
+    return Path(f"/proc/{pid}/stat").read_text()
+
+
+def process_alive(
+    pid: int,
+    *,
+    read: Callable[[int], str] = read_stat,
+    clock: Callable[[], float] = monotonic,
+    pause: Callable[[float], None] = sleep,
+) -> bool:
     """Whether `pid` still runs; waits up to 5 s for a killed process to be gone or a zombie.
 
     A process can vanish between the opening and the reading of its stat file; the read then
     raises `ProcessLookupError` rather than `FileNotFoundError`, and the process counts as gone.
     """
-    deadline = monotonic() + 5
-    while monotonic() < deadline:
+    deadline = clock() + 5
+    while clock() < deadline:
         try:
-            state = Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[0]
+            state = read(pid).rsplit(")", 1)[1].split()[0]
         except (FileNotFoundError, ProcessLookupError):
             return False
         if state in ("Z", "X"):
             return False
-        sleep(0.05)
+        pause(0.05)
     return True
