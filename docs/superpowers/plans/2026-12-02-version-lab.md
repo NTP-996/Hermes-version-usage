@@ -1,10 +1,17 @@
 # Version Lab Implementation Plan
 
+> **Status (2026-12-05): done; do not execute.** The Version lab was built from this plan before the repository's first
+> commit (`93de774` holds it) and works today. Since `89c7d8c` its runs start with an allow-list environment on
+> `hvm-r1`; on `main` they still inherit the dashboard's environment, keys included, until Q-026 settles how code
+> reaches `main`. Compare replaces it: the lab is retired in the backlog's EPIC-05, feature 05.3. Beyond the worktree
+> records this plan allows, `lab-install.sh` also fetches each version's tag into the live checkout, and `lab-remove.sh`
+> leaves the tags (their code: `scripts/lab-install.sh`, `scripts/lab-remove.sh`).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Install Hermes v0.23.4/v0.23.5/v0.23.6 side by side in isolated folders and let the dashboard run the same test prompts on each and compare their tokens.
 
-**Architecture:** `~/.hermes-lab/<version>/` holds a code folder (git worktree; v0.23.4 reuses the live checkout), an isolated `HERMES_HOME` and a launcher. A detached runner process runs the test suite through that launcher. The `version-usage` plugin gains `GET /lab` + `POST /lab/run` and a "Version lab" section in its panel; results are read read-only from each lab home's `state.db`.
+**Architecture:** `~/.hermes-lab/<version>/` holds a code folder (a git worktree of the live checkout at the version's tag), an isolated `HERMES_HOME` and a launcher. A detached runner process runs the test suite through that launcher. The `version-usage` plugin gains `GET /lab` + `POST /lab/run` and a "Version lab" section in its panel; results are read read-only from each lab home's `state.db`.
 
 **Tech Stack:** bash, Python 3.12+ (pure modules, pytest), FastAPI route in the plugin, TypeScript/React panel (vitest, esbuild).
 
@@ -33,7 +40,7 @@
 
 **Files:** Create `scripts/lab-install.sh`, `scripts/lab-remove.sh`, `lab/config.yaml` (minimal home config), `lab/fixtures/` (test files).
 
-- [ ] Write `lab-install.sh`: for v0.23.5/v0.23.6 `git -C ~/.hermes/hermes-agent worktree add --detach ~/.hermes-lab/<v>/code <v>`; launcher = live `.hermes/bin/hermes` with the root path replaced; homes from `lab/config.yaml`; `<v>/hermes` wrapper exporting `HERMES_HOME`; fixtures copied to `~/.hermes-lab/fixtures`.
+- [ ] Write `lab-install.sh`: for every version, `git -C ~/.hermes/hermes-agent worktree add --detach ~/.hermes-lab/<v>/code <v>`; launcher = live `.hermes/bin/hermes` with the root path replaced; homes from `lab/config.yaml`; `<v>/hermes` wrapper exporting `HERMES_HOME`; fixtures copied to `~/.hermes-lab/fixtures`.
 - [ ] Run it; verify: `~/.hermes-lab/<v>/hermes --version` prints each version; `git -C ~/.hermes/hermes-agent status --short` empty; `~/.local/bin/hermes` unchanged (md5); `~/.hermes/config.yaml` unchanged (md5).
 - [ ] Smoke: one `plain` one-shot per version succeeds; its session lands in the lab home's `state.db`, not in `~/.hermes/state.db`; no lab gateway left running afterwards (idle exit).
 

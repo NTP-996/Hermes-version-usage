@@ -1,0 +1,139 @@
+# hermes-version-usage: standing orders
+
+A Hermes plugin that shows which model and Hermes version serve a user best, measured on their own prompts and
+setup (Compare, Cost & speed, tokens by version), and hvm, a version manager for Hermes. **The repository is
+public.**
+
+**Phase (2026-12-07):** all product work is paused. Next is EPIC-01, the workspace refactor. There are no sprints
+(D-016): the work follows the WBS in `docs/pm/backlog/`, one story at a time in the order of `TODO.md`. The next
+session starts with: *"Read CLAUDE.md and TODO.md, then take the story that TODO.md names under Now."* On yet
+another machine, the "New machine" checklist comes first.
+
+## Start here, every session
+
+1. Work from the repository root of a checkout of `hvm-r1`: the work, the gate and all the current code (hvm's
+   included) live there, and `main` gets code only as Q-026 settles (D-017), so the tools, commands, counts and
+   layout below are `hvm-r1`'s. Read this file, then `TODO.md`, then the story it names under "Now", in its epic
+   file in `docs/pm/backlog/`.
+2. Run the "Session start" checklist in `docs/pm/checklists.md`. On a new machine, first do step 1 of its "New
+   machine" checklist (check the clone, set the commit identity), then "Session start", then the rest of "New
+   machine".
+3. End with the "Session end" checklist: notes, change log, commit, push.
+
+## The gate
+
+No code before a Ready story (`docs/pm/definition-of-ready-and-done.md`). Every change belongs to a user story
+under a feature and an epic (`docs/pm/backlog/`), except a commit that only records the owner's decisions
+(`Story: none (D-…)`). A change of scope goes into `docs/pm/change-log.md` first. A decision that belongs to the
+owner becomes a question there (Q-), never a guess.
+
+## Standards
+
+The owner's directives of 2026-12-05 override the owner's global standards (ADR-001): Rust where Python is not
+necessary; Python only where Hermes loads code into its own process; TypeScript, not JavaScript; a functional style;
+test-first, enforced by Husky; Miniconda instead of venv; the WBS, epic → feature → user story (D-016). Rules and
+their status: `docs/coding-standards.md`. Until the story that changes a tool is Done, today's tool stays in force:
+
+| Area | Runs today | Target, and its story |
+|---|---|---|
+| Python environment | uv (`.venv`) | Miniconda (01.5.2) |
+| Git hooks | none | Husky: fast checks on commit, the full gate on push (01.3.1 to 01.3.5) |
+| TypeScript checks | `tsc` strict, vitest | plus ESLint with functional rules and Prettier (01.4.2) |
+| JavaScript | `scripts/build.mjs` | none tracked (01.4.1) |
+| Rust | none | a Cargo workspace in the gate (01.6.1) |
+| CI | none | the push gate on GitHub (01.7.1) |
+| Coverage | measured (95 %), not enforced | a floor of 80 % (01.3.4, 01.4.4) |
+
+## Commands (today)
+
+```bash
+export VOLTA_FEATURE_PNPM=1             # in every shell that runs pnpm: Volta then runs the pinned pnpm (R-042)
+pnpm install --frozen-lockfile && uv sync --frozen
+uv run ruff check .
+uv run ruff format --check hvm tests/hvm_tests
+uv run mypy
+uv run pytest -q -p no:cacheprovider   # 2,666 passed, 6 skipped (fish, elvish, pwsh not installed)
+pnpm run check                          # tsc, vitest, esbuild build
+```
+
+All of them are the gate. After story 01.3.5, `pnpm run gate:push` runs them all. Two more commands, not gates:
+
+```bash
+uv run pytest -q -p no:cacheprovider -rs   # lists every skipped test and why
+uv run pytest -q -p no:cacheprovider --cov=hvm --cov=dashboard --cov=plugin --cov-report=term   # 95 % on 2026-12-05
+```
+
+TypeScript coverage is not measured until story 01.4.4.
+
+## Always
+
+- Test-first: a failing test, then the code, then tidy up.
+- Commit and push at least every 30 minutes while working; one topic per commit; Conventional Commits (the story
+  id as the scope once 01.3.1 is done, a `Story: <id>` line in the body until then); end each message with the
+  attribution trailers.
+- A commit that changes only documents may be made while the tools are not installed yet (the arrival), without
+  the gates. Its message says so (`docs/pm/checklists.md`, "Before a commit").
+- Commit with the repository's GitHub no-reply address (`git config user.email` ends in
+  `users.noreply.github.com`) and the GitHub account name as author name; commit dates keep the machine's UTC
+  offset (D-012).
+- Commit on `hvm-r1`. Documents reach `main` by documents-only pull requests the owner merges (D-017); how code
+  reaches it waits for Q-026.
+- Record every decision, call and question in `docs/pm/change-log.md` the same day.
+- Before every push, the "Before a push" checklist: the repository is public.
+
+## Never
+
+- Push to `main`, or force-push.
+- Publish personal details: home paths, user or machine names (also in part), e-mail addresses, the time zone
+  (except the UTC offset git writes into commit dates: D-012), session ids (except the `Claude-Session` commit
+  trailer: R-021), keys, details of the owner's own Hermes set-up or machine (what may be said about a machine:
+  D-013), hashes derived from home paths. Do not name the owner's other projects or publish the research on
+  similar projects.
+- Touch a live Hermes: open its `.env`, `auth.json`, `config.yaml`, `state.db`, sessions, memories, logs or token
+  files; let tests write to its home, or lab and trial runs write there beyond the results the plugin keeps in its
+  own data folder (the Version lab's install and remove scripts write git metadata into the live checkout: only
+  with the owner's yes); run hvm, its shim, its installer or `hvm setup` against a real home; run Hermes'
+  `setup-hermes.sh`; `hermes gateway stop`; kill processes by name or with `pkill -f`; use `--yolo` or `-z`.
+- Weaken, skip or switch off a gate or hook, or say "fixed" or "passes" without running the check again.
+- Work around a refused permission, or set up a job that runs unattended after the session (a timer, a cron
+  entry): the owner sets those up.
+- Build from a paused design or plan (each carries a banner) before its epic says so.
+- Copy Claude Code settings files from another machine or folder.
+
+## Ask the owner first
+
+Merging to `main`; publishing anything beyond pushing the working branch (a release, a tag, a listing, a post);
+downloads not in the table "Downloads" in `docs/pm/checklists.md`, which has the owner's one yes (D-014): say the file,
+source and size; sign-ins; paid model calls; installing the plugin into a live Hermes, restarting its gateway or
+dashboard, and any end-to-end check on a live install; anything irreversible, destructive or security-sensitive;
+changing an approved design, including when a spike result changes it; adding or dropping a story, changing the
+criteria of a story that has started, or the usage rules below (refining a story before it starts is a call:
+`docs/pm/plan.md`); accepting work before it is merged to `main`.
+
+## Key documents
+
+| Document | Read it when |
+|---|---|
+| `TODO.md` | Every session: what comes next, and what waits for the owner |
+| `docs/pm/backlog/` | Every session: the WBS, with each story's criteria, status and evidence |
+| `docs/pm/definition-of-ready-and-done.md` | Before starting a story, and before calling it done |
+| `docs/pm/change-log.md` | Before deciding anything; to find who decided what |
+| `docs/pm/checklists.md` | New machine, session start and end, before a commit or push, near a live Hermes |
+| `docs/pm/plan.md` | How the work is run: change control, branches and pushes, one home per fact |
+| `docs/adr/`, `docs/coding-standards.md` | Before writing code |
+| `docs/design/` | Before working on hvm, Compare, Cost & speed or the Version lab |
+| `docs/superpowers/plans/` | The implementation plan of a story (they need the `superpowers` plugin) |
+| `docs/pm/sprints/`, `docs/pm/charter.md`, `docs/pm/risks.md`, `docs/pm/lessons.md` | Retired by D-016: the record of Sprint 00, the charter and the registers as they stood |
+| `docs/handoff/2026-12-05/README.md` | Where something came from; the state on 2026-12-05 |
+| `spikes/README.md` (on `hvm-r1`) | The evidence behind design results. Never build on spike code |
+
+## Layout
+
+`src/` the dashboard UI (TypeScript and React), bundled by `scripts/build.mjs` into `dashboard/dist/` ·
+`dashboard/plugin_api.py` the API routes the dashboard loads · `dashboard/version_usage/` the pure logic ·
+`dashboard/lab_runner.py` and `lab/` the Version lab · `plugin/` the `plugin.yaml` and a `register(ctx)` that does
+nothing, which the gateway imports · `hvm/` the version manager (R1, Python) and `tests/hvm_tests/` ·
+`scripts/` install and lab scripts · `docs/` · `spikes/` evidence only.
+
+Usage limits have cut off long multi-agent jobs again and again: keep workflows under 10 agents, run one
+long job at a time, and have every job write its results into the repository as it goes.
