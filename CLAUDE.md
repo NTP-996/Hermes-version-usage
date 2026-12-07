@@ -11,8 +11,10 @@ another machine, the "New machine" checklist comes first.
 
 ## Start here, every session
 
-1. Work from the repository root. Read this file, then `TODO.md`, then the story it names under "Now", in its
-   epic file in `docs/pm/backlog/`.
+1. Work from the repository root of a checkout of `hvm-r1`: the work, the gate and all the current code (hvm's
+   included) live there, and `main` gets code only as Q-026 settles (D-017), so the tools, commands, counts and
+   layout below are `hvm-r1`'s. Read this file, then `TODO.md`, then the story it names under "Now", in its epic
+   file in `docs/pm/backlog/`.
 2. Run the "Session start" checklist in `docs/pm/checklists.md`. On a new machine, first do step 1 of its "New
    machine" checklist (check the clone, set the commit identity), then "Session start", then the rest of "New
    machine".
@@ -123,7 +125,7 @@ criteria of a story that has started, or the usage rules below (refining a story
 | `docs/superpowers/plans/` | The implementation plan of a story (they need the `superpowers` plugin) |
 | `docs/pm/sprints/`, `docs/pm/charter.md`, `docs/pm/risks.md`, `docs/pm/lessons.md` | Retired by D-016: the record of Sprint 00, the charter and the registers as they stood |
 | `docs/handoff/2026-12-05/README.md` | Where something came from; the state on 2026-12-05 |
-| `spikes/README.md` | The evidence behind design results. Never build on spike code |
+| `spikes/README.md` (on `hvm-r1`) | The evidence behind design results. Never build on spike code |
 
 ## Layout
 

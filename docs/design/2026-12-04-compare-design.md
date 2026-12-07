@@ -302,7 +302,7 @@ v0.23.6 unless a version is named.
      holds no key of any other model provider, so a helper task cannot spend anywhere else.
   3. **A clean start:** `<launcher> chat --query-file <prompt file> -Q -t <toolsets and ticked MCP servers>`
      with that version's launcher, started in the run's own empty working folder, the same for every run.
-     The environment is built from a short allow-list (`version_usage/run_env.py`: path, language, time
+     The environment is built from a short allow-list (`version_usage/run_env.py`, on `hvm-r1`: path, language, time
      zone, temp folder), plus:
      - `HERMES_HOME`: the run's Hermes home;
      - `HOME`: the run's private home folder, so that nothing in the user's home folder is in reach of the
@@ -467,7 +467,7 @@ owner acceptance, on its own branch.
 ## Spikes
 
 Throwaway code; results are written back into this document. The code and the run records of S0, S1 and S3
-were carried into the repository on 2026-12-05 as evidence: `spikes/compare-2026-12-04/`.
+were carried into the repository on 2026-12-05 as evidence, on `hvm-r1`: `spikes/compare-2026-12-04/`.
 
 | Spike | Question | State |
 |---|---|---|
@@ -596,9 +596,9 @@ Backend is layered controller → service → repository; new Python lives in
     `markdown.tsx` with no raw HTML and no remote images), `dashboard/manifest.json` (visible tab).
 13. Retire the lab (`lab_runner.py`, `lab.py`, `LabSection.tsx`, `lab.ts`), README status, safety acceptance.
 
-**Reused:** the allow-list environment (`run_env.py`); job status and stale-job logic, `parse_session_id`, the
-detached-runner pattern and the read-only reading of a home's `state.db` (`lab.py`, `lab_runner.py`,
-`plugin_api.py`); `store.write_json`; `gitinfo.describe_many`; `src/validate.ts`, `src/format.ts`, the
+**Reused:** the allow-list environment (`run_env.py`, on `hvm-r1` since `89c7d8c`); job status and stale-job logic,
+`parse_session_id`, the detached-runner pattern and the read-only reading of a home's `state.db` (`lab.py`,
+`lab_runner.py`, `plugin_api.py`); `store.write_json`; `gitinfo.describe_many`; `src/validate.ts`, `src/format.ts`, the
 `makeX(sdk)` factories; Hermes' public `hermes_cli.config`, `agent.redact.redact_sensitive_text` and
 `hermes_cli.plugin_provider_requests`; the statistics design of the Cost & speed M1 plan (C2).
 

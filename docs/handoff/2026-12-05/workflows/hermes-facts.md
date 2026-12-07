@@ -3,8 +3,8 @@
 > Hand-off record. Cut off by a usage limit on 2026-12-05 before any extractor finished. The partial fact sheets are in `../hermes-facts/`. No checker ran. Backlog: EPIC-03, feature 03.2.
 >
 > This is a Claude Code Workflow script, kept as text so the job can be run again. Workflow scripts must be
-> plain JavaScript, which is why it is stored inside a document and not as a `.js` file (the project keeps
-> no JavaScript files). Before running it again, fix the paths: placeholders such as `<repo>`,
+> plain JavaScript, which is why it is stored inside a document and not as a `.js` file (R-030 keeps
+> workflow scripts inside documents). Before running it again, fix the paths: placeholders such as `<repo>`,
 > `<scratchpad>` and `/home/user` stand for folders of the machine it was written on.
 > Split it into runs of fewer than 10 agents first: each item starts a worker and then a checker, and long
 > jobs like this one were cut off by usage limits again and again (RK-01).

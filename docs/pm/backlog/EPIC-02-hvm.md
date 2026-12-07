@@ -6,6 +6,9 @@ live install, and switches the live install with a way back that always works.
 **Traces to:** `docs/design/2026-12-03-hvm-design.md` (it wins over the detailed `2026-12-03-hvm-approved-plan.md`);
 the owner's decisions D-003, D-004, D-007 and D-015 (hvm comes last); charter objective 3.
 
+**Where the code lives:** hvm's code, tests and installer (`hvm/`, `tests/hvm_tests/`, `scripts/install-hvm.sh`) are on
+`hvm-r1`; `main` gets them only as Q-026 settles (D-017).
+
 **State on 2026-12-05:** R1 is built in Python (`hvm/`, `tests/hvm_tests/`, commit `0c0be57`), reviewed, and fixed,
 but the fixes were never re-checked and the release was not accepted. R0 has not run. How R1 is finished is open
 (Q-001, Q-002, Q-003). Everything about the fix round: `docs/handoff/2026-12-05/README.md`.

@@ -1316,7 +1316,8 @@ it("rejects a v1 payload", () => { expect(() => parseSummary(V1_FIXTURE)).toThro
   2. The owner uses Hermes normally. Use no synthetic sessions on the live install.
   3. `GET /health`: `written > 0`, `dropped == 0`, `failed_batches == 0`.
   4. Run `scripts/audit_facts.py` on each profile's `facts.db`. Expected: exit 0.
-  5. On the multi-profile gateway, each active profile's store holds only its own sessions.
+  5. If one gateway serves several profiles, each active profile's store holds only its own sessions; otherwise
+     record the check as not run.
   6. For the same window, compare `/query` `tokens_total` (main loop only, via `split=helper_job`) with Hermes'
      own analytics. List every difference and its cause (helper jobs, retries, cache writes) in
      `docs/design/2026-12-04-cost-and-speed-m1-verification.md`.

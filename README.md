@@ -118,7 +118,7 @@ Hermes does not support downgrading a live install).
 - `~/.hermes-lab/<version>/hermes`: launcher for that version (never use it for `hermes update`).
 - Test prompts: a plain question (each version's fixed overhead: system prompt + tool list), reading a file,
   searching a folder; two runs each on the local model `local/qwen2.5-3b-64k`, served by Ollama at
-  `127.0.0.1:11434` (about 10-15 minutes per version on a CPU). The model name is fixed in
+  `127.0.0.1:11434` (how long a version takes depends on the machine). The model name is fixed in
   `dashboard/lab_runner.py` and `lab/config.yaml`; how it was built: `docs/pm/checklists.md`, "New machine",
   step 6. The prompts name files relative to the fixtures folder the runs start in, because a 3B model garbles
   long absolute paths and the comparison would then measure its typos.

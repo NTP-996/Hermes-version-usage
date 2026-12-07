@@ -1,3 +1,6 @@
+> **Hand-off record.** Fixer C's last messages in the hvm R1 fix round of 2026-12-04 (its brief: `brief-C.md`). The
+> code they name is on the branch `hvm-r1`; the fixes were committed as `0c0be57`.
+
 Test diffs look right. A final read of the applied conftest in the repo.
 
 ---

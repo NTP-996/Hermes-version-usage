@@ -1,12 +1,12 @@
 # hvm R1: the review findings in full (2026-12-04)
 
-> Hand-off record. Three reviewers (correctness, security, tests) read the first build of hvm R1; a second agent
-> checked every finding. 26 findings, later merged into 23 distinct problems (see the briefs in this folder for the
-> merge and the decision taken on each). All were confirmed by the checker. The fixes were made afterwards and are
-> in the repository; **an independent re-verification of the fixes was started on 2026-12-04 and cut off before any
-> result** (backlog: EPIC-02, feature 02.2). Locations name the code as it was before the fixes; that code was never
-> committed. Details of the machine the review ran on (its CPU count, the file modes of the owner's home) were made
-> neutral when it was carried.
+> Hand-off record. Three reviewers (correctness, security, tests) read the first build of hvm R1; a second agent checked
+> every finding. 26 findings, later merged into 23 distinct problems (see the briefs in this folder for the merge and
+> the decision taken on each). All were confirmed by the checker. The fixes were made afterwards and are on the branch
+> `hvm-r1` (commit `0c0be57`); **an independent re-verification of the fixes was started on 2026-12-04 and cut off
+> before any result** (backlog: EPIC-02, feature 02.2). Locations name the code as it was before the fixes; that code
+> was never committed. Details of the machine the review ran on (its CPU count, the file modes of the owner's home) were
+> made neutral when it was carried.
 
 ## Lens: correctness
 

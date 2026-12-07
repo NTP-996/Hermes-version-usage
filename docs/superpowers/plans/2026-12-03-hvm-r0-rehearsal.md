@@ -14,7 +14,7 @@ and write down what really happens. R3's recipes are frozen from these findings
 
 ## Environment
 
-- Host: KVM (`qemu-system-x86_64 -enable-kvm`), Ubuntu 26.04 server cloud image (checksum-verified), one qcow2
+- Host: KVM (`qemu-system-<arch> -enable-kvm`), Ubuntu 26.04 server cloud image (checksum-verified), one qcow2
   overlay per run so every run starts from the same frozen base in seconds. 4 vCPU, 6 GB RAM, 30 GB disk, user-mode
   networking with only SSH forwarded to 127.0.0.1. cloud-init creates the user `hermes` with linger enabled.
 - Base provisioning (frozen afterwards):

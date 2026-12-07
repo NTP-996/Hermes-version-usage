@@ -1,10 +1,10 @@
 # Workflow script: Independent re-verification of the hvm R1 fixes (seven groups of findings)
 
-> Hand-off record. Never completed (usage limit, 2026-12-04). Half-made helper scripts of the verifiers are in `spikes/hvm-r1-reverify-2026-12-04/`. Backlog: EPIC-02, feature 02.2.
+> Hand-off record. Never completed (usage limit, 2026-12-04). Half-made helper scripts of the verifiers are in `spikes/hvm-r1-reverify-2026-12-04/` (only on `hvm-r1`). Backlog: EPIC-02, feature 02.2.
 >
 > This is a Claude Code Workflow script, kept as text so the job can be run again. Workflow scripts must be
-> plain JavaScript, which is why it is stored inside a document and not as a `.js` file (the project keeps
-> no JavaScript files). Before running it again, fix the paths: placeholders such as `<repo>`,
+> plain JavaScript, which is why it is stored inside a document and not as a `.js` file (R-030 keeps
+> workflow scripts inside documents). Before running it again, fix the paths: placeholders such as `<repo>`,
 > `<scratchpad>` and `/home/user` stand for folders of the machine it was written on.
 > It starts 8 agents (one per group and one for the documents), under the limit of fewer than 10. Jobs like it
 > were cut off by usage limits again and again (RK-01), and as written its agents return their verdicts only when

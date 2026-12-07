@@ -6,6 +6,9 @@ only where Hermes needs it and on Miniconda, Rust foundations, and CI that runs 
 
 **Traces to:** the owner's directives of 2026-12-05 (`docs/pm/change-log.md`, D-009); ADR-001; charter objective 1.
 
+**Where the work is done:** on `hvm-r1`, next to hvm's code and tests (D-017, Q-026); what a story says about today's
+code, tests or gate is `hvm-r1`'s.
+
 **Done when:** every story below that is not Dropped is Done and Accepted, `docs/coding-standards.md` has no
 "target" row left that this epic owns, and a fresh clone passes `pnpm run gate:push` on a machine set up from the
 checklist alone.
@@ -78,7 +81,8 @@ block Sprint 1, so that the sprint starts from my decisions and not from proposa
 
 ### 01.1.3 Bring the trunk in order
 
-**Points** 2 · **Status** Ready · **Depends on** Q-015 (D-017) · **Traces to** Q-015, D-017; R-015, R-048
+**Points** 2 · **Status** In progress (2026-12-07) · **Depends on** Q-015 (D-017) · **Traces to** Q-015, D-017,
+D-022; R-015, R-048, R-050, R-051
 
 As the owner, I want GitHub's default branch to show the project's current documents, so that a visitor reads how
 the project stands today, while code I have not accepted stays off `main`.
@@ -86,15 +90,17 @@ the project stands today, while code I have not accepted stays off `main`.
 - Given D-017, when the story is done, then the change log records how work reaches `main` from now on: documents
   by a pull request that holds documents only and that the owner merges; code only after the owner accepts it
   ("Release acceptance"), in the way Q-026 settles.
-- Given a new branch from `origin/main`, when it is prepared, then it brings `CLAUDE.md`, `TODO.md` and every file
-  under `docs/` to their `hvm-r1` versions and changes nothing else: no code, no `README.md` (on `main` it keeps
-  describing `main`'s code), no `spikes/`. For its one commit this branch sets aside `CLAUDE.md`'s "commit on
-  `hvm-r1`" and R-015 (D-017).
+- Given a new branch from `origin/main`, when it is prepared, then it brings `CLAUDE.md`, `TODO.md`, `.gitignore` and
+  every file under `docs/` to their `hvm-r1` versions, changes one phrase of `main`'s `README.md` as on `hvm-r1` (the
+  Version lab's run time: D-022), and changes nothing else: no code, no other part of the README (on `main` it keeps
+  describing `main`'s code), no `spikes/`. For its one commit this branch sets aside `CLAUDE.md`'s "commit on `hvm-r1`"
+  and R-015 (D-017).
 - Given a document that would say something false on `main` (it describes code that only `hvm-r1` has, without
   saying so), when the branch is prepared, then that document says where the code lives, alike on both branches,
   or the session names it to the owner before the pull request.
-- Given the branch, when it is pushed, then it passed the scan in "Before a push"; the session opens the pull
-  request, the owner reviews and merges it, and the session never pushes to `main` itself.
+- Given the branch, when it is pushed, then it passed the scan in "Before a push"; the owner opens the pull request from
+  the link the session gives (D-022: the GitHub CLI is not installed), reviews and merges it, and the session never
+  pushes to `main` itself.
 - Given the merge, when it is done, then `main`'s two lab documents read as on `hvm-r1`, which closes 01.1.5, and
   the clone instructions keep `--branch hvm-r1`, where the code and the work stay.
 

@@ -11,7 +11,7 @@ The VM lived in `~/hvm-rehearsal/` (4.7 GB):
 
 | Path | What it was | Carried? |
 |---|---|---|
-| `images/ubuntu-26.04-server-cloudimg-amd64.img` and `images/SHA256SUMS` | The Ubuntu 26.04 server cloud image (861,563,904 bytes) and the checksum file published with it | No. Download again, with the owner's go-ahead |
+| `images/ubuntu-26.04-server-cloudimg-<arch>.img` and `images/SHA256SUMS` | The Ubuntu 26.04 server cloud image (about 0.86 GB) and the checksum file published with it | No. Download again, with the owner's go-ahead |
 | `base/base.qcow2` | The base disk: a qcow2 overlay on the image, 30 GiB virtual, 3.8 GiB used. Cloud-init had finished | No (rebuild it) |
 | `base/user-data`, `base/meta-data`, `base/seed.iso` | The cloud-init input and the ISO made from it | Yes, as `user-data.yaml` and `meta-data` (the SSH key is replaced by a placeholder) |
 | `base/install-v0.23.4.sh` | Hermes' own installer at v0.23.4 | No (take it from the Hermes repository at that tag) |
@@ -20,8 +20,7 @@ The VM lived in `~/hvm-rehearsal/` (4.7 GB):
 | `private/` | The seed: a copy of the owner's own Hermes backup with every key, token, sign-in and log removed | **Never**: it is the owner's data. Make it again on the new machine, with the filter from the R0 plan |
 | `runs/` | One folder per scenario run | Empty: nothing ran |
 
-Image checksum (SHA-256, from the `SHA256SUMS` file; the local copy matched it):
-`7b90593f5532b49b7e3fe3d2743f0d1f0d822e5b07cebcd8e00c0df8069ecab9  ubuntu-26.04-server-cloudimg-amd64.img`
+The local copy of the image matched the checksum published in its `SHA256SUMS` file.
 
 Whether Hermes v0.23.4 was already installed in the base disk was not recorded. The disk had grown to 3.8 GiB,
 which suggests the install ran. Check inside the VM before the base is frozen.
@@ -36,7 +35,7 @@ which suggests the install ran. Check inside the VM before the base is frozen.
    command line used on the old machine was not saved; this is an example of its shape:
 
    ```sh
-   qemu-system-x86_64 -enable-kvm -cpu host -smp 4 -m 6144 -nographic \
+   qemu-system-<arch> -enable-kvm -cpu host -smp 4 -m 6144 -nographic \
      -drive file=base.qcow2,if=virtio -drive file=seed.iso,if=virtio,format=raw \
      -netdev user,id=n0,hostfwd=tcp:127.0.0.1:2222-:22 -device virtio-net-pci,netdev=n0
    ```

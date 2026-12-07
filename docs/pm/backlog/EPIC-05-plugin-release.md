@@ -35,8 +35,8 @@ refinement. The order is in `TODO.md`.
 
 Until then the lab is kept as it is: not ported, restyled or linted under the new rules. Its scripts' header
 comments say the live install is not touched; in fact `lab-install.sh` fetches tags into the live checkout and
-registers worktrees there, and `lab-remove.sh` deletes the worktree records but not the tags (README, "Version
-lab"). Read the README, not the comments, before running them.
+registers worktrees there, and `lab-remove.sh` deletes the worktree records but not the tags (`hvm-r1`'s README,
+"Version lab"). Read this paragraph, not the comments, before running them.
 
 The lab's only measured result, for 05.3.1 (2026-12-02; two runs per prompt; the lab's local 3B model; the `file`
 toolset): the fixed overhead per call was 2,897 tokens on v0.23.4 and v0.23.5 and 2,872 on v0.23.6, and search

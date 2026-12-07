@@ -4,6 +4,8 @@
 > The current state lives in `TODO.md`, the epic files in `docs/pm/backlog/` and the decision log
 > `docs/pm/change-log.md`. A new session starts with `CLAUDE.md`, not here; it comes here to find where something
 > came from.
+> The code, tests and spike evidence this record names (`hvm/`, `tests/hvm_tests/`, `scripts/install-hvm.sh`,
+> `spikes/`) are on the branch `hvm-r1`.
 
 ## What happened
 
@@ -42,7 +44,7 @@ The plan for this hand-off, as approved, is `handoff-plan.md`.
   set, `hvm setup` reported success for zsh while zsh never read the block (F1).
 - **Fix:** three agents worked from written acceptance criteria (`hvm-r1/brief-A.md`, `brief-B.md`, `brief-C.md`).
   Fixer C finished. Fixers A and B were cut off by a usage limit in their last steps: A while writing the tests for
-  T6, T9 and T10, which are in the repository (`test_unready_install.py`, `test_live_record.py`,
+  T6, T9 and T10, which are on the branch `hvm-r1` (`test_unready_install.py`, `test_live_record.py`,
   `test_live_stamp.py`); B during its final gate run and self-review (`hvm-r1/last-words-*.md`). Nobody resumed
   them. Afterwards all gates passed and the code was committed.
 - **Open points known on 2026-12-05:**

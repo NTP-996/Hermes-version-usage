@@ -3,8 +3,8 @@
 > **Status (2026-12-05):** built and working. Compare C1 retires it (Compare design, "Decisions"); until then it
 > is kept as it is, and is not ported or restyled. Backlog: EPIC-05, feature 05.3. The scripts' header comments
 > say the live install is not touched; in fact `lab-install.sh` fetches each version's tag into the live checkout
-> and registers worktrees there, and `lab-remove.sh` deletes the worktree records but not the tags (README,
-> "Version lab").
+> and registers worktrees there, and `lab-remove.sh` deletes the worktree records but not the tags (their
+> code: `scripts/lab-install.sh`, `scripts/lab-remove.sh`).
 
 ## Intent
 
@@ -57,7 +57,7 @@ the dashboard runs the same test prompts on each and compares the tokens.
      schemas).
   2. `read`: read a small fixture file and summarise it (one or two tool calls).
   3. `search`: find a word in a fixture folder (tool use).
-  Each prompt runs twice per version (6 sessions per version, roughly 10-15 min on a CPU-only machine). Runs are queued
+  Each prompt runs twice per version (6 sessions per version; their length depends on the machine). Runs are queued
   one at a time and never while another lab job runs.
 - **Plugin backend** (`version-usage`): `GET /lab` (installed versions, last results), `POST /lab/run`
   (queue the suite for one version; a detached runner process, status in `plugin-data/version-usage/lab/`),

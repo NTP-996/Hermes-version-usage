@@ -2,6 +2,7 @@
 
 > Hand-off record. Each build task was done test-first by its own agent and reported what it built, where it
 > left the plan, and what it left open. Test counts are from before the review and the fix round.
+> The code they describe is on the branch `hvm-r1`: it was committed, with the review's fixes, as `0c0be57`.
 
 ## A: versions, pins, resolution
 

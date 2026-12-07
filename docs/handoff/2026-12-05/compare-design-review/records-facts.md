@@ -5,7 +5,7 @@
 > Each finding is verified in EPIC-03, story 03.1.1, before it changes the design.
 
 Document: docs/design/2026-12-04-compare-design.md (lines 117-241)
-Evidence: spikes/compare-2026-12-04/records/runs/*/report.json (169 runs)
+Evidence: spikes/compare-2026-12-04/records/runs/*/report.json (169 runs; only on `hvm-r1`, unpacked from `spikes/compare-2026-12-04/records.tar.xz`)
 
 ## Log (appended as I go)
 

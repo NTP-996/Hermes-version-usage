@@ -3,6 +3,8 @@
 > **Hand-off record: partial and unverified.** This review was cut off by a usage limit on 2026-12-05 before it
 > was finished, and no finding was checked.
 > Each finding is verified in EPIC-03, story 03.1.1, before it changes the design.
+> It read the repository on `hvm-r1` as it was that day, with that day's line numbers: `README` is `hvm-r1`'s README,
+> and `dashboard/version_usage/run_env.py` (`89c7d8c`) is only on `hvm-r1`.
 
 File under review: docs/design/2026-12-04-compare-design.md
 Started 2026-12-05. Findings appended as found. "OK:" lines are things checked and found consistent.

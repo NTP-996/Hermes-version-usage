@@ -1,3 +1,6 @@
+> **Hand-off record.** Fixer B's last messages in the hvm R1 fix round of 2026-12-04 (its brief: `brief-B.md`). The
+> code they name is on the branch `hvm-r1`; the fixes were committed as `0c0be57`.
+
 My files are clean (the 3 remaining ruff errors are in other agents' files). Running the full suite.
 
 ---

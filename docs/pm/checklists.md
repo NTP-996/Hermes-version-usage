@@ -15,8 +15,9 @@ installed (01.1.4 and 01.1.1 are Done), and records the evidence under that stor
   Without a key, clone over `https://github.com/NTP-996/Hermes-version-usage.git`; the session then asks before its
   first push. The owner's own GitHub set-up is the go-ahead for pushing the working branch (Definition of Ready,
   item 7).
-- B. Install git if it is missing, then clone the right branch (GitHub's default branch, `main`, does not have these
-  documents yet): `git clone --branch hvm-r1 git@github.com:NTP-996/Hermes-version-usage.git && cd Hermes-version-usage`
+- B. Install git if it is missing, then clone `hvm-r1`, the branch the work is on (`main` gets the current code only
+  as Q-026 settles):
+  `git clone --branch hvm-r1 git@github.com:NTP-996/Hermes-version-usage.git && cd Hermes-version-usage`
 - C. Start Claude Code in the repository root, not in a parent folder. Never copy Claude Code settings files from
   another machine or folder: their permission entries can hold secrets.
 
@@ -176,7 +177,7 @@ skip.
    Hermes home. Names of files are enough.
 2. Tests never write to a live Hermes home. Lab and trial runs write nothing there beyond the results the plugin
    keeps in its own data folder (`plugin-data/version-usage/`): not its sessions, statistics, memory, skills, or
-   another plugin's data. hvm's tests run under an isolated home with the real-home tripwire, which reads
+   another plugin's data. hvm's tests (on `hvm-r1`) run under an isolated home with the real-home tripwire, which reads
    the live checkout's state with git, read-only; the plugin's tests use temporary folders.
 3. Never run hvm, its shim, its installer or `hvm setup` against a real home. Never run Hermes' `setup-hermes.sh`.
 4. Installing the plugin into a live Hermes (it writes the plugin folder, and its config through

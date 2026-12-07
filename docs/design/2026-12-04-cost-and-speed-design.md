@@ -55,8 +55,8 @@ The project's purpose is to help Hermes users **cut the cost and time of using A
    check).
 3. **Action:** the plugin **recommends changes with evidence**; the user applies them.
 4. **Lab budget:** ±10 percentage points on pass rate, running **only while the live Hermes is idle**.
-   - On a CPU-only machine with a small local model, that is about 3 h per model per Hermes version; less when
-     results are clear-cut.
+   - With a small local model that can take hours per model per Hermes version, depending on the machine; less
+     when results are clear-cut.
    - Each lab stops early once the target is met.
 5. **Approach:** a collector + the plugin's own fact store + **Apache ECharts** (bundled). Rejected:
    - Hand-built SVG charts: small, but every chart type and interaction would be ours to build and test.

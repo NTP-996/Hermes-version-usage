@@ -10,7 +10,7 @@ Format: [id] class (minor/owner) | where (quoted) | problem | evidence | suggest
 ## Checked / notes
 - Read the document in full (641 lines).
 - Read dashboard/plugin_api.py, lab_runner.py, version_usage/lab.py, run_env.py, store.py, manifest.json, plugin/, scripts/lab-install.sh, lab-remove.sh, install.sh, src/index.tsx, sdk.ts, validate.ts, lab.ts.
-- OK: run_env.clean_env(source, extra) exists and extra wins, so HOME override works as the doc says (note: allow-list also passes USER, LOGNAME, SHELL; harmless).
+- OK: run_env.clean_env(source, extra) exists (`dashboard/version_usage/run_env.py`, `89c7d8c`, only on `hvm-r1`) and extra wins, so HOME override works as the doc says (note: allow-list also passes USER, LOGNAME, SHELL; harmless).
 - OK: store.write_json is atomic; job status/stale logic and parse_session_id exist in lab.py as "Reused" says.
 
 ## Findings (appended as found; final ranking is in the structured result)

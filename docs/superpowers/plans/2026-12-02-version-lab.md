@@ -1,10 +1,11 @@
 # Version Lab Implementation Plan
 
-> **Status (2026-12-05): done; do not execute.** The Version lab was built from this plan before the repository's
-> first commit (`93de774` holds it; its runs start with an allow-list environment since `89c7d8c`) and works
-> today. Compare replaces it: the lab is retired in the backlog's EPIC-05, feature 05.3. Beyond the worktree
-> records this plan allows, `lab-install.sh` also fetches each version's tag into the live checkout, and
-> `lab-remove.sh` leaves the tags (README, "Version lab").
+> **Status (2026-12-05): done; do not execute.** The Version lab was built from this plan before the repository's first
+> commit (`93de774` holds it) and works today. Since `89c7d8c` its runs start with an allow-list environment on
+> `hvm-r1`; on `main` they still inherit the dashboard's environment, keys included, until Q-026 settles how code
+> reaches `main`. Compare replaces it: the lab is retired in the backlog's EPIC-05, feature 05.3. Beyond the worktree
+> records this plan allows, `lab-install.sh` also fetches each version's tag into the live checkout, and `lab-remove.sh`
+> leaves the tags (their code: `scripts/lab-install.sh`, `scripts/lab-remove.sh`).
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 

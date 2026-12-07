@@ -4,6 +4,9 @@ The rules for code in this repository. Each rule says whether it is **in force**
 story that brings it. Until a target's story is Done, the code that exists is not changed to meet it, and new code
 meets it where the tools to check it already exist. Why the rules are what they are: `docs/adr/ADR-001-workspace-standards.md`.
 
+hvm's code (`hvm/`, `tests/hvm_tests/`, `scripts/install-hvm.sh`) is on the branch `hvm-r1` only; how code reaches
+`main` waits for Q-026. Where a rule below names hvm's code as in force, it is in force there.
+
 ## Where each language is used
 
 | Rule | Status |

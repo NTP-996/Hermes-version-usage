@@ -16,8 +16,8 @@ versions chosen on the page, paired statistics, the value chart, other plugins i
 **Notes on local models, for C1's refinement** (from the old machine's notes; not yet checked against Hermes' or
 Ollama's source): Ollama clamps a model's context to the length it was trained for, so a model whose Ollama wrapper
 sets 64k may really run at 32k (the lab's `qwen2.5:3b` did) while Hermes believes 64k, and a long run is then cut
-without a warning: read each local model's trained context and warn when a prompt nears it. On a machine without a
-GPU a long prompt's prefill takes minutes: run one local model at a time, unload it after its runs, and allow for
+without a warning: read each local model's trained context and warn when a prompt nears it. A local model's
+prefill of a long prompt can take minutes: run one local model at a time, unload it after its runs, and allow for
 Hermes' API timeout (`HERMES_API_TIMEOUT`). A model that answers with garbage may be a corrupted download: compare
 its stored file's checksum with its manifest before blaming the model.
 
