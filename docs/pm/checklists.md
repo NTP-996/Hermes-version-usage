@@ -25,7 +25,8 @@ user-level `CLAUDE.md`), copied as an instructions file only (ADR-001 records wh
 and the names only the owner knows, for the push scan's pattern list in `.local/`: the owner's other projects and
 the similar projects ("Before a push", item 1).
 
-**The session, in this order** (the owner answers in steps 1 to 3 and installs the system packages in step 4):
+**The session, in this order** (the owner answers in step 2, and in step 3 only for a download not in the table, and
+installs the system packages in step 4):
 
 1. **Check the clone and set the commit identity**, before anything is written: `git remote -v` names
    `NTP-996/Hermes-version-usage`, `git branch --show-current` says `hvm-r1`, and `git status --short` is empty. The
@@ -34,29 +35,36 @@ the similar projects ("Before a push", item 1).
    name is the GitHub account name, `git config user.name NTP-996`, not the name earlier commits carry, and commit
    dates keep the machine's UTC offset (D-012). Both settings are the repository's own: they override the machine's
    global identity, which may hold a private address.
-2. **Facts** (story 01.1.4; they decide what can run there): the OS and its version; `ls /dev/kvm` (the hvm
-   rehearsal needs KVM); `bwrap --version` (Compare's sandbox needs Linux with bubblewrap); whether a live Hermes
-   runs there. Ask the owner about the live Hermes; a session may look at `command -v hermes` and the process list,
-   and opens no file inside a live Hermes home. The raw facts go into `.local/machine-facts.md` (ignored by git);
-   the public record gets only what each fact allows or blocks (D-013). Until step 4, check only which tools are
-   present (`command -v uv volta node pnpm`, noted in `.local/`): `uv run` would create the environment and
-   download packages, and Volta would fetch Node. A commit of the record before step 4 names the gates as not run
-   ("Before a commit", item 1). 01.1.4 is marked Done once step 4's gates
-   pass (Definition of Done, item 3). If the machine is not Linux, record that, leave out the Linux-only items (KVM,
-   bubblewrap, busybox, strace, the system Python), and ask the owner which gates must pass there.
+2. **Facts** (story 01.1.4; they decide what can run there): the OS and its version; `ls /dev/kvm` (the hvm rehearsal
+   needs KVM); `bwrap --version`, then one start of a minimal sandbox, outside any sandbox of the session (the command
+   after this step): exit 0 means Compare's sandbox can start here, and a failure is recorded with what it blocks while
+   nothing is changed (Compare's sandbox needs Linux with bubblewrap; `--version` alone cannot tell); whether a live
+   Hermes runs there. Ask the owner about the live Hermes; a session may look at `command -v hermes` and the process
+   list, and opens no file inside a live Hermes home. The raw facts go into `.local/machine-facts.md` (ignored by git);
+   the public record gets only what each fact allows or blocks (D-013). Until step 4, check only which tools are present
+   (`command -v uv volta node pnpm`, noted in `.local/`): `uv run` would create the environment and download packages,
+   and Volta would fetch Node. A commit of the record before step 4 names the gates as not run ("Before a commit", item
+   1). 01.1.4 is marked Done once step 4's gates pass and the rest of the Definition of Done holds (every item). If the
+   machine is not Linux, record that, leave out the Linux-only items (KVM, bubblewrap, busybox, strace, the system
+   Python), and ask the owner which gates must pass there.
+
+   ```bash
+   bwrap --ro-bind /usr /usr --symlink usr/bin /bin --symlink usr/lib /lib --symlink usr/lib64 /lib64 \
+     --proc /proc --dev /dev --unshare-all --die-with-parent /usr/bin/true
+   ```
+
 3. **The downloads:** the owner approved the table "Downloads" below once (D-014). Tell the owner what this
    machine still needs from it, with the sizes. A download not in the table is asked for on its own.
-4. **Install and run every check** (story 01.1.1): the owner installs the system packages of "Downloads" with root
-   (the session gives the command for the machine's package manager and waits); the session installs the rest; then,
-   with `VOLTA_FEATURE_PNPM=1` exported and `pnpm --version` printing the pin (R-042),
-   `pnpm install --frozen-lockfile && uv sync --frozen` (both worked online on a fresh clone on 2026-12-07: a
-   failure is a fix to this checklist), the gates listed in `CLAUDE.md`, and
-   `uv run pytest -q -p no:cacheprovider -rs` for the list of skips. On both machines: 2,659 passed and 6 skipped
-   (fish, elvish and pwsh not installed). Run the tests as a normal user: as root, the file-permission tests skip.
-   With `HVM_REQUIRE_ALL_SHELLS=1` the shim contract tests fail when dash, bash, zsh or busybox is missing; a
-   missing fish, elvish, pwsh, strace, `zsh/zpty` module or older Python only adds skips (the shell tests look for
-   fish, elvish and pwsh only in `/usr/bin` and `/bin`). A test helper's race fails pytest at random until Q-024's
-   fix is Done: R-043 says what to do.
+4. **Install and run every check** (story 01.1.1): the owner installs the system packages of "Downloads" with root (the
+   session gives the command for the machine's package manager and waits); the session installs the rest; then, with
+   `VOLTA_FEATURE_PNPM=1` exported and `pnpm --version` printing the pin (R-042),
+   `pnpm install --frozen-lockfile && uv sync --frozen` (both worked online on a fresh clone on 2026-12-07: a failure is
+   a fix to this checklist), the gates listed in `CLAUDE.md`, and `uv run pytest -q -p no:cacheprovider -rs` for the
+   list of skips. On both machines: 2,659 passed and 6 skipped (fish, elvish and pwsh not installed). Run the tests as a
+   normal user: as root, the file-permission tests skip. With `HVM_REQUIRE_ALL_SHELLS=1` the shim contract tests fail
+   when dash, bash, zsh or busybox is missing; a missing fish, elvish, pwsh, strace, `zsh/zpty` module or older Python
+   only adds skips (the shell tests look for fish, elvish and pwsh only in `/usr/bin` and `/bin`). A test helper's race
+   fails pytest at random until Q-024's fix is Done: R-043 says what to do.
 5. **Record** in `sprint-00-handoff.md`, "On the new machine": the identity, the test counts, each skip with its
    reason (in the session's own words, not raw error output), the run with `HVM_REQUIRE_ALL_SHELLS=1`, every step
    that did not work as written (and its fix to this checklist), what each machine fact allows or blocks, and each
@@ -129,16 +137,16 @@ skip.
 ## Before a push to the public repository
 
 1. Scan every changed file for: home paths; user and machine names (also in part, as in truncated paths); e-mail
-   addresses other than no-reply and example addresses; time-zone names; session ids (other than the
-   `Claude-Session` commit trailer, R-021); keys and tokens; hashes that Hermes or tools derive from home paths;
-   details of the owner's own Hermes set-up (messaging platforms, profile count, ports, sign-ins and subscriptions)
-   and of the machine (the OS and its version, D-013; hardware, also as ratios next to totals;
-   installed tools and their versions); the owner's other projects; the research on similar projects; owner and
-   group names inside archives. Allowed: the Python version, the installed shells and the skip reasons (R-031,
-   R-036). The session runs this whole scan itself before every push (grep or a short script), also once story
-   01.3.2's hook exists: the hook adds the checks it covers and replaces none of this. Known false positives: the
-   SSH remote `git@github.com`, the placeholder paths (`/home/user`, `/home/u`, `/home/someone`) and made-up test
-   values. No pattern list is committed: it would hold the very names it looks for, so it stays in `.local/`.
+   addresses other than no-reply and example addresses; time-zone names; session ids (other than the `Claude-Session`
+   commit trailer, R-021); keys and tokens; hashes that Hermes or tools derive from home paths; details of the owner's
+   own Hermes set-up (messaging platforms, profile count, ports, sign-ins and subscriptions) and of the machine (the OS
+   and its version, D-013; hardware, also as ratios next to totals; installed tools and their versions); the owner's
+   other projects; the research on similar projects; owner and group names inside archives. Allowed: the Python version,
+   the installed shells, the skip reasons and that a machine runs Linux (R-031, R-036, D-013, R-045). The session runs
+   this whole scan itself before every push (grep or a short script), also once story 01.3.2's hook exists: the hook
+   adds the checks it covers and replaces none of this. Known false positives: the SSH remote `git@github.com`, the
+   placeholder paths (`/home/user`, `/home/u`, `/home/someone`) and made-up test values. No pattern list is committed:
+   it would hold the very names it looks for, so it stays in `.local/`.
 2. The commits themselves: `git log --format='%an %ae %cn %ce' origin/<branch>..HEAD` shows only the agreed name
    and the no-reply address, and the messages (`git log --format=%B origin/<branch>..HEAD`) pass the scan of item 1
    (the `Claude-Session` trailer excepted). A fix's message says what kind of detail it removed, never how to

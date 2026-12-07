@@ -100,14 +100,12 @@ TypeScript coverage is not measured until story 01.4.4.
 ## Ask the owner first
 
 Merging to `main`; publishing anything beyond pushing the working branch (a release, a tag, a listing, a post);
-downloads not in the table "Downloads" in `docs/pm/checklists.md`, which has the owner's one yes (D-014): say the
-file, source and size;
-sign-ins; paid model calls;
-installing the plugin into a live Hermes, restarting its gateway or dashboard, and any end-to-end check on a live
-install; anything irreversible, destructive or security-sensitive; changing an approved design, including when a
-spike result changes it; changing the criteria of a story in a sprint, the Sprint Goal, a milestone or the usage
-budget (a change request: `docs/pm/plan.md`; refining a story outside a sprint is a call); each Sprint Goal;
-accepting an increment.
+downloads not in the table "Downloads" in `docs/pm/checklists.md`, which has the owner's one yes (D-014): say the file,
+source and size; sign-ins; paid model calls; installing the plugin into a live Hermes, restarting its gateway or
+dashboard, and any end-to-end check on a live install; anything irreversible, destructive or security-sensitive;
+changing an approved design, including when a spike result changes it; changing the criteria of a story in a sprint, the
+Sprint Goal, a milestone or the usage budget (a change request: `docs/pm/plan.md`; refining a story outside a sprint is
+a call); each Sprint Goal; accepting an increment.
 
 ## Key documents
 
