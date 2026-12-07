@@ -61,11 +61,10 @@ installs the system packages in step 4):
    `VOLTA_FEATURE_PNPM=1` exported and `pnpm --version` printing the pin (R-042),
    `pnpm install --frozen-lockfile && uv sync --frozen` (both worked online on a fresh clone on 2026-12-07: a failure is
    a fix to this checklist), the gates listed in `CLAUDE.md`, and `uv run pytest -q -p no:cacheprovider -rs` for the
-   list of skips. On both machines: 2,659 passed and 6 skipped (fish, elvish and pwsh not installed). Run the tests as a
+   list of skips. Last count: 2,666 passed and 6 skipped (fish, elvish and pwsh not installed). Run the tests as a
    normal user: as root, the file-permission tests skip. With `HVM_REQUIRE_ALL_SHELLS=1` the shim contract tests fail
    when dash, bash, zsh or busybox is missing; a missing fish, elvish, pwsh, strace, `zsh/zpty` module or older Python
-   only adds skips (the shell tests look for fish, elvish and pwsh only in `/usr/bin` and `/bin`). A test helper's race
-   fails pytest at random until story 01.3.6 is Done: R-043 says what to do.
+   only adds skips (the shell tests look for fish, elvish and pwsh only in `/usr/bin` and `/bin`).
 5. **Record** under the story, in its epic file: the identity, the test counts, each skip with its
    reason (in the session's own words, not raw error output), the run with `HVM_REQUIRE_ALL_SHELLS=1`, every step
    that did not work as written (and its fix to this checklist), what each machine fact allows or blocks, and each

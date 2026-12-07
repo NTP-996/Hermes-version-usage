@@ -285,7 +285,8 @@ by mistake.
 
 ### 01.3.6 A test helper that cannot race
 
-**Points** 1 · **Status** Ready · **Depends on** none · **Traces to** Q-024, D-019; R-043, R-044
+**Points** 1 · **Status** Done (2026-12-07; `0146175`, `a3ad483`) · **Depends on** none · **Traces to** Q-024,
+D-019; R-043, R-044
 
 As the owner, I want the test helper that tells whether a killed child process is gone to count a process that
 vanishes while it looks as gone, so that the gate fails only for a real defect, before the push hook (01.3.4) and CI
@@ -308,6 +309,27 @@ vanishes while it looks as gone, so that the gate fails only for a real defect, 
 **First failing test:** a test of `process_alive` whose read of the stat file raises `ProcessLookupError`: today the
 error escapes the helper.
 
+**Evidence** (2026-12-07; logs in the git-ignored `.local/gate-logs/2026-12-07/01.3.6/`):
+
+- First failing test: `test_a_process_that_vanishes_while_its_stat_file_is_read_counts_as_gone`. In its first
+  form, which patched `Path.read_text`, it failed before the fix with `ProcessLookupError: [Errno 3] No such
+  process` raised in `process_alive`, and passed after it; the fresh reviewer saw the same failure in a worktree at
+  the parent of `0146175`.
+- Criteria 1 to 3: `tests/hvm_tests/unit/test_proc_state.py` has 7 tests: a process that vanishes during the read;
+  a missing stat file; a zombie or dead process (`Z`, `X`); another error, raised (`PermissionError`, the failure
+  case); a process still running after the 5 s wait; and the real reader on this process's own stat file. Each
+  stand-in records the pids it was read for, so a helper that read around it would fail: of three mutants of the
+  helper, each fails the tests meant for it (`a3ad483`).
+- Criterion 4: the twin in `test_git_adapter.py` became the one helper, `tests/hvm_tests/unit/proc_state.py`, which
+  both files import. Its three callers, two in `test_procs_adapter.py` and one in `test_git_adapter.py`, kept
+  every assertion.
+- Criterion 5: every gate passed, 2,666 passed and 6 skipped, the all-shells run and coverage (95 %) too; and
+  `test_a_program_that_outlives_the_timeout_is_killed_with_its_children`, run 100 times on its own, failed in none
+  (in 11 of 100 before, Q-024).
+- Fresh review (Definition of Done, item 6): no high finding. A medium one (the tests could pass for the wrong
+  reason, since their stand-in handed other paths to the real `Path.read_text`) and a low one (the stand-in's
+  signature) were fixed in `a3ad483`; the other medium one, no evidence here, is fixed by this record.
+
 ### 01.3.3 On commit: fast checks of the staged files
 
 **Points** 3 · **Status** Ready after 01.3.1 and 01.3.5 · **Depends on** 01.3.1, 01.3.5 · **Traces to** ADR-001;
@@ -326,7 +348,7 @@ slowing the test-first loop.
 
 ### 01.3.4 On push: the full gate with coverage thresholds
 
-**Points** 2 · **Status** Ready after 01.3.1, 01.3.5 and 01.3.6 · **Depends on** 01.3.1, 01.3.5, 01.3.6 ·
+**Points** 2 · **Status** Ready after 01.3.1 and 01.3.5 · **Depends on** 01.3.1, 01.3.5, 01.3.6 (Done) ·
 **Traces to** the owner's standard (80 %)
 
 As the owner, I want the push hook to run the full gate with a coverage floor of 80 %, so that nothing that would
@@ -507,7 +529,7 @@ its reference is set up on something small.
 
 ### 01.7.1 CI runs the push gate for every language, plus dependency audits
 
-**Points** 3 · **Status** Ready after 01.3.5 and 01.3.6 · **Depends on** 01.3.5, Q-023, 01.3.6 · **Traces to** LL-06;
+**Points** 3 · **Status** Ready after 01.3.5 · **Depends on** 01.3.5, Q-023, 01.3.6 (Done) · **Traces to** LL-06;
 RK-07
 
 As the owner, I want CI to run the same gate as the push hook, with every shell installed, and to audit the

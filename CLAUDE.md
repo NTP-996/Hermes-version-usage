@@ -50,12 +50,11 @@ pnpm install --frozen-lockfile && uv sync --frozen
 uv run ruff check .
 uv run ruff format --check hvm tests/hvm_tests
 uv run mypy
-uv run pytest -q -p no:cacheprovider   # both machines: 2,659 passed, 6 skipped (fish, elvish, pwsh not installed)
+uv run pytest -q -p no:cacheprovider   # 2,666 passed, 6 skipped (fish, elvish, pwsh not installed)
 pnpm run check                          # tsc, vitest, esbuild build
 ```
 
-All of them are the gate. After story 01.3.5, `pnpm run gate:push` runs them all. A test helper's race fails pytest
-at random until story 01.3.6 is Done: R-043 says what to do. Two more commands, not gates:
+All of them are the gate. After story 01.3.5, `pnpm run gate:push` runs them all. Two more commands, not gates:
 
 ```bash
 uv run pytest -q -p no:cacheprovider -rs   # lists every skipped test and why
