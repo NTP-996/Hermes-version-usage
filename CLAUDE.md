@@ -25,7 +25,8 @@ another machine, the "New machine" checklist comes first.
 No code before a Ready story (`docs/pm/definition-of-ready-and-done.md`). Every change belongs to a user story
 under a feature and an epic (`docs/pm/backlog/`), except a commit that only records the owner's decisions
 (`Story: none (D-…)`). A change of scope goes into `docs/pm/change-log.md` first. A decision that belongs to the
-owner becomes a question there (Q-), never a guess.
+owner becomes a question there (Q-), never a guess. The project skill `story-gate` (`.claude/skills/story-gate/`)
+takes these steps before any code is written or changed (01.2.1).
 
 ## Standards
 
@@ -119,6 +120,7 @@ criteria of a story that has started, or the usage rules below (refining a story
 | `TODO.md` | Every session: what comes next, and what waits for the owner |
 | `docs/pm/backlog/` | Every session: the WBS, with each story's criteria, status and evidence |
 | `docs/pm/definition-of-ready-and-done.md` | Before starting a story, and before calling it done |
+| `.claude/skills/story-gate/SKILL.md` | Before any code change: the gate as a project skill |
 | `docs/pm/change-log.md` | Before deciding anything; to find who decided what |
 | `docs/pm/checklists.md` | New machine, session start and end, before a commit or push, near a live Hermes |
 | `docs/pm/plan.md` | How the work is run: change control, branches and pushes, one home per fact |

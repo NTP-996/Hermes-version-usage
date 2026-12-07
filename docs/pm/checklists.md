@@ -114,7 +114,8 @@ skip.
 
 ## Before code (the gate)
 
-1. The story is Ready (`definition-of-ready-and-done.md`); its id goes into every commit for it.
+1. The story is Ready (`definition-of-ready-and-done.md`); its id goes into every commit for it. The project skill
+   `story-gate` checks this before any code change (01.2.1).
 2. Read the design section it traces to. Anything larger than one test cycle gets an implementation plan in
    `docs/superpowers/plans/` first.
 3. Write the failing test, run it, and see it fail for the expected reason.
