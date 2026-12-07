@@ -13,6 +13,7 @@ import pytest
 from hvm.adapters.git import GitCli
 from hvm.adapters.procs import SubprocessProcs
 from hvm.core.errors import ExitCode, HvmError, NetworkError
+from hvm_tests.unit.proc_state import process_alive
 
 IDENTITY = {
     "GIT_AUTHOR_NAME": "Test",
@@ -242,20 +243,6 @@ def test_a_remote_that_never_answers_is_a_network_error_after_the_timeout(
     assert str(caught.value).endswith(": git did not finish within 1 s")
     helper = int(pid_file.read_text())
     assert not process_alive(helper)
-
-
-def process_alive(pid: int) -> bool:
-    """Whether `pid` still runs; waits up to 5 s for a killed process to be gone or a zombie."""
-    deadline = time.monotonic() + 5
-    while time.monotonic() < deadline:
-        try:
-            state = Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[0]
-        except (FileNotFoundError, ProcessLookupError):
-            return False
-        if state in ("Z", "X"):
-            return False
-        time.sleep(0.05)
-    return True
 
 
 def test_git_that_cannot_start_is_an_error(repo: Path) -> None:

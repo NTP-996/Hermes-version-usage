@@ -14,6 +14,7 @@ import pytest
 from hvm.adapters.procs import SubprocessProcs
 from hvm.core.errors import ExitCode, HvmError
 from hvm.ports import ProcResult
+from hvm_tests.unit.proc_state import process_alive
 
 REPO = Path(__file__).resolve().parents[3]
 PATH = "/usr/bin:/bin"
@@ -115,20 +116,6 @@ def test_an_interrupt_while_waiting_kills_the_program_and_its_children(
         procs.run(["sh", "-c", script], timeout=20)
 
     assert not process_alive(int(pid_file.read_text()))
-
-
-def process_alive(pid: int) -> bool:
-    """Whether `pid` still runs; waits up to 5 s for a killed process to be gone or a zombie."""
-    deadline = time.monotonic() + 5
-    while time.monotonic() < deadline:
-        try:
-            state = Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[0]
-        except FileNotFoundError:
-            return False
-        if state in ("Z", "X"):
-            return False
-        time.sleep(0.05)
-    return True
 
 
 def run_python(code: str, tmp_path: Path) -> subprocess.CompletedProcess[bytes]:
