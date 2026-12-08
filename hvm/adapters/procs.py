@@ -16,6 +16,7 @@ import sys
 import threading
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
+from types import FrameType
 from typing import Final, NoReturn
 
 from hvm.core.errors import HvmError
@@ -54,17 +55,20 @@ class SubprocessProcs:
             HvmError: The program cannot be started, or did not finish within `timeout`.
         """
         deliver = _hold_interrupts()
-        process = _start(argv, env, cwd, deliver)
-        with process:
-            try:
-                deliver()  # an interrupt that came while the program started arrives here
-                stdout, stderr = process.communicate(timeout=timeout)
-            except subprocess.TimeoutExpired:
-                _kill_group(process)
-                raise HvmError(f"{argv[0]} did not finish within {timeout:g} s") from None
-            except BaseException:
-                _kill_group(process)
-                raise
+        try:
+            process = _start(argv, env, cwd)
+            with process:
+                try:
+                    deliver()  # an interrupt that came while the program started arrives here
+                    stdout, stderr = process.communicate(timeout=timeout)
+                except subprocess.TimeoutExpired:
+                    _kill_group(process)
+                    raise HvmError(f"{argv[0]} did not finish within {timeout:g} s") from None
+                except BaseException:
+                    _kill_group(process)
+                    raise
+        finally:
+            deliver()  # whichever way the run ends, the handler is the one it was before
         return ProcResult(process.returncode, os.fsdecode(stdout), os.fsdecode(stderr))
 
     def exec(self, argv: Sequence[str], env: Mapping[str, str]) -> NoReturn:
@@ -95,34 +99,40 @@ def _hold_interrupts() -> Callable[[], None]:
     """Hold SIGINT back from now on; the function returned ends the hold and delivers a held one.
 
     A program that hvm starts is killed, with its group, in a block that is entered only once the
-    program has started. An interrupt held back until then arrives inside that block, raised again
-    for the handler that was there before (Q-028). The handler, not the signal mask, holds it back:
-    a mask would be passed on to every program hvm starts. Only the main thread takes signals and
-    may set their handlers; elsewhere, or under a handler set outside Python, nothing is held.
+    program has started. An interrupt held back until then is raised again in that block, for the
+    handler that was there before (Q-028, R-062); several held back arrive as one, as for a blocked
+    signal. The handler holds it, not the signal mask, which every program hvm starts would inherit.
+    Only a handler written in Python is held: an ignored or default SIGINT raises nothing in Python,
+    and programs inherit it as before. Python runs handlers, and lets them be set, only on the main
+    thread; elsewhere nothing is held. Called again, the function returned does nothing.
     """
     previous = signal.getsignal(signal.SIGINT)
-    if previous is None or threading.current_thread() is not threading.main_thread():
+    if not callable(previous) or threading.current_thread() is not threading.main_thread():
         return lambda: None
     handler = previous
-    held: list[int] = []
-    signal.signal(signal.SIGINT, lambda number, _frame: held.append(number))
+    held = holding = False
+
+    def note(_number: int, _frame: FrameType | None) -> None:
+        nonlocal held
+        held = True
 
     def deliver() -> None:
-        signal.signal(signal.SIGINT, handler)
-        if held:
-            held.clear()
-            signal.raise_signal(signal.SIGINT)
+        nonlocal holding
+        if holding:
+            signal.signal(signal.SIGINT, handler)
+            holding = False
+            if held:
+                signal.raise_signal(signal.SIGINT)
 
+    signal.signal(signal.SIGINT, note)
+    holding = True
     return deliver
 
 
 def _start(
-    argv: Sequence[str],
-    env: Mapping[str, str] | None,
-    cwd: Path | None,
-    deliver: Callable[[], None],
+    argv: Sequence[str], env: Mapping[str, str] | None, cwd: Path | None
 ) -> subprocess.Popen[bytes]:
-    """Start a program in a session of its own; if it cannot start, `deliver` before the error."""
+    """Start a program in a session of its own, with an empty standard input."""
     try:
         return subprocess.Popen(
             list(argv),
@@ -134,11 +144,7 @@ def _start(
             start_new_session=True,
         )
     except OSError as error:
-        deliver()
         raise HvmError(f"cannot run {argv[0]}: {error.strerror}") from None
-    except BaseException:
-        deliver()
-        raise
 
 
 def _kill_group(process: subprocess.Popen[bytes]) -> None:

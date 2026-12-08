@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import os
 import signal
 import subprocess
@@ -9,7 +10,7 @@ import sys
 import threading
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, NoReturn
 
 import pytest
 
@@ -151,18 +152,98 @@ def test_an_interrupt_while_the_program_starts_kills_the_program_and_its_childre
     assert not process_alive(written_pid(pid_file))
 
 
-def test_a_program_starts_with_the_interrupt_neither_blocked_nor_ignored(
-    procs: SubprocessProcs,
-) -> None:
+def interrupt_state(procs: SubprocessProcs) -> tuple[bool, bool]:
+    """Whether SIGINT is blocked, and whether it is ignored, in a program the runner starts."""
     # grep itself, not under a shell: dash unblocks signals when it starts, and would hide the mask.
     status = procs.run(["grep", "-E", "^Sig(Blk|Ign):", "/proc/self/status"]).stdout
     masks = {
         name: int(value, 16) for name, value in (line.split(":") for line in status.splitlines())
     }
     interrupt = 1 << (signal.SIGINT - 1)
+    return bool(masks["SigBlk"] & interrupt), bool(masks["SigIgn"] & interrupt)
 
-    assert masks["SigBlk"] & interrupt == 0
-    assert masks["SigIgn"] & interrupt == 0
+
+def test_a_program_starts_with_the_interrupt_neither_blocked_nor_ignored(
+    procs: SubprocessProcs,
+) -> None:
+    assert interrupt_state(procs) == (False, False)
+
+
+def test_a_program_inherits_an_ignored_interrupt_as_before(procs: SubprocessProcs) -> None:
+    previous = signal.signal(signal.SIGINT, signal.SIG_IGN)
+    try:
+        state = interrupt_state(procs)
+        handler = signal.getsignal(signal.SIGINT)
+    finally:
+        signal.signal(signal.SIGINT, previous)
+
+    assert state == (False, True)
+    assert handler is signal.SIG_IGN
+
+
+def test_a_held_interrupt_goes_to_the_handler_that_was_there_before(
+    procs: SubprocessProcs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list[int] = []
+
+    def recorder(number: int, _frame: object) -> None:
+        calls.append(number)
+
+    class InterruptedOnceStarted(subprocess.Popen[bytes]):
+        def __init__(self, *args: Any, **kwargs: Any) -> None:
+            super().__init__(*args, **kwargs)
+            os.kill(os.getpid(), signal.SIGINT)
+
+    monkeypatch.setattr(subprocess, "Popen", InterruptedOnceStarted)
+    result: ProcResult | None = None
+    handler: object = None
+    previous = signal.signal(signal.SIGINT, recorder)
+    try:
+        with contextlib.suppress(KeyboardInterrupt):  # raised by a runner, not the handler
+            result = procs.run(["sh", "-c", "printf ok"])
+            handler = signal.getsignal(signal.SIGINT)
+    finally:
+        signal.signal(signal.SIGINT, previous)
+
+    assert result == ProcResult(returncode=0, stdout="ok", stderr="")
+    assert calls == [signal.SIGINT]
+    assert handler is recorder
+
+
+@pytest.mark.parametrize("failure", ["cannot start", "another error"])
+def test_an_interrupt_held_while_a_start_fails_reaches_the_caller(
+    procs: SubprocessProcs, monkeypatch: pytest.MonkeyPatch, failure: str
+) -> None:
+    class InterruptedThenFails(subprocess.Popen[bytes]):
+        def __init__(self, *args: Any, **kwargs: Any) -> None:
+            os.kill(os.getpid(), signal.SIGINT)
+            if failure == "another error":
+                raise RuntimeError("broken")
+            super().__init__(*args, **kwargs)
+
+    monkeypatch.setattr(subprocess, "Popen", InterruptedThenFails)
+    before = signal.getsignal(signal.SIGINT)
+
+    with pytest.raises(KeyboardInterrupt):
+        procs.run(["/nonexistent/program"])
+
+    assert signal.getsignal(signal.SIGINT) is before
+
+
+def test_the_interrupt_handler_is_as_before_when_the_run_fails_after_the_start(
+    procs: SubprocessProcs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class FailsOnEnter(subprocess.Popen[bytes]):
+        def __enter__(self) -> NoReturn:
+            raise RuntimeError("broken")
+
+    monkeypatch.setattr(subprocess, "Popen", FailsOnEnter)
+    before = signal.getsignal(signal.SIGINT)
+
+    with pytest.raises(RuntimeError):
+        procs.run(["sh", "-c", "true"])
+
+    assert signal.getsignal(signal.SIGINT) is before
 
 
 def test_run_works_on_a_thread_other_than_the_main_one(procs: SubprocessProcs) -> None:
@@ -202,16 +283,14 @@ def test_the_interrupt_handler_is_as_before_when_starting_fails_otherwise(
     assert signal.getsignal(signal.SIGINT) is before
 
 
-def test_a_handler_set_outside_python_is_left_alone(
-    procs: SubprocessProcs, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_a_handler_set_outside_python_is_left_alone(procs: SubprocessProcs) -> None:
     before = signal.getsignal(signal.SIGINT)
-    monkeypatch.setattr(signal, "getsignal", lambda _number: None)  # what Python says of one
-
-    result = procs.run(["sh", "-c", "printf ok"])
+    # A patch of its own: undoing the fixture's would also undo the throwaway HOME.
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(signal, "getsignal", lambda _number: None)  # what Python says of one
+        result = procs.run(["sh", "-c", "printf ok"])
 
     assert result.stdout == "ok"
-    monkeypatch.undo()
     assert signal.getsignal(signal.SIGINT) is before
 
 
