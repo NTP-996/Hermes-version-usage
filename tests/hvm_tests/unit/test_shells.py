@@ -247,21 +247,31 @@ def test_the_block_run_by_its_shell_exports_hvm_home_and_puts_its_bin_first(
         pytest.skip(f"{command[0]} is not installed")
     home = tmp_path / "my home"
     home.mkdir()
-    script = tmp_path / "startup.ps1"  # pwsh -File wants this suffix; the other shells ignore it
-    script.write_text(apply("", body(shell, hvm_home)) + "printenv HVM_HOME PATH\n", "utf-8")
 
-    done = subprocess.run(
-        [executable, *command[1:], str(script)],
-        env={"HOME": str(home), "PATH": "/usr/bin:/bin"},
-        capture_output=True,
-        encoding="utf-8",
-        check=False,
-        timeout=60,
-    )
+    def run(name: str, text: str) -> subprocess.CompletedProcess[str]:
+        script = tmp_path / name  # pwsh -File wants the suffix .ps1; the other shells ignore it
+        script.write_text(text, "utf-8")
+        return subprocess.run(
+            [executable, *command[1:], str(script)],
+            env={"HOME": str(home), "PATH": "/usr/bin:/bin"},
+            capture_output=True,
+            encoding="utf-8",
+            check=False,
+            timeout=60,
+        )
+
+    # The PATH that the shell starts with, asked from the same shell: PowerShell puts its own folder
+    # in front of the PATH it is given (D-030).
+    started = run("probe.ps1", "printenv PATH\n")
+    assert started.returncode == 0, started.stderr
+    start_path = started.stdout.strip()
+    assert start_path.endswith("/usr/bin:/bin"), start_path
+
+    done = run("startup.ps1", apply("", body(shell, hvm_home)) + "printenv HVM_HOME PATH\n")
 
     expected_home = f"{home}/.hvm" if hvm_home is None else hvm_home
     assert done.returncode == 0, done.stderr
-    assert done.stdout.splitlines() == [expected_home, f"{expected_home}/bin:/usr/bin:/bin"]
+    assert done.stdout.splitlines() == [expected_home, f"{expected_home}/bin:{start_path}"]
 
 
 @pytest.mark.parametrize("hvm_home", [None, UNUSUAL_HVM_HOME], ids=["default", "unusual"])
