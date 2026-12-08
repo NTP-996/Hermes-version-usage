@@ -32,7 +32,7 @@ hvm R0 (02.5) comes before hvm R3 (02.7), which switches a live install.
 
 Last of all, once everything else is done: 02.10.1, hvm's tests in Rust (D-025).
 
-EPIC-05 runs alongside: 05.1.1 once refined and with the owner's go-ahead (the machine needs a live Hermes); 05.2.1
+EPIC-05 runs alongside: 05.1.1, in progress with the owner's go-ahead (D-027); 05.2.1
 whenever the owner wants it, 05.2.2 after 04.2.2; 05.3 with Compare C1; 05.4 before the public release, which comes
 before hvm (D-015).
 

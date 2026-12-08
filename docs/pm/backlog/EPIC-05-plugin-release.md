@@ -18,6 +18,31 @@ refinement. The order is in `TODO.md`.
 |---|---|---|---|---|
 | 05.1.1 | Install the plugin from the repository on the new machine (`scripts/install.sh`). It writes into the live Hermes home: the plugin folder, and its config through `hermes plugins enable`; a new API route also needs a dashboard restart. Each needs the owner's go-ahead | The owner uses what the repository holds | ~1 | 01.1.4 (a live Hermes there) |
 
+### 05.1.1 The plugin installed from the repository
+
+**Points** 1 · **Status** In progress (2026-12-08) · **Depends on** 01.1.4 (Done) · **Traces to** D-027; R-063;
+`README.md` ("Install")
+
+As the owner, I want the plugin installed on this machine's live Hermes from the repository, so that I use what
+the repository holds.
+
+- Given the owner's go-ahead (D-027) and the repository on `hvm-r1`, when `scripts/install.sh` runs, then the
+  plugin folder holds the built panel and its manifest, and Hermes lists the plugin as enabled; the session opens
+  none of the live home's files (names only, and Hermes' own commands).
+- Given the dashboard after a rescan (the owner presses Rescan on its Plugins page, since a rescan needs the
+  dashboard's session) or one restart, when its public plugin list is read, then it lists `version-usage`, and
+  the plugin's bundle is served.
+- Given the owner opens the Analytics page, then the cards "Tokens by Hermes version" and "Version lab" show,
+  and the tokens card shows the running version, or an error that names what is missing.
+- Given the install, then the Version lab is not installed, and the panel's only write in the live home besides
+  the plugin folder and the enable is its timeline file in `plugin-data/version-usage/`.
+
+**First failing test:** Hermes' plugin list on this machine does not list `version-usage` today.
+
+**Risk to a live Hermes:** the install writes the plugin folder and, through `hermes plugins enable`, the live
+config; the owner's go-ahead is D-027. The evidence names no version, plugin or figure of the owner's set-up: those
+stay in `.local/`.
+
 ## Feature 05.2: The tokens-by-version panel
 
 | Id | Story | Value | Size | Depends on |
