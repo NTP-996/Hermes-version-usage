@@ -1,20 +1,32 @@
 #!/bin/sh
 # Checks what a commit adds (story 01.3.2): the author e-mail is a GitHub no-reply address, and the lines the commit
 # adds hold no home path, private e-mail address, private key, key or token, and no raw byte-order mark or bidi
-# control character. Husky's pre-commit and pre-merge-commit hooks run it from the root of the working tree:
+# control character. Husky's pre-commit and pre-merge-commit hooks run it from the root of the working tree, on what
+# is staged; CI and the push hook run it there on a stored commit, whose committer e-mail and message it checks too
+# (01.7.1, R-064):
 #   sh scripts/privacy-check.sh
+#   sh scripts/privacy-check.sh --commit <commit>
 # R-060 in docs/pm/change-log.md says what it refuses, what it lets through and what it does not cover.
 set -u
 LC_ALL=C # bytes, not characters: a line that is not UTF-8 is still read
 export LC_ALL
 unset GIT_DIFF_OPTS # it would put context lines back into the diff, and the lines named would be wrong
+GIT_NO_REPLACE_OBJECTS=1 # the commits as they are stored and pushed, not as a local replacement shows them
+export GIT_NO_REPLACE_OBJECTS
 
-if [ "$#" -ne 0 ]; then
-  printf '%s\n' "usage: sh scripts/privacy-check.sh" >&2
+usage() {
+  printf '%s\n' "usage: sh scripts/privacy-check.sh [--commit <commit>]" >&2
   exit 2
+}
+
+commit=''
+if [ "$#" -eq 2 ] && [ "$1" = --commit ]; then
+  commit=$(git rev-parse -q --verify "$2^{commit}") || usage
+elif [ "$#" -ne 0 ]; then
+  usage
 fi
 
-rule='The rule: the lines a commit adds hold no home path but /home/user, /home/u and /home/someone (a home under a variable, in a sandbox or under <version>, <v>, <trial> or <root> is none); no e-mail address but GitHub no-reply ones, noreply@anthropic.com, noreply@github.com, git@github.com and those of the example domains; no private key, and no key or token (a made-up value says FAKE or EXAMPLE); no raw byte-order mark or bidi control character (build it from an escape). The author e-mail is a GitHub no-reply address.'
+rule='The rule: the lines a commit adds hold no home path but /home/user, /home/u and /home/someone (a home under a variable, in a sandbox or under <version>, <v>, <trial> or <root> is none); no e-mail address but GitHub no-reply ones, noreply@anthropic.com, noreply@github.com, git@github.com and those of the example domains; no private key, and no key or token (a made-up value says FAKE or EXAMPLE); no raw byte-order mark or bidi control character (build it from an escape). The author e-mail is a GitHub no-reply address; so is the committer e-mail of a stored commit, or else noreply@github.com (GitHub as committer).'
 
 say() {
   printf '%s\n' "$1" | tr -d '\000-\010\013-\037\177' >&2
@@ -22,48 +34,104 @@ say() {
 
 refused=''
 
-ident=$(git var GIT_AUTHOR_IDENT) || exit 2
-email=${ident#*<}
+# Who made it: the author; of a stored commit, the committer too, both as the commit object holds them.
+if [ -z "$commit" ]; then
+  author=$(git var GIT_AUTHOR_IDENT) || exit 2
+  of=''
+else
+  object=$(git cat-file commit "$commit") || exit 2
+  short=$(git rev-parse --short "$commit") || exit 2
+  of=" of commit $short"
+  author=$(printf '%s\n' "$object" | sed -n '/^$/q; /^author /p')
+  committer=$(printf '%s\n' "$object" | sed -n '/^$/q; /^committer /p')
+fi
+email=${author#*<}
 email=${email%%>*}
 case $email in
   *@users.noreply.github.com) ;;
   *)
-    say "the author e-mail <$email> is not a GitHub no-reply address (...@users.noreply.github.com)"
+    say "the author e-mail <$email>$of is not a GitHub no-reply address (...@users.noreply.github.com)"
     refused=yes
     ;;
 esac
+if [ -n "$commit" ]; then
+  email=${committer#*<}
+  email=${email%%>*}
+  case $email in
+    *@users.noreply.github.com | noreply@github.com) ;;
+    *)
+      say "the committer e-mail <$email>$of is not a GitHub no-reply address (...@users.noreply.github.com)"
+      refused=yes
+      ;;
+  esac
+fi
 
-# The staged changes against HEAD, whatever the user's diff settings, with no context: only what the commit adds.
-staged() {
-  git -c core.quotePath=false diff --cached --no-color --no-ext-diff --no-textconv --src-prefix=a/ \
-    --dst-prefix=b/ -M -U0 --inter-hunk-context=0 "$@"
+# What a commit adds, whatever the user's diff settings, with no context: added <from> [<to>] gives the lines that
+# <to> adds against <from>, or what is staged against HEAD when <from> is --cached.
+changes() {
+  git -c core.quotePath=false diff --no-color --no-ext-diff --no-textconv --src-prefix=a/ --dst-prefix=b/ -M -U0 \
+    --inter-hunk-context=0 "$@"
 }
-diff=$(staged) || exit 2
-
-# A file that git shows as binary only because an attribute (binary, -diff) or its size says so holds no NUL byte:
-# it is text, and read as text. A file with a NUL byte stays unread (R-060).
-numstat=$(git -c core.quotePath=false diff --cached --no-ext-diff --no-textconv --no-renames --numstat) || exit 2
 tab=$(printf '\t')
-set --
-while IFS=$tab read -r added _ path; do
-  [ "$added" = - ] || continue
-  size=$(git cat-file -s ":$path" 2>/dev/null) || continue
-  nul_free=$(git cat-file blob ":$path" | tr -d '\000' | wc -c)
-  [ $((nul_free)) -eq "$size" ] && set -- "$@" "$path"
-done <<EOF
+added() {
+  changes "$@" || return
+  # A file that git shows as binary only because an attribute (binary, -diff) or its size says so holds no NUL
+  # byte: it is text, and read as text. A file with a NUL byte stays unread (R-060).
+  numstat=$(git -c core.quotePath=false diff --no-ext-diff --no-textconv --no-renames --numstat "$@") || return
+  from=$1
+  to=${2-}
+  set --
+  while IFS=$tab read -r count _ path; do
+    [ "$count" = - ] || continue
+    size=$(git cat-file -s "$to:$path" 2>/dev/null) || continue
+    nul_free=$(git cat-file blob "$to:$path" | tr -d '\000' | wc -c)
+    [ $((nul_free)) -eq "$size" ] && set -- "$@" "$path"
+  done <<EOF
 $numstat
 EOF
-if [ "$#" -gt 0 ]; then
-  text=$(staged --text -- "$@") || exit 2
-  diff="$diff
-$text"
+  [ "$#" -eq 0 ] || changes --text "$from" ${to:+"$to"} -- "$@"
+}
+
+# What the check reads: a diff after each line "parent", one for what is staged and one for each parent of a stored
+# commit (the root commit is read against nothing); then, after a line "message", a stored commit's message as one
+# more file, its lines numbered from 1.
+if [ -z "$commit" ]; then
+  diff=$(added --cached) || exit 2
+  input="parent
+$diff"
+else
+  parents=$(git rev-list --parents -n 1 "$commit") || exit 2
+  parents=${parents#"$commit"}
+  [ -n "$parents" ] || parents=$(git hash-object -t tree /dev/null) || exit 2
+  input=''
+  for parent in $parents; do
+    diff=$(added "$parent" "$commit") || exit 2
+    input="$input
+parent
+$diff"
+  done
+  body=$(printf '%s\n' "$object" | sed '1,/^$/d' | sed 's/^/+/')
+  input="$input
+message
++++ b/commit $short message
+@@ -0,0 +1 @@
+$body"
 fi
 
 # One pass names each finding as <file>:<line>: <what>. The file comes from a header line, which only stands
-# between "diff --git" and the first hunk; an added line that reads like a header is still an added line.
-found=$(printf '%s\n' "$diff" | awk '
+# between "diff --git" and the first hunk; an added line that reads like a header is still an added line. Of a
+# merge, it names the findings on the lines that it adds against every parent, its own: a line that it takes from a
+# parent is checked in the commit that brought it.
+found=$(printf '%s\n' "$input" | awk '
 function rep(s, n,   r) { r = ""; while (n-- > 0) r = r s; return r }
-function report(what) { printf "%s:%d: %s\n", file, line, what }
+function report(what,   finding) {
+  finding = sprintf("%s:%d: %s", file, line, what)
+  if (section == "message") messages[++nmessages] = finding
+  else {
+    if (section == 1) first[++nfirst] = finding
+    seen[section, finding] = 1
+  }
+}
 function made_up(s,   u) { u = toupper(s); return index(u, "FAKE") > 0 || index(u, "EXAMPLE") > 0 }
 
 # A home path: /home/<name> or /Users/<name> where a path starts. The names user, u and someone are placeholders.
@@ -178,6 +246,8 @@ BEGIN {
     "\342\200\252,\342\200\253,\342\200\254,\342\200\255,\342\200\256," \
     "\342\201\246,\342\201\247,\342\201\250,\342\201\251", bidi, ",")
 }
+/^parent$/ { section = ++parents; file = ""; hunk = 0; next }
+/^message$/ { section = "message"; file = ""; hunk = 0; next }
 /^diff --git / { file = ""; hunk = 0; next }
 !hunk && /^\+\+\+ / {
   file = substr($0, 5)
@@ -199,6 +269,14 @@ hunk && /^\+/ {
   invisible(s)
   line++
 }
+END {
+  for (i = 1; i <= nfirst; i++) {
+    own = 1
+    for (p = 2; p <= parents; p++) if (!((p, first[i]) in seen)) own = 0
+    if (own) print first[i]
+  }
+  for (i = 1; i <= nmessages; i++) print messages[i]
+}
 ') || exit 2
 
 if [ -n "$found" ]; then
@@ -207,7 +285,11 @@ if [ -n "$found" ]; then
 fi
 
 if [ -n "$refused" ]; then
-  say "commit refused by the privacy check, for the reasons above"
+  if [ -n "$commit" ]; then
+    say "commit $short fails the privacy check, for the reasons above"
+  else
+    say "commit refused by the privacy check, for the reasons above"
+  fi
   say "$rule"
   exit 1
 fi

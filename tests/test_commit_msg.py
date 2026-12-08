@@ -204,6 +204,133 @@ def test_a_pm_commit_that_renames_code_into_a_document_is_refused(repo: Path) ->
     assert '"tool.sh" is not one' in result.stderr
 
 
+def commit(repo: Path, message: str, *names: str) -> str:
+    """Commit `names` (one line each) and nothing else, with no hook; the commit's id."""
+    if names:
+        stage(repo, *names)
+    made = git(repo, "commit", "-q", "--allow-empty", "-m", message)
+    assert made.returncode == 0, made.stderr
+    return git(repo, "rev-parse", "HEAD").stdout.strip()
+
+
+def check_commit(repo: Path, commit_id: str) -> subprocess.CompletedProcess[str]:
+    """Check a stored commit from the root of `repo`, as CI and the push hook do (R-064)."""
+    run_check = "alias.check=!sh " + str(CHECK)
+    return git(repo, "-c", run_check, "check", "--commit", commit_id)
+
+
+def test_a_stored_commit_is_checked_by_its_own_message(repo: Path) -> None:
+    good = commit(repo, "feat(01.3.1): a stored change")
+    bad = commit(repo, "fix stuff")
+
+    refused = check_commit(repo, bad)
+
+    assert check_commit(repo, good).returncode == 0
+    assert refused.returncode == 1
+    assert '"fix stuff" is not "type(scope): subject"' in refused.stderr
+
+
+def test_a_stored_merge_passes_only_when_the_commit_has_two_parents(repo: Path) -> None:
+    commit(repo, "build(01.3.1): the first commit")
+    git(repo, "checkout", "-q", "-b", "side")
+    commit(repo, "feat(01.3.1): on the side")
+    git(repo, "checkout", "-q", "-")
+    commit(repo, "docs(01.3.1): on the trunk")
+    assert git(repo, "merge", "-q", "--no-ff", "--no-edit", "side").returncode == 0
+    merge = git(repo, "rev-parse", "HEAD").stdout.strip()
+    fake = commit(repo, "Merge branch 'side'")
+
+    refused = check_commit(repo, fake)
+
+    assert check_commit(repo, merge).returncode == 0
+    assert refused.returncode == 1
+    assert "reads as a merge, but the commit has fewer than two parents" in refused.stderr
+
+
+def test_a_stored_revert_passes_only_when_its_body_names_the_reverted_commit(repo: Path) -> None:
+    commit(repo, "build(01.3.1): the first commit")
+    commit(repo, "docs(01.3.1): a change", "notes.md")
+    assert git(repo, "revert", "--no-edit", "HEAD").returncode == 0
+    revert = git(repo, "rev-parse", "HEAD").stdout.strip()
+    fake = commit(repo, 'Revert "docs(01.3.1): a change"')
+
+    refused = check_commit(repo, fake)
+
+    assert check_commit(repo, revert).returncode == 0
+    assert refused.returncode == 1
+    assert "reads as a revert, but its body names no reverted commit" in refused.stderr
+
+
+def test_a_stored_revert_of_a_merge_passes(repo: Path) -> None:
+    commit(repo, "build(01.3.1): the first commit")
+    git(repo, "checkout", "-q", "-b", "side")
+    commit(repo, "docs(01.3.1): on the side", "side.md")
+    git(repo, "checkout", "-q", "-")
+    assert git(repo, "merge", "-q", "--no-ff", "--no-edit", "side").returncode == 0
+    assert git(repo, "revert", "--no-edit", "-m", "1", "HEAD").returncode == 0
+    revert = git(repo, "rev-parse", "HEAD").stdout.strip()
+
+    assert check_commit(repo, revert).returncode == 0
+
+
+def test_a_stored_message_is_read_as_git_stored_it(repo: Path) -> None:
+    message = "# fix stuff\n\nfeat(01.3.1): a valid line further down\n"
+    made = git(repo, "commit", "-q", "--allow-empty", "--cleanup=verbatim", "-m", message)
+    assert made.returncode == 0, made.stderr
+
+    refused = check_commit(repo, "HEAD")
+
+    assert refused.returncode == 1
+    assert '"# fix stuff" is not "type(scope): subject"' in refused.stderr
+
+
+def test_a_stored_commit_is_read_as_stored_whatever_replaces_it_here(repo: Path) -> None:
+    commit(repo, "build(01.3.1): the first commit")
+    stored = commit(repo, "fix stuff")
+    git(repo, "reset", "-q", "--hard", "HEAD~1")
+    good = commit(repo, "feat(01.3.1): a good message")
+    assert git(repo, "replace", stored, good).returncode == 0
+
+    refused = check_commit(repo, stored)
+
+    assert refused.returncode == 1
+    assert '"fix stuff" is not "type(scope): subject"' in refused.stderr
+
+
+def test_a_stored_pm_commit_is_judged_by_its_own_files(repo: Path) -> None:
+    code = commit(repo, "docs(pm): a call that brought a tool", "tool.sh")  # the root commit
+    documents = commit(repo, "docs(pm): a call", "notes.md")
+    stage(repo, "scripts/staged.sh")  # staged now, part of neither commit
+
+    refused = check_commit(repo, code)
+
+    assert refused.returncode == 1
+    assert '"tool.sh" is not one' in refused.stderr
+    assert check_commit(repo, documents).returncode == 0
+
+
+def test_a_stored_pm_merge_is_judged_by_the_files_it_brings(repo: Path) -> None:
+    commit(repo, "build(01.3.1): the first commit")
+    git(repo, "checkout", "-q", "-b", "side")
+    commit(repo, "build(01.3.1): a tool on the side", "tool.sh")
+    git(repo, "checkout", "-q", "-")
+    commit(repo, "docs(01.3.1): on the trunk", "notes.md")
+    merged = git(repo, "merge", "-q", "--no-ff", "-m", "docs(pm): bring the side", "side")
+    assert merged.returncode == 0, merged.stderr
+
+    refused = check_commit(repo, "HEAD")
+
+    assert refused.returncode == 1
+    assert '"tool.sh" is not one' in refused.stderr
+
+
+def test_a_commit_that_does_not_exist_is_a_usage_error(repo: Path) -> None:
+    result = check_commit(repo, "0" * 40)
+
+    assert result.returncode == 2
+    assert result.stderr.startswith("usage: sh scripts/commit-msg.sh")
+
+
 def test_a_first_line_with_bytes_that_are_not_utf8_is_still_checked(repo: Path) -> None:
     # In a UTF-8 locale, grep takes such a file for binary and leaves the line out.
     message = b"fix stuff \xe9\n\nfeat(01.3.1): a valid line further down\n"

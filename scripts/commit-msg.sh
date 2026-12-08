@@ -1,14 +1,25 @@
 #!/bin/sh
 # Checks a commit message (story 01.3.1): a Conventional Commit whose scope is a story id from
 # docs/pm/backlog, or pm for bookkeeping. Husky's commit-msg hook runs it from the root of the working
-# tree:  sh scripts/commit-msg.sh <message file>
+# tree on the message file; CI and the push hook run it there on a stored commit (01.7.1, R-064):
+#   sh scripts/commit-msg.sh <message file>
+#   sh scripts/commit-msg.sh --commit <commit>
 set -u
 LC_ALL=C # bytes, not characters: a line that is not UTF-8 is still read
 export LC_ALL
+GIT_NO_REPLACE_OBJECTS=1 # the commits as they are stored and pushed, not as a local replacement shows them
+export GIT_NO_REPLACE_OBJECTS
 
-if [ "$#" -ne 1 ] || [ ! -r "$1" ]; then
-  printf '%s\n' "usage: sh scripts/commit-msg.sh <message file>" >&2
+usage() {
+  printf '%s\n' "usage: sh scripts/commit-msg.sh <message file> | --commit <commit>" >&2
   exit 2
+}
+
+commit=''
+if [ "$#" -eq 2 ] && [ "$1" = --commit ]; then
+  commit=$(git rev-parse -q --verify "$2^{commit}" 2>/dev/null) || usage
+elif [ "$#" -ne 1 ] || [ ! -r "$1" ]; then
+  usage
 fi
 
 rule='The rule: a commit message starts with "type(scope): subject"; the type is build, chore, ci, docs, feat, fix, perf, refactor, revert, style or test; the scope is a story id from docs/pm/backlog (01.3.1, or several: 01.1.3,01.1.5), or pm for bookkeeping, which takes only documents (*.md); a body follows a blank line.'
@@ -18,10 +29,15 @@ refuse() {
   exit 1
 }
 
-# What git keeps of the message: what is above its scissors line (git commit -v), without the comment
-# lines it adds in the editor and without trailing whitespace (a CR included), from the first line
-# that is not blank.
-message=$(sed '/^# -* >8 -*$/,$d' "$1" | grep -v '^#' | sed 's/[[:space:]]*$//' | sed '/./,$!d')
+# What git keeps of the message: of a file, what is above its scissors line (git commit -v), without
+# the comment lines it adds in the editor; of a stored commit, the message as the commit object holds
+# it. Without trailing whitespace (a CR included), from the first line that is not blank.
+if [ -n "$commit" ]; then
+  message=$(git cat-file commit "$commit" | sed '1,/^$/d')
+else
+  message=$(sed '/^# -* >8 -*$/,$d' "$1" | grep -v '^#')
+fi
+message=$(printf '%s\n' "$message" | sed 's/[[:space:]]*$//' | sed '/./,$!d')
 header=$(printf '%s\n' "$message" | sed -n '1p')
 second=$(printf '%s\n' "$message" | sed -n '2p')
 
@@ -32,10 +48,19 @@ in_progress() {
 case $header in
   '') refuse "the message is empty" ;;
   'Merge '*)
+    if [ -n "$commit" ]; then
+      parents=$(git rev-list --parents -n 1 "$commit" | wc -w)
+      [ $((parents)) -gt 2 ] && exit 0
+      refuse "\"$header\" reads as a merge, but the commit has fewer than two parents"
+    fi
     in_progress MERGE_HEAD && exit 0
     refuse "\"$header\" reads as a merge, but no merge is in progress"
     ;;
   'Revert "'* | 'Reapply "'*)
+    if [ -n "$commit" ]; then
+      printf '%s\n' "$message" | grep -Eq '^This reverts commit [0-9a-f]{40,}(\.|, reversing)?$' && exit 0
+      refuse "\"$header\" reads as a revert, but its body names no reverted commit"
+    fi
     in_progress REVERT_HEAD && exit 0
     refuse "\"$header\" reads as a revert, but no revert is in progress"
     ;;
@@ -69,8 +94,15 @@ scope=${scope%%)*}
 if [ "$scope" = pm ]; then
   # Git's pathspec variables would change what the pattern below means.
   unset GIT_LITERAL_PATHSPECS GIT_GLOB_PATHSPECS GIT_NOGLOB_PATHSPECS GIT_ICASE_PATHSPECS
-  files=$(git -c core.quotePath=false diff --cached --name-only -- . ':(exclude)*.md') ||
-    refuse "the staged files could not be listed"
+  if [ -n "$commit" ]; then
+    # A stored commit brings what it changes against its first parent, as a hook sees it against HEAD.
+    base=$(git rev-parse -q --verify "$commit^1") || base=$(git hash-object -t tree /dev/null)
+    files=$(git -c core.quotePath=false diff-tree --name-only -r "$base" "$commit" -- . ':(exclude)*.md') ||
+      refuse "the files of the commit could not be listed"
+  else
+    files=$(git -c core.quotePath=false diff --cached --name-only -- . ':(exclude)*.md') ||
+      refuse "the staged files could not be listed"
+  fi
   first=$(printf '%s\n' "$files" | sed -n '1p')
   [ -z "$first" ] || refuse "the scope pm takes only documents (*.md), and \"$first\" is not one"
 else

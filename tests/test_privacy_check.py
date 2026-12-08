@@ -508,6 +508,152 @@ def test_the_check_takes_no_arguments() -> None:
     assert result.stderr.startswith("usage: sh scripts/privacy-check.sh")
 
 
+def commit_staged(
+    repo: Path, message: str, author: str = NO_REPLY, committer: str = NO_REPLY
+) -> str:
+    """Commit what is staged, with no hook, as `author` and `committer`; the commit's id."""
+    made = git(
+        repo,
+        "commit",
+        "-q",
+        "--allow-empty",
+        "-m",
+        message,
+        author=author,
+        extra={"GIT_COMMITTER_EMAIL": committer},
+    )
+    assert made.returncode == 0, made.stderr
+    return git(repo, "rev-parse", "HEAD").stdout.strip()
+
+
+def check_commit(repo: Path, commit_id: str) -> subprocess.CompletedProcess[str]:
+    """Check a stored commit from the root of `repo`, as CI and the push hook do (R-064)."""
+    run_check = "alias.privacy=!sh " + str(CHECK)
+    return git(repo, "-c", run_check, "privacy", "--commit", commit_id)
+
+
+def test_a_stored_commit_is_checked_by_its_own_lines(repo: Path) -> None:
+    stage(repo, "notes.md", f"a line\nsee {HOME}zed/x\n")
+    bad = commit_staged(repo, "docs(01.7.1): a home path")
+    stage(repo, "clean.md", "a clean line\n")
+    good = commit_staged(repo, "docs(01.7.1): a clean line")
+
+    refused = check_commit(repo, bad)
+
+    assert refused.returncode == 1
+    assert findings(refused) == [f"notes.md:2: a home path, {HOME}zed"]
+    short = git(repo, "rev-parse", "--short", bad).stdout.strip()
+    assert f"commit {short} fails the privacy check, for the reasons above" in refused.stderr
+    assert check_commit(repo, good).returncode == 0
+
+
+def test_a_stored_root_commit_is_checked_against_nothing(repo: Path) -> None:
+    root = git(repo, "rev-list", "--max-parents=0", "HEAD").stdout.strip()
+
+    result = check_commit(repo, root)
+
+    assert findings(result) == [f"old.md:1: a home path, {HOME}alice"]
+
+
+def test_a_stored_commit_message_is_checked(repo: Path) -> None:
+    sha = commit_staged(repo, f"docs(01.7.1): a note\n\nThe run failed in {HOME}zed/src.")
+    short = git(repo, "rev-parse", "--short", sha).stdout.strip()
+
+    result = check_commit(repo, sha)
+
+    assert findings(result) == [f"commit {short} message:3: a home path, {HOME}zed"]
+
+
+@pytest.mark.parametrize(
+    ("author", "committer", "refusal"),
+    [
+        (NO_REPLY, NO_REPLY, ""),
+        (NO_REPLY, "noreply" + AT + "github.com", ""),
+        ("someone" + AT + "example.net", NO_REPLY, "the author e-mail <someone" + AT),
+        (NO_REPLY, "someone" + AT + "example.net", "the committer e-mail <someone" + AT),
+    ],
+    ids=["no-reply", "github-committer", "author", "committer"],
+)
+def test_a_stored_commit_needs_no_reply_e_mails(
+    repo: Path, author: str, committer: str, refusal: str
+) -> None:
+    sha = commit_staged(repo, "docs(01.7.1): who made it", author=author, committer=committer)
+
+    result = check_commit(repo, sha)
+
+    if refusal:
+        short = git(repo, "rev-parse", "--short", sha).stdout.strip()
+        assert result.returncode == 1
+        assert f"{refusal}example.net> of commit {short} is not a GitHub no-reply address" in (
+            result.stderr
+        )
+    else:
+        assert result.returncode == 0, result.stderr
+
+
+def test_a_stored_merge_leaves_its_lines_to_the_commits_it_merges(repo: Path) -> None:
+    assert git(repo, "checkout", "-q", "-b", "side").returncode == 0
+    stage(repo, "side.md", f"see {HOME}zed/x\n")
+    side = commit_staged(repo, "docs(01.7.1): on the side")
+    assert git(repo, "checkout", "-q", "-").returncode == 0
+    stage(repo, "trunk.md", "a clean line\n")
+    commit_staged(repo, "docs(01.7.1): on the trunk")
+    assert git(repo, "merge", "-q", "--no-ff", "--no-edit", "side").returncode == 0
+    merge = git(repo, "rev-parse", "HEAD").stdout.strip()
+
+    assert check_commit(repo, side).returncode == 1
+    assert check_commit(repo, merge).returncode == 0
+
+
+def test_a_stored_merge_is_checked_for_the_lines_it_adds_itself(repo: Path) -> None:
+    assert git(repo, "checkout", "-q", "-b", "side").returncode == 0
+    stage(repo, "side.md", "a clean line\n")
+    commit_staged(repo, "docs(01.7.1): on the side")
+    assert git(repo, "checkout", "-q", "-").returncode == 0
+    stage(repo, "trunk.md", "a clean line\n")
+    commit_staged(repo, "docs(01.7.1): on the trunk")
+    assert git(repo, "merge", "-q", "--no-ff", "--no-commit", "side").returncode == 0
+    stage(repo, "trunk.md", f"a clean line\nsee {HOME}zed/x\n")
+    merge = commit_staged(repo, "Merge branch 'side'")
+
+    result = check_commit(repo, merge)
+
+    assert findings(result) == [f"trunk.md:2: a home path, {HOME}zed"]
+
+
+def test_a_stored_commit_is_read_as_stored_whatever_replaces_it_here(repo: Path) -> None:
+    stage(repo, "notes.md", f"see {HOME}zed/x\n")
+    stored = commit_staged(repo, "docs(01.7.1): a home path")
+    assert git(repo, "reset", "-q", "--hard", "HEAD~1").returncode == 0
+    stage(repo, "notes.md", "a clean line\n")
+    clean = commit_staged(repo, "docs(01.7.1): a clean line")
+    assert git(repo, "replace", stored, clean).returncode == 0
+
+    result = check_commit(repo, stored)
+
+    assert findings(result) == [f"notes.md:1: a home path, {HOME}zed"]
+
+
+def test_a_stored_text_file_an_attribute_marks_binary_is_still_read(repo: Path) -> None:
+    (repo / ".git" / "info").mkdir(exist_ok=True)
+    (repo / ".git" / "info" / "attributes").write_text("*.md -diff\n", encoding="utf-8")
+    stage(repo, "notes.md", f"a line\n{HOME}zed/x\n")
+    sha = commit_staged(repo, "docs(01.7.1): marked binary")
+    # Neither the index nor the working tree holds it any more: the check reads the commit.
+    assert git(repo, "rm", "-q", "notes.md").returncode == 0
+
+    result = check_commit(repo, sha)
+
+    assert findings(result) == [f"notes.md:2: a home path, {HOME}zed"]
+
+
+def test_the_stored_mode_needs_a_commit(repo: Path) -> None:
+    result = check_commit(repo, "0" * 40)
+
+    assert result.returncode == 2
+    assert result.stderr.startswith("usage: sh scripts/privacy-check.sh")
+
+
 @pytest.fixture
 def hooked(repo: Path, tmp_path: Path) -> Path:
     """`repo` with the check and its hooks, run as Husky's wrappers run them."""
