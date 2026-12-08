@@ -38,10 +38,13 @@ TYPES = [
 SCISSORS = "# ------------------------ >8 ------------------------\n"
 
 
-def git(repo: Path, *args: str, locale: str = "") -> subprocess.CompletedProcess[str]:
+def git(
+    repo: Path, *args: str, locale: str = "", extra: dict[str, str] | None = None
+) -> subprocess.CompletedProcess[str]:
     """Run git in `repo` with no global or system configuration, as a throwaway user."""
     env = {
         **({"LC_ALL": locale} if locale else {}),
+        **(extra or {}),
         "PATH": "/usr/bin:/bin",
         "HOME": str(repo),
         "GIT_CONFIG_GLOBAL": os.devnull,
@@ -70,7 +73,9 @@ def repo(tmp_path: Path) -> Path:
     return root
 
 
-def check(repo: Path, message: str | bytes, locale: str = "") -> subprocess.CompletedProcess[str]:
+def check(
+    repo: Path, message: str | bytes, locale: str = "", extra: dict[str, str] | None = None
+) -> subprocess.CompletedProcess[str]:
     """Run the check on `message` from the root of `repo`, as the hook does."""
     message_file = repo.parent / "COMMIT_EDITMSG"
     if isinstance(message, bytes):
@@ -78,7 +83,7 @@ def check(repo: Path, message: str | bytes, locale: str = "") -> subprocess.Comp
     else:
         message_file.write_text(message, encoding="utf-8")
     run_check = "alias.check=!sh " + str(CHECK)
-    return git(repo, "-c", run_check, "check", str(message_file), locale=locale)
+    return git(repo, "-c", run_check, "check", str(message_file), locale=locale, extra=extra)
 
 
 @pytest.mark.parametrize("kind", TYPES)
@@ -144,7 +149,7 @@ def test_any_other_message_is_refused_with_the_reason_and_the_rule(
 
     assert result.returncode == 1
     assert reason in result.stderr
-    assert result.stderr.splitlines()[-1].startswith('The rule: a commit message starts with')
+    assert result.stderr.splitlines()[-1].startswith("The rule: a commit message starts with")
 
 
 def stage(repo: Path, *names: str) -> None:
@@ -176,6 +181,18 @@ def test_a_pm_commit_of_documents_and_a_story_commit_of_code_are_accepted(repo: 
     assert story.returncode == 0, story.stderr
 
 
+@pytest.mark.parametrize("variable", ["GIT_LITERAL_PATHSPECS", "GIT_NOGLOB_PATHSPECS"])
+def test_the_pm_rule_holds_whatever_gits_pathspec_variables_say(repo: Path, variable: str) -> None:
+    stage(repo, "notes.md")
+    documents = check(repo, "docs(pm): record a call\n", extra={variable: "1"})
+    stage(repo, "scripts/tool.sh")
+    code = check(repo, "docs(pm): record a call\n", extra={variable: "1"})
+
+    assert documents.returncode == 0, documents.stderr
+    assert code.returncode == 1
+    assert '"scripts/tool.sh" is not one' in code.stderr
+
+
 def test_a_pm_commit_that_renames_code_into_a_document_is_refused(repo: Path) -> None:
     stage(repo, "tool.sh")
     assert git(repo, "commit", "-q", "-m", "build(01.3.2): a tool").returncode == 0
@@ -185,6 +202,7 @@ def test_a_pm_commit_that_renames_code_into_a_document_is_refused(repo: Path) ->
 
     assert result.returncode == 1
     assert '"tool.sh" is not one' in result.stderr
+
 
 def test_a_first_line_with_bytes_that_are_not_utf8_is_still_checked(repo: Path) -> None:
     # In a UTF-8 locale, grep takes such a file for binary and leaves the line out.
@@ -267,6 +285,7 @@ def test_the_hook_judges_a_pm_commit_by_the_files_it_takes(hooked: Path) -> None
     assert refused.returncode != 0
     assert '"tool.sh" is not one' in refused.stderr
     assert only_the_note.returncode == 0, only_the_note.stderr
+
 
 def test_pnpm_install_runs_husky_through_prepare() -> None:
     package = json.loads((REPO / "package.json").read_text(encoding="utf-8"))

@@ -9,6 +9,7 @@ from __future__ import annotations
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sysconfig
 from pathlib import Path
@@ -18,6 +19,7 @@ import pytest
 REPO = Path(__file__).resolve().parents[1]
 CHECK = REPO / "scripts" / "privacy-check.sh"
 HOOK = REPO / ".husky" / "pre-commit"
+MERGE_HOOK = REPO / ".husky" / "pre-merge-commit"
 SHELLCHECK = shutil.which(
     "shellcheck", path=os.pathsep.join((sysconfig.get_path("scripts"), os.environ["PATH"]))
 )
@@ -39,10 +41,24 @@ REFUSED = [
     (f"PATH=/usr/bin:{HOME}erin/.local/bin", f"a home path, {HOME}erin"),
     (f"open file://{HOME}frank/x", f"a home path, {HOME}frank"),
     (f"cmd >{HOME}grace/log.txt", f"a home path, {HOME}grace"),
+    (f"<string>{USERS}alice/.hermes/venv/bin/python</string>", f"a home path, {USERS}alice"),
+    (f"results in <code>{HOME}alice/.hermes/lab</code>", f"a home path, {HOME}alice"),
+    (f"<root>{HOME}alice/x</root>", f"a home path, {HOME}alice"),
+    (f"gcc -I{HOME}alice/include -c x.c", f"a home path, {HOME}alice"),
+    (f"docker run -v{HOME}alice/data:/data img", f"a home path, {HOME}alice"),
+    (f"realpath gives /var{HOME}alice/x", f"a home path, {HOME}alice"),
+    (f"cd /mnt/c{USERS}alice/projects", f"a home path, {USERS}alice"),
+    (f"wrote ...{HOME}alice/.hermes/state", f"a home path, {HOME}alice"),
     (f"{HOME}user is a placeholder, {HOME}dave. is not", f"a home path, {HOME}dave"),
     (f"write to {MAIL}", f"an e-mail address, {MAIL}"),
     (f"ssh deploy{AT}build-box.local", f"an e-mail address, deploy{AT}build-box.local"),
     (f"mail jo.fakename{AT}corp-mail.org", f"an e-mail address, jo.fakename{AT}corp-mail.org"),
+    (f"so on...jo.doe{AT}corp-mail.org", f"an e-mail address, jo.doe{AT}corp-mail.org"),
+    (f"logs/alice{AT}corp-mail.org.log", f"an e-mail address, alice{AT}corp-mail.org.log"),
+    (
+        "GET /api?email=alice" + "%40" + "corp-mail.org",
+        f"an e-mail address, alice{AT}corp-mail.org",
+    ),
     ("-----BEGIN " + "OPENSSH PRIVATE KEY-----", "a private key"),
     ("-----BEGIN " + "PRIVATE KEY-----", "a private key"),
     ("-----BEGIN " + "PGP PRIVATE KEY BLOCK-----", "a private key"),
@@ -67,6 +83,13 @@ TOKENS = [
     "pypi-" + "AgE" + "l3" * 20,
     "eyJ" + "hbGciOiJIUzI1NiJ9" + ".eyJ" + "zdWIiOiIxMjM0NTY3ODkwIn0" + "." + "m4" * 10,
     "1234567890" + ":AA" + "n5" * 16 + "N",
+    "https://api.telegram.org/bot" + "7123456789" + ":AA" + "p6" * 16 + "P" + "/getUpdates",
+    "A=1" + BACKSLASH + "n" + "sk-" + "ant-api03-" + "q7" * 12,
+    "MTE" + "r8" * 11 + "R" + "." + "Gs9s9s" + "." + "t1" * 14,
+    "https://discord.com/api/webhooks/" + "1234567890123456789" + "/" + "u2" * 34,
+    "xapp-1-" + "A0" + "B1" * 10 + "-" + "c3" * 30,
+    "https://hooks.slack.com/services/" + "T01ABCDEF/B01ABCDEF/" + "v4" * 12,
+    "syt_" + "YWxpY2U" + "_" + "w5" * 10 + "_" + "x6y7z8",
 ]
 PASSING = [
     f"placeholders: {HOME}user/x, {HOME}u/x and {HOME}someone/x; a sentence ends at {HOME}someone.",
@@ -86,16 +109,19 @@ PASSING = [
     f"a home in a sandbox: $SBX{HOME}.hermes, ${{TMP}}{HOME}profiles, .{HOME}x, data{HOME}keys.txt",
     f"a dot directory: {HOME}.config, {USERS}.Trash",
     f"under a placeholder: ~/.hermes-lab/<version>{HOME}config.yaml, <trial>{HOME}cache",
+    f"the project's placeholders: <ROOT>{HOME}x, <Version>{HOME}config.yaml, <v>{HOME}state.db",
+    f'a sandbox in shell: mkdir -p "$SANDBOX"{HOME}alice/.hermes; cp x $(mktemp -d){HOME}alice',
+    f"font and document files: inter{AT}4.woff2, logo{AT}2x.avif, spec{AT}v2.pdf",
     "-----BEGIN " + "PUBLIC KEY-----",
     "words, not keys: sk-learn-and-more-words-like-it, task-1234567890abcdefghijk",
 ]
 
 
-def git(
-    repo: Path, *args: str, author: str = NO_REPLY, locale: str = ""
-) -> subprocess.CompletedProcess[str]:
-    """Run git in `repo` with no global or system configuration, as a throwaway author."""
-    env = {
+def environment(
+    repo: Path, author: str = NO_REPLY, locale: str = "", extra: dict[str, str] | None = None
+) -> dict[str, str]:
+    """No global or system git configuration, and a throwaway author."""
+    return {
         **({"LC_ALL": locale} if locale else {}),
         "PATH": "/usr/bin:/bin",
         "HOME": str(repo),
@@ -105,15 +131,37 @@ def git(
         "GIT_AUTHOR_EMAIL": author,
         "GIT_COMMITTER_NAME": "someone",
         "GIT_COMMITTER_EMAIL": NO_REPLY,
+        **(extra or {}),
     }
-    return subprocess.run(
+
+
+def git(
+    repo: Path,
+    *args: str,
+    author: str = NO_REPLY,
+    locale: str = "",
+    extra: dict[str, str] | None = None,
+    timeout: float | None = None,
+) -> subprocess.CompletedProcess[str]:
+    """Run git in `repo` in `environment`.
+
+    Past `timeout` seconds, git and every process it started are killed, and the test fails.
+    """
+    with subprocess.Popen(
         ["git", "-C", str(repo), *args],
-        env=env,
-        capture_output=True,
+        env=environment(repo, author, locale, extra),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
         text=True,
         errors="replace",
-        check=False,
-    )
+        start_new_session=True,
+    ) as process:
+        try:
+            out, err = process.communicate(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            os.killpg(process.pid, signal.SIGKILL)
+            raise
+    return subprocess.CompletedProcess(process.args, process.returncode, out, err)
 
 
 @pytest.fixture
@@ -144,11 +192,17 @@ def configure(repo: Path, settings: dict[str, str]) -> None:
 
 
 def check(
-    repo: Path, author: str = NO_REPLY, locale: str = ""
+    repo: Path,
+    author: str = NO_REPLY,
+    locale: str = "",
+    extra: dict[str, str] | None = None,
+    timeout: float | None = None,
 ) -> subprocess.CompletedProcess[str]:
     """Run the check from the root of `repo`, as the hook does."""
     run_check = "alias.privacy=!sh " + str(CHECK)
-    return git(repo, "-c", run_check, "privacy", author=author, locale=locale)
+    return git(
+        repo, "-c", run_check, "privacy", author=author, locale=locale, extra=extra, timeout=timeout
+    )
 
 
 def findings(result: subprocess.CompletedProcess[str]) -> list[str]:
@@ -177,6 +231,14 @@ def test_an_added_key_or_token_is_refused(repo: Path, token: str) -> None:
 
     assert result.returncode == 1
     assert "config.md:1: a key or token" in result.stderr.splitlines()
+
+
+def test_a_token_at_the_start_of_a_line_is_refused(repo: Path) -> None:
+    stage(repo, "config.md", "ghp_" + "a1" * 18 + "\n")
+
+    result = check(repo)
+
+    assert findings(result) == ["config.md:1: a key or token"]
 
 
 @pytest.mark.parametrize("code", BIDI, ids=[f"U+{code:04X}" for code in BIDI])
@@ -237,6 +299,99 @@ def test_the_line_named_is_the_line_in_the_new_file(repo: Path) -> None:
     result = check(repo)
 
     assert findings(result) == [f"old.md:4: a home path, {HOME}zed"]
+
+
+def test_git_diff_opts_in_the_environment_change_no_line_number(repo: Path) -> None:
+    old = f"an old line with {HOME}alice/notes in it"
+    stage(repo, "old.md", f"a new first line\n{old}\n{HOME}zed/x\n")
+
+    result = check(repo, extra={"GIT_DIFF_OPTS": "--unified=3"})
+
+    assert findings(result) == [f"old.md:3: a home path, {HOME}zed"]
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "0123456789abcdef" * 12_500 + f" git{AT}github.com {HOME}zed/x",
+        "abcdefghij." * 18_000 + f" {HOME}zed/x",
+    ],
+    ids=["hex and an address", "dotted"],
+)
+def test_a_long_line_is_read_in_linear_time(repo: Path, line: str) -> None:
+    # A bound, not a measured time (LL-05): the quadratic reading took minutes here.
+    stage(repo, "blob.md", line + "\n")
+
+    result = check(repo, timeout=60)
+
+    assert findings(result) == [f"blob.md:1: a home path, {HOME}zed"]
+
+
+@pytest.mark.parametrize("attribute", ["-diff", "binary"])
+def test_a_text_file_an_attribute_marks_binary_is_still_read(repo: Path, attribute: str) -> None:
+    (repo / ".git" / "info").mkdir(exist_ok=True)
+    (repo / ".git" / "info" / "attributes").write_text(f"*.md {attribute}\n", encoding="utf-8")
+    stage(repo, "notes.md", f"a line\n{HOME}zed/x\n")
+
+    result = check(repo)
+
+    assert findings(result) == [f"notes.md:2: a home path, {HOME}zed"]
+
+
+def test_a_text_file_over_the_size_threshold_is_still_read(repo: Path) -> None:
+    configure(repo, {"core.bigFileThreshold": "1k"})
+    stage(repo, "big.md", "x" * 2048 + f"\n{HOME}zed/x\n")
+
+    result = check(repo)
+
+    assert findings(result) == [f"big.md:2: a home path, {HOME}zed"]
+
+
+def test_a_binary_file_is_not_read_as_text(repo: Path) -> None:
+    # A NUL byte makes the file binary: byte runs in it that spell a BOM, a bidi character or a
+    # home path are no text.
+    raw = BOM + chr(0x202E) + f" {HOME}zed/x\n"
+    stage(repo, "image.png", b"\x89PNG\r\n\x00\x00" + raw.encode())
+
+    result = check(repo)
+
+    assert result.returncode == 0, result.stderr
+
+
+def test_a_staged_file_git_cannot_read_stops_the_check(repo: Path) -> None:
+    stage(repo, "notes.md", "a clean line\n")
+    blob = git(repo, "rev-parse", ":notes.md").stdout.strip()
+    (repo / ".git" / "objects" / blob[:2] / blob[2:]).unlink()
+    (repo / "notes.md").unlink()  # else git reads the unchanged file instead of the blob
+
+    result = check(repo)
+
+    assert result.returncode == 2
+
+
+def test_a_git_that_lacks_an_option_of_the_check_stops_it(repo: Path, tmp_path: Path) -> None:
+    stage(repo, "notes.md", f"{HOME}zed/x\n")
+    real = shutil.which("git", path="/usr/bin:/bin")
+    shim = tmp_path / "bin"
+    shim.mkdir()
+    (shim / "git").write_text(
+        '#!/bin/sh\ncase " $* " in *" --inter-hunk-context=0 "*) exit 129 ;; esac\n'
+        f'exec {real} "$@"\n',
+        encoding="utf-8",
+    )
+    (shim / "git").chmod(0o755)
+
+    # Run as a hook runs it: through a git alias, git would put its own directory first on PATH.
+    result = subprocess.run(
+        ["sh", str(CHECK)],
+        cwd=repo,
+        env=environment(repo, extra={"PATH": f"{shim}:/usr/bin:/bin"}),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert result.returncode == 2
 
 
 def test_every_finding_is_named_in_order(repo: Path) -> None:
@@ -355,15 +510,17 @@ def test_the_check_takes_no_arguments() -> None:
 
 @pytest.fixture
 def hooked(repo: Path, tmp_path: Path) -> Path:
-    """`repo` with the check and its hook, run as Husky's wrapper runs it."""
+    """`repo` with the check and its hooks, run as Husky's wrappers run them."""
     (repo / "scripts").mkdir()
     shutil.copy(CHECK, repo / "scripts" / "privacy-check.sh")
     (repo / ".husky").mkdir()
     shutil.copy(HOOK, repo / ".husky" / "pre-commit")
+    shutil.copy(MERGE_HOOK, repo / ".husky" / "pre-merge-commit")
     hooks = tmp_path / "hooks"
     hooks.mkdir()
-    (hooks / "pre-commit").write_text("#!/bin/sh\nexec sh .husky/pre-commit\n", encoding="utf-8")
-    (hooks / "pre-commit").chmod(0o755)
+    for name in ("pre-commit", "pre-merge-commit"):
+        (hooks / name).write_text(f"#!/bin/sh\nexec sh .husky/{name}\n", encoding="utf-8")
+        (hooks / name).chmod(0o755)
     assert git(repo, "config", "core.hooksPath", str(hooks)).returncode == 0
     return repo
 
@@ -399,11 +556,30 @@ def test_the_hook_checks_only_what_a_partial_commit_takes(hooked: Path) -> None:
     assert git(hooked, "log", "-1", "--format=%s").stdout.strip() == "docs(01.3.2): the clean file"
 
 
-def test_the_pre_commit_hook_runs_the_check() -> None:
-    assert HOOK.read_text(encoding="utf-8") == "sh scripts/privacy-check.sh\n"
+def test_a_merge_that_brings_a_home_path_is_refused(hooked: Path) -> None:
+    assert git(hooked, "checkout", "-q", "-b", "side").returncode == 0
+    stage(hooked, "side.md", f"see {HOME}zed/x\n")
+    # A commit made where no hook ran, as in a worktree before pnpm install.
+    made = git(hooked, "-c", "core.hooksPath=/dev/null", "commit", "-q", "-m", "docs(01.3.2): x")
+    assert made.returncode == 0, made.stderr
+    assert git(hooked, "checkout", "-q", "-").returncode == 0
+    stage(hooked, "trunk.md", "a clean line\n")
+    assert git(hooked, "commit", "-q", "-m", "docs(01.3.2): on the trunk").returncode == 0
+
+    result = git(hooked, "merge", "--no-edit", "side")
+
+    assert result.returncode != 0
+    assert f"side.md:1: a home path, {HOME}zed" in result.stderr.splitlines()
 
 
-@pytest.mark.parametrize("script", [CHECK, HOOK], ids=["check", "hook"])
+@pytest.mark.parametrize("hook", [HOOK, MERGE_HOOK], ids=["pre-commit", "pre-merge-commit"])
+def test_the_hooks_run_the_check(hook: Path) -> None:
+    assert hook.read_text(encoding="utf-8") == "sh scripts/privacy-check.sh\n"
+
+
+@pytest.mark.parametrize(
+    "script", [CHECK, HOOK, MERGE_HOOK], ids=["check", "pre-commit", "pre-merge-commit"]
+)
 def test_the_check_and_the_hook_pass_shellcheck(script: Path) -> None:
     assert SHELLCHECK is not None, "shellcheck comes with the dev dependencies: run uv sync"
 

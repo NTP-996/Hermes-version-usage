@@ -67,7 +67,9 @@ scope=${scope%%)*}
 [ -n "$scope" ] || refuse "the scope is empty: a story id, or pm"
 
 if [ "$scope" = pm ]; then
-  files=$(git -c core.quotePath=false diff --cached --name-only -- ':(exclude)*.md') ||
+  # Git's pathspec variables would change what the pattern below means.
+  unset GIT_LITERAL_PATHSPECS GIT_GLOB_PATHSPECS GIT_NOGLOB_PATHSPECS GIT_ICASE_PATHSPECS
+  files=$(git -c core.quotePath=false diff --cached --name-only -- . ':(exclude)*.md') ||
     refuse "the staged files could not be listed"
   first=$(printf '%s\n' "$files" | sed -n '1p')
   [ -z "$first" ] || refuse "the scope pm takes only documents (*.md), and \"$first\" is not one"
