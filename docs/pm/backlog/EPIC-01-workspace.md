@@ -327,8 +327,9 @@ documents name each check once and the tools can change underneath.
 
 ### 01.3.1 Husky and commit messages that carry a story id
 
-**Points** 2 · **Status** In progress (2026-12-08) · **Depends on** 01.3.5 (Done), Q-023 · **Traces to** D-009 ("add
-husky because we work in TDD"); plan: `docs/superpowers/plans/2026-12-08-01.3.1-commit-messages.md`
+**Points** 2 · **Status** Done (2026-12-08; `412f143`, `102c131`, `009d7b3`, `fcc9dfd`) · **Depends on** 01.3.5
+(Done), Q-023 · **Traces to** D-009 ("add husky because we work in TDD"); plan:
+`docs/superpowers/plans/2026-12-08-01.3.1-commit-messages.md`; R-058, R-059
 
 As the owner, I want Husky installed with a commit-message check that accepts only Conventional Commits carrying a
 story id, so that every commit traces to a story.
@@ -341,11 +342,36 @@ story id, so that every commit traces to a story.
 
 **First failing test:** a commit with the message `fix stuff` succeeds today.
 
+**Evidence** (2026-12-08; logs in the git-ignored `.local/gate-logs/2026-12-08/01.3.1/`, the review in
+`.local/reviews/2026-12-08/01.3.1/`):
+
+- First failing test: before the change, in a throwaway worktree, `git commit --allow-empty -m "fix stuff"`
+  succeeded (a commit never pushed).
+- Criterion 1: `pnpm install --frozen-lockfile` ran `prepare`, that is `husky` (9.1.7, about 4 KB, D-014), and
+  `core.hooksPath` became `.husky/_`, with Husky's wrappers; a test runs Husky in a throwaway repository and finds
+  the same. The hook runs only where `pnpm install` has run (R-058).
+- Criterion 2: `feat(02.3.1): resolve pins`, with a body and the attribution trailers, passes the check and a real
+  commit through the hook in a throwaway repository. Every commit of this repository since `412f143` passed the
+  hook, among them one scoped to four story ids.
+- Criterion 3: after the change, `git commit --allow-empty -m "fix stuff"` in this repository was refused with
+  'commit message refused: "fix stuff" is not "type(scope): subject"' and the rule, and made no commit; a type
+  outside the list, a missing, empty or malformed scope and an id the backlog lacks are each refused with their
+  reason (`tests/test_commit_msg.py`, 53 tests).
+- Criterion 4: `docs(pm): …` passes. Which files a `pm` commit may stage is 01.3.2's (R-059).
+- Gates: `pnpm run gate:push` passed, pytest 2,739 passed and 6 skipped, vitest 46 passed.
+- Fresh review (Definition of Done, item 6), by two agents: 25 findings, two of them high. Fixed in `009d7b3`
+  (git's merge and revert messages pass only during a merge or revert, fixup prefixes are checked, the message is
+  read as git keeps it; tests for every guard, which caught each of eight mutants) and `fcc9dfd` (the documents,
+  R-058). Moved to stories that have not started (R-059): the push hook and CI re-check stored messages, which the
+  commit-msg hook never sees for `git revert`, `cherry-pick`, `am` and rebases, or where the hook is not
+  installed; a `pm` commit stages only documents. Not taken up, as no criterion asks for them: a length limit on
+  the first line, a letter in the subject, looking ids up in the index, a comment character other than `#`.
+
 **Format to start from:** `docs/handoff/2026-12-05/README.md`, "Formats found in the owner's earlier projects".
 
 ### 01.3.2 Identity and privacy checks on every commit
 
-**Points** 2 · **Status** Ready after 01.3.1 · **Depends on** 01.3.1 · **Traces to** RK-02, RK-09; LL-03
+**Points** 2 · **Status** Ready · **Depends on** 01.3.1 (Done) · **Traces to** RK-02, RK-09; LL-03
 
 As the owner, I want a commit refused when its author e-mail is not a GitHub no-reply address, or when a staged
 file holds a home path, a private e-mail, a key or a token, so that nothing personal reaches the public repository
@@ -416,7 +442,7 @@ error escapes the helper.
 
 ### 01.3.3 On commit: fast checks of the staged files
 
-**Points** 3 · **Status** Ready after 01.3.1 · **Depends on** 01.3.1, 01.3.5 (Done) · **Traces to** ADR-001;
+**Points** 3 · **Status** Ready · **Depends on** 01.3.1 (Done), 01.3.5 (Done) · **Traces to** ADR-001;
 RK-10
 
 As a developer, I want the commit hook to check formatting, lint and types of the staged files and run the tests
@@ -432,7 +458,7 @@ slowing the test-first loop.
 
 ### 01.3.4 On push: the full gate with coverage thresholds
 
-**Points** 2 · **Status** Ready after 01.3.1 and Q-028 · **Depends on** 01.3.1, 01.3.5 (Done), 01.3.6 (Done),
+**Points** 2 · **Status** Ready after Q-028 · **Depends on** 01.3.1 (Done), 01.3.5 (Done), 01.3.6 (Done),
 Q-028 ·
 **Traces to** the owner's standard (80 %)
 
