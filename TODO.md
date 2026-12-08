@@ -9,7 +9,7 @@ up, and independent Ready work goes on meanwhile.
 
 ## Now
 
-01.3.2, identity and privacy checks on every commit (Ready). 01.3.1 is Done: every commit message carries a story id
+01.3.2, identity and privacy checks on every commit (in progress). 01.3.1 is Done: every commit message carries a story id
 or `pm`, and the commit-msg hook checks it.
 
 ## Next: EPIC-01, in order

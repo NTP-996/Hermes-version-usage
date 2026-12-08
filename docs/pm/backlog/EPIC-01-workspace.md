@@ -371,7 +371,8 @@ story id, so that every commit traces to a story.
 
 ### 01.3.2 Identity and privacy checks on every commit
 
-**Points** 2 · **Status** Ready · **Depends on** 01.3.1 (Done) · **Traces to** RK-02, RK-09; LL-03
+**Points** 2 · **Status** In progress (2026-12-08) · **Depends on** 01.3.1 (Done) · **Traces to** RK-02, RK-09;
+LL-03; plan: `docs/superpowers/plans/2026-12-08-01.3.2-privacy-checks.md`
 
 As the owner, I want a commit refused when its author e-mail is not a GitHub no-reply address, or when a staged
 file holds a home path, a private e-mail, a key or a token, so that nothing personal reaches the public repository
