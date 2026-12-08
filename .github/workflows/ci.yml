@@ -1,6 +1,7 @@
 # CI (story 01.7.1): on every push and pull request, the push gate with every shell installed, the dependency
 # audits, and the re-checks of the commits that the target does not hold yet (R-064). Every action is pinned to a
-# full commit, its release in the comment, and every tool to a version.
+# full commit, its release in the comment, and every tool to a version. Each check keeps its log under its step id,
+# and a failure shows the end of the failed check's log as an annotation, which needs no sign-in to read (R-067).
 name: CI
 
 on:
@@ -34,10 +35,11 @@ jobs:
           persist-credentials: false
 
       - name: Re-check the commits that the target does not hold yet
+        id: recheck
         env:
           BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || 'origin/main' }}
           HEAD_COMMIT: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
-        run: sh scripts/recheck-commits.sh "$BASE" "$HEAD_COMMIT"
+        run: sh scripts/recheck-commits.sh "$BASE" "$HEAD_COMMIT" 2>&1 | tee "$RUNNER_TEMP/ci-recheck.log"
 
       - name: Install the shells of the shim and shell tests, and strace
         run: |
@@ -72,20 +74,40 @@ jobs:
           uv python dir --bin >> "$GITHUB_PATH"
 
       - name: Install the dependencies from the lockfiles
+        id: install
         run: |
-          pnpm install --frozen-lockfile
-          uv sync --frozen
+          {
+            pnpm install --frozen-lockfile
+            uv sync --frozen
+          } 2>&1 | tee "$RUNNER_TEMP/ci-install.log"
 
       - name: The push gate
-        run: pnpm run gate:push
+        id: gate
+        run: pnpm run gate:push 2>&1 | tee "$RUNNER_TEMP/ci-gate.log"
 
       - name: Every skipped test, and none that is not expected
-        run: uv run --frozen sh scripts/ci-skips.sh
+        id: skips
+        run: uv run --frozen sh scripts/ci-skips.sh 2>&1 | tee "$RUNNER_TEMP/ci-skips.log"
 
       - name: Audit the Node dependencies
-        run: pnpm audit
+        id: audit-node
+        run: pnpm audit 2>&1 | tee "$RUNNER_TEMP/ci-audit-node.log"
 
       - name: Audit the Python dependencies
+        id: audit-python
         run: |
           uv export --frozen --format requirements-txt --all-groups --no-emit-project --output-file "$RUNNER_TEMP/requirements.txt"
-          uvx pip-audit@2.10.1 --requirement "$RUNNER_TEMP/requirements.txt" --disable-pip --require-hashes --strict
+          uvx pip-audit@2.10.1 --requirement "$RUNNER_TEMP/requirements.txt" --disable-pip --require-hashes --strict 2>&1 | tee "$RUNNER_TEMP/ci-audit-python.log"
+
+      - name: On a failure, the end of the failed check's log as an annotation, which anyone can read
+        if: failure()
+        env:
+          STEPS: ${{ toJSON(steps) }}
+        run: |
+          for key in $(jq -r 'to_entries[] | select(.value.outcome == "failure") | .key' <<< "$STEPS"); do
+            log="$RUNNER_TEMP/ci-$key.log"
+            [ -f "$log" ] || continue
+            tail -n 150 "$log" | awk -v name="$key" '
+              { gsub(/%/, "%25"); gsub(/\r/, "%0D"); text = text $0 "%0A" }
+              END { printf "::error title=%s::%s\n", name, text }'
+          done

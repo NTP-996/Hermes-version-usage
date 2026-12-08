@@ -10,6 +10,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+import pytest
+
 REPO = Path(__file__).resolve().parents[1]
 WORKFLOW = REPO / ".github" / "workflows" / "ci.yml"
 README = REPO / "README.md"
@@ -93,22 +95,33 @@ def test_an_older_python_is_on_the_path_for_the_test_that_hvm_refuses_one() -> N
 def test_the_dependencies_come_from_the_lockfiles() -> None:
     install = step("Install the dependencies")
 
-    assert "pnpm install --frozen-lockfile\n" in install
-    assert "uv sync --frozen\n" in install
+    assert "  pnpm install --frozen-lockfile\n" in install
+    assert "  uv sync --frozen\n" in install
+    assert '} 2>&1 | tee "$RUNNER_TEMP/ci-install.log"\n' in install
 
 
 def test_ci_runs_the_push_gate_then_fails_on_a_skip_it_does_not_expect() -> None:
-    assert "run: pnpm run gate:push\n" in step("The push gate")
-    assert "run: uv run --frozen sh scripts/ci-skips.sh\n" in step("Every skipped test")
+    assert 'run: pnpm run gate:push 2>&1 | tee "$RUNNER_TEMP/ci-gate.log"\n' in step(
+        "The push gate"
+    )
+    assert (
+        'run: uv run --frozen sh scripts/ci-skips.sh 2>&1 | tee "$RUNNER_TEMP/ci-skips.log"\n'
+        in (step("Every skipped test"))
+    )
 
 
 def test_both_audits_fail_on_a_known_vulnerability() -> None:
     python = step("Audit the Python dependencies")
 
-    assert "run: pnpm audit\n" in step("Audit the Node dependencies")
+    assert 'run: pnpm audit 2>&1 | tee "$RUNNER_TEMP/ci-audit-node.log"\n' in step(
+        "Audit the Node dependencies"
+    )
     assert "uv export --frozen --format requirements-txt --all-groups --no-emit-project" in python
     assert re.search(rf"uvx pip-audit@{VERSION} ", python)
-    assert "--disable-pip --require-hashes --strict\n" in python
+    assert (
+        '--disable-pip --require-hashes --strict 2>&1 | tee "$RUNNER_TEMP/ci-audit-python.log"\n'
+        in python
+    )
 
 
 def test_the_commits_that_the_target_lacks_are_rechecked() -> None:
@@ -122,7 +135,41 @@ def test_the_commits_that_the_target_lacks_are_rechecked() -> None:
         "HEAD_COMMIT: ${{ github.event_name == 'pull_request'"
         " && github.event.pull_request.head.sha || github.sha }}\n" in recheck
     )
-    assert 'run: sh scripts/recheck-commits.sh "$BASE" "$HEAD_COMMIT"\n' in recheck
+    assert (
+        'run: sh scripts/recheck-commits.sh "$BASE" "$HEAD_COMMIT" 2>&1'
+        ' | tee "$RUNNER_TEMP/ci-recheck.log"\n' in recheck
+    )
+
+
+@pytest.mark.parametrize(
+    ("name", "key"),
+    [
+        ("Re-check the commits", "recheck"),
+        ("Install the dependencies", "install"),
+        ("The push gate", "gate"),
+        ("Every skipped test", "skips"),
+        ("Audit the Node dependencies", "audit-node"),
+        ("Audit the Python dependencies", "audit-python"),
+    ],
+)
+def test_each_check_keeps_its_log_under_its_step_id(name: str, key: str) -> None:
+    logged = step(name)
+
+    assert f"        id: {key}\n" in logged
+    assert f'2>&1 | tee "$RUNNER_TEMP/ci-{key}.log"\n' in logged
+
+
+def test_a_failure_shows_the_end_of_the_failed_checks_log_where_anyone_can_read_it() -> None:
+    """The log of a public repository's run needs a sign-in; its annotations do not (R-067)."""
+    shown = step("On a failure")
+
+    assert "        if: failure()\n" in shown
+    assert "          STEPS: ${{ toJSON(steps) }}\n" in shown
+    assert 'select(.value.outcome == "failure")' in shown
+    assert 'log="$RUNNER_TEMP/ci-$key.log"' in shown
+    assert "tail -n 150" in shown
+    assert 'printf "::error title=%s::%s\\n", name, text' in shown
+    assert text().rstrip().endswith(shown.rstrip())  # the last step: it sees every outcome
 
 
 def test_the_readme_shows_the_ci_status_of_the_working_branch() -> None:
