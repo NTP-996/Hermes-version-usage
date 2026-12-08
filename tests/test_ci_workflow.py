@@ -1,0 +1,121 @@
+"""Story 01.7.1: the CI workflow, read as text, as no YAML parser comes with the dev dependencies.
+
+The run on GitHub is the story's real test. These keep the workflow from losing what the story
+asks of it: actions pinned to a full commit, read-only permissions, the whole history, the push gate
+with every shell, the check of skipped tests, both audits and the re-check of the commits.
+"""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+WORKFLOW = REPO / ".github" / "workflows" / "ci.yml"
+README = REPO / "README.md"
+VERSION = r"[0-9]+\.[0-9]+\.[0-9]+"
+
+
+def text() -> str:
+    return WORKFLOW.read_text(encoding="utf-8")
+
+
+def step(name: str) -> str:
+    """The text of the one step whose name starts with `name`."""
+    steps = ["- " + part for part in re.split(r"(?m)^      - ", text())[1:]]
+    found = [each for each in steps if each.startswith(f"- name: {name}")]
+    assert len(found) == 1, f"{len(found)} steps are named {name!r}"
+    return found[0]
+
+
+def test_ci_runs_on_every_push_and_pull_request() -> None:
+    assert "\non:\n  push:\n  pull_request:\n" in text()
+
+
+def test_the_workflow_may_only_read_the_repository() -> None:
+    assert "\npermissions:\n  contents: read\n" in text()
+    assert "write" not in text()
+
+
+def test_every_action_is_pinned_to_a_full_commit_with_its_version() -> None:
+    uses = [line.strip() for line in text().splitlines() if "uses:" in line]
+
+    assert len(uses) == 3
+    for line in uses:
+        assert re.fullmatch(rf"uses: [\w.-]+/[\w.-]+@[0-9a-f]{{40}} # v{VERSION}", line), line
+
+
+def test_ci_runs_on_a_named_ubuntu_release() -> None:
+    assert "    runs-on: ubuntu-24.04\n" in text()
+
+
+def test_the_checkout_takes_the_whole_history_and_keeps_no_credentials() -> None:
+    checkout = step("Check out")
+
+    assert "uses: actions/checkout@" in checkout
+    assert "fetch-depth: 0\n" in checkout
+    assert "persist-credentials: false\n" in checkout
+
+
+def test_every_shell_is_installed_and_required() -> None:
+    shells = step("Install the shells")
+
+    assert '      HVM_REQUIRE_ALL_SHELLS: "1"\n' in text()
+    assert (
+        "apt-get install -y -qq --no-install-recommends fish elvish zsh busybox strace\n" in shells
+    )
+    assert "for tool in bash dash zsh busybox fish elvish pwsh strace; do" in shells
+
+
+def test_node_pnpm_uv_and_python_are_the_pinned_ones() -> None:
+    volta = step("Set up Volta")
+    uv = step("Set up uv")
+
+    assert re.search(rf"\n          volta-version: {VERSION}\n", volta)
+    assert "node-version" not in volta  # the node that package.json pins
+    assert '      VOLTA_FEATURE_PNPM: "1"\n' in text()
+    assert 'run: volta install "pnpm@$(jq -r .volta.pnpm package.json)"' in step("Install pnpm")
+    assert re.search(rf"\n          version: {VERSION}\n", uv)
+    assert '\n          python-version: "3.14"\n' in uv
+    assert "\n          require-checksums: true\n" in uv
+
+
+def test_the_dependencies_come_from_the_lockfiles() -> None:
+    install = step("Install the dependencies")
+
+    assert "pnpm install --frozen-lockfile\n" in install
+    assert "uv sync --frozen\n" in install
+
+
+def test_ci_runs_the_push_gate_then_fails_on_a_skip_it_does_not_expect() -> None:
+    assert "run: pnpm run gate:push\n" in step("The push gate")
+    assert "run: uv run --frozen sh scripts/ci-skips.sh\n" in step("Every skipped test")
+
+
+def test_both_audits_fail_on_a_known_vulnerability() -> None:
+    python = step("Audit the Python dependencies")
+
+    assert "run: pnpm audit\n" in step("Audit the Node dependencies")
+    assert "uv export --frozen --format requirements-txt --all-groups --no-emit-project" in python
+    assert re.search(rf"uvx pip-audit@{VERSION} ", python)
+    assert "--disable-pip --require-hashes --strict\n" in python
+
+
+def test_the_commits_that_the_target_lacks_are_rechecked() -> None:
+    recheck = step("Re-check the commits")
+
+    assert (
+        "BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha"
+        " || 'origin/main' }}\n" in recheck
+    )
+    assert (
+        "HEAD_COMMIT: ${{ github.event_name == 'pull_request'"
+        " && github.event.pull_request.head.sha || github.sha }}\n" in recheck
+    )
+    assert 'run: sh scripts/recheck-commits.sh "$BASE" "$HEAD_COMMIT"\n' in recheck
+
+
+def test_the_readme_shows_the_ci_status_of_the_working_branch() -> None:
+    assert "/actions/workflows/ci.yml/badge.svg?branch=hvm-r1)" in README.read_text(
+        encoding="utf-8"
+    )

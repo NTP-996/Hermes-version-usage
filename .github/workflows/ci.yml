@@ -1,0 +1,84 @@
+# CI (story 01.7.1): on every push and pull request, the push gate with every shell installed, the dependency
+# audits, and the re-checks of the commits that the target does not hold yet (R-064). Every action is pinned to a
+# full commit, its release in the comment, and every tool to a version.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  gate:
+    name: Gate, audits and re-checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      VOLTA_FEATURE_PNPM: "1"
+      HVM_REQUIRE_ALL_SHELLS: "1"
+    steps:
+      - name: Check out the whole history, for the re-checks
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Re-check the commits that the target does not hold yet
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || 'origin/main' }}
+          HEAD_COMMIT: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+        run: sh scripts/recheck-commits.sh "$BASE" "$HEAD_COMMIT"
+
+      - name: Install the shells of the shim and shell tests, and strace
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends fish elvish zsh busybox strace
+          for tool in bash dash zsh busybox fish elvish pwsh strace; do
+            where=$(command -v "$tool") || { printf '::error::%s is not installed\n' "$tool"; exit 1; }
+            printf '%s: %s\n' "$tool" "$where"
+          done
+
+      - name: Set up Volta, which runs the node that package.json pins
+        uses: volta-cli/action@615a78f6c83e116339c53b94f3f82b4d6c0b7d18 # v5.0.0
+        with:
+          volta-version: 1.1.1
+
+      - name: Install pnpm through Volta, at the version that package.json pins
+        run: volta install "pnpm@$(jq -r .volta.pnpm package.json)"
+
+      - name: Set up uv and Python
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: 0.11.13
+          python-version: "3.14"
+          require-checksums: true
+          enable-cache: false
+
+      - name: Install the dependencies from the lockfiles
+        run: |
+          pnpm install --frozen-lockfile
+          uv sync --frozen
+
+      - name: The push gate
+        run: pnpm run gate:push
+
+      - name: Every skipped test, and none that is not expected
+        run: uv run --frozen sh scripts/ci-skips.sh
+
+      - name: Audit the Node dependencies
+        run: pnpm audit
+
+      - name: Audit the Python dependencies
+        run: |
+          uv export --frozen --format requirements-txt --all-groups --no-emit-project --output-file "$RUNNER_TEMP/requirements.txt"
+          uvx pip-audit@2.10.1 --requirement "$RUNNER_TEMP/requirements.txt" --disable-pip --require-hashes --strict

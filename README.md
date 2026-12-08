@@ -1,5 +1,7 @@
 # hermes-version-usage
 
+[![CI](https://github.com/NTP-996/Hermes-version-usage/actions/workflows/ci.yml/badge.svg?branch=hvm-r1)](https://github.com/NTP-996/Hermes-version-usage/actions/workflows/ci.yml?query=branch%3Ahvm-r1)
+
 **Find the model and Hermes version that work best for you: your prompts, your setup, your judgement.**
 
 Benchmarks rank bare models on other people's tasks. Your Hermes is not bare: your skills, memory, persona
