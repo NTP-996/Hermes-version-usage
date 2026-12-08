@@ -59,8 +59,8 @@ pnpm run build                          # the esbuild bundle
 ```
 
 `pnpm run gate:commit` runs the first three checks (01.3.3 narrows it to the staged files). A race in hvm's process
-runner fails pytest about once in a hundred runs until Q-028 is settled: R-057 says what to do. Two more commands, not
-gates:
+runner fails pytest about once in a hundred runs until story 01.3.7 is Done (D-024): R-057 says what to do. Two more
+commands, not gates:
 
 ```bash
 uv run pytest -q -p no:cacheprovider -rs   # lists every skipped test and why

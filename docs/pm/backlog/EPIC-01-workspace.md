@@ -481,6 +481,29 @@ error escapes the helper.
   reason, since their stand-in handed other paths to the real `Path.read_text`) and a low one (the stand-in's
   signature) were fixed in `a3ad483`; the other medium one, no evidence here, is fixed by this record.
 
+### 01.3.7 hvm's runner leaves no program running after an early interrupt
+
+**Points** 1 · **Status** Ready · **Depends on** none · **Traces to** Q-028, D-024; R-057
+
+As the owner, I want hvm's process runner to kill the program it starts, with its children, also when an interrupt
+arrives while the program is being started, so that the gate fails only for a real defect before the push hook
+(01.3.4) and CI (01.7.1) run it on every push, and a user's Ctrl-C never leaves a helper running.
+
+- Given an interrupt (SIGINT) that arrives after `SubprocessProcs.run` (`hvm/adapters/procs.py`) has started the
+  program and before it waits for it, as Q-028's probe sends it from inside `subprocess.Popen`, when the runner
+  handles it, then the program and its children are killed and the `KeyboardInterrupt` reaches the caller, as for
+  an interrupt during the wait.
+- Given a program that the runner starts, then SIGINT is neither blocked nor ignored in it (its
+  `/proc/self/status`), as today: an interrupt held back while the program starts is not held back in the program.
+- Given an interrupt during the wait, a timeout, or a program that cannot be started, then the runner behaves as
+  today; no assertion of hvm's existing tests changes, so that hvm's tests stay the specification (Q-001).
+- Given the fix, when the gates run, then every gate passes, and
+  `test_an_interrupt_while_waiting_kills_the_program_and_its_children`, run 500 times on its own, fails in none (it
+  failed in 1 of 100 before, Q-028).
+
+**First failing test:** Q-028's probe as a test: an interrupt raised from inside `subprocess.Popen`, once the
+program has started, leaves the program's child running today.
+
 ### 01.3.3 On commit: fast checks of the staged files
 
 **Points** 3 · **Status** Ready · **Depends on** 01.3.1 (Done), 01.3.5 (Done) · **Traces to** ADR-001;
@@ -499,8 +522,8 @@ slowing the test-first loop.
 
 ### 01.3.4 On push: the full gate with coverage thresholds
 
-**Points** 3 · **Status** Ready after Q-028 · **Depends on** 01.3.1 (Done), 01.3.5 (Done), 01.3.6 (Done),
-Q-028 ·
+**Points** 3 · **Status** Ready after 01.3.7 · **Depends on** 01.3.1 (Done), 01.3.5 (Done), 01.3.6 (Done),
+01.3.7 ·
 **Traces to** the owner's standard (80 %)
 
 As the owner, I want the push hook to run the full gate with a coverage floor of 80 %, so that nothing that would
@@ -691,7 +714,7 @@ its reference is set up on something small.
 
 ### 01.7.1 CI runs the push gate for every language, plus dependency audits
 
-**Points** 3 · **Status** Ready after Q-028 · **Depends on** 01.3.5 (Done), Q-023, 01.3.6 (Done), Q-028 · **Traces
+**Points** 3 · **Status** Ready after 01.3.7 · **Depends on** 01.3.5 (Done), Q-023, 01.3.6 (Done), 01.3.7 · **Traces
 to** LL-06;
 RK-07
 
