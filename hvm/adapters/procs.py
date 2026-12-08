@@ -2,8 +2,8 @@
 
 A helper (git, a login shell) starts in a session of its own with an empty standard input, so it
 can never wait for an answer on the terminal and Ctrl-C reaches only hvm. When it outlives its
-timeout, or hvm is interrupted while waiting, its whole process group is killed: no helper, and
-no child of a helper, is left running or holding hvm's pipes.
+timeout, or hvm is interrupted while it starts or waits for it, its whole process group is killed:
+no helper, and no child of a helper, is left running or holding hvm's pipes.
 """
 
 from __future__ import annotations
@@ -13,7 +13,8 @@ import os
 import signal
 import subprocess
 import sys
-from collections.abc import Mapping, Sequence
+import threading
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Final, NoReturn
 
@@ -52,20 +53,11 @@ class SubprocessProcs:
         Raises:
             HvmError: The program cannot be started, or did not finish within `timeout`.
         """
-        try:
-            process = subprocess.Popen(
-                list(argv),
-                stdin=subprocess.DEVNULL,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                env=None if env is None else dict(env),
-                cwd=cwd,
-                start_new_session=True,
-            )
-        except OSError as error:
-            raise HvmError(f"cannot run {argv[0]}: {error.strerror}") from None
+        deliver = _hold_interrupts()
+        process = _start(argv, env, cwd, deliver)
         with process:
             try:
+                deliver()  # an interrupt that came while the program started arrives here
                 stdout, stderr = process.communicate(timeout=timeout)
             except subprocess.TimeoutExpired:
                 _kill_group(process)
@@ -97,6 +89,56 @@ class SubprocessProcs:
             for number, handler in previous.items():
                 signal.signal(number, handler)
             raise HvmError(f"cannot run {argv[0]}: {error.strerror}") from None
+
+
+def _hold_interrupts() -> Callable[[], None]:
+    """Hold SIGINT back from now on; the function returned ends the hold and delivers a held one.
+
+    A program that hvm starts is killed, with its group, in a block that is entered only once the
+    program has started. An interrupt held back until then arrives inside that block, raised again
+    for the handler that was there before (Q-028). The handler, not the signal mask, holds it back:
+    a mask would be passed on to every program hvm starts. Only the main thread takes signals and
+    may set their handlers; elsewhere, or under a handler set outside Python, nothing is held.
+    """
+    previous = signal.getsignal(signal.SIGINT)
+    if previous is None or threading.current_thread() is not threading.main_thread():
+        return lambda: None
+    handler = previous
+    held: list[int] = []
+    signal.signal(signal.SIGINT, lambda number, _frame: held.append(number))
+
+    def deliver() -> None:
+        signal.signal(signal.SIGINT, handler)
+        if held:
+            held.clear()
+            signal.raise_signal(signal.SIGINT)
+
+    return deliver
+
+
+def _start(
+    argv: Sequence[str],
+    env: Mapping[str, str] | None,
+    cwd: Path | None,
+    deliver: Callable[[], None],
+) -> subprocess.Popen[bytes]:
+    """Start a program in a session of its own; if it cannot start, `deliver` before the error."""
+    try:
+        return subprocess.Popen(
+            list(argv),
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            env=None if env is None else dict(env),
+            cwd=cwd,
+            start_new_session=True,
+        )
+    except OSError as error:
+        deliver()
+        raise HvmError(f"cannot run {argv[0]}: {error.strerror}") from None
+    except BaseException:
+        deliver()
+        raise
 
 
 def _kill_group(process: subprocess.Popen[bytes]) -> None:

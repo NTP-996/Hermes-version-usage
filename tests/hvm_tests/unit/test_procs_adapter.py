@@ -6,8 +6,10 @@ import os
 import signal
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -116,6 +118,87 @@ def test_an_interrupt_while_waiting_kills_the_program_and_its_children(
         procs.run(["sh", "-c", script], timeout=20)
 
     assert not process_alive(int(pid_file.read_text()))
+
+
+def written_pid(pid_file: Path) -> int:
+    """The pid a program writes into `pid_file`, once it is there (5 s at most)."""
+    deadline = time.monotonic() + 5
+    while time.monotonic() < deadline:
+        text = pid_file.read_text() if pid_file.exists() else ""
+        if text.strip():
+            return int(text)
+        time.sleep(0.01)
+    raise AssertionError(f"{pid_file} was not written")
+
+
+def test_an_interrupt_while_the_program_starts_kills_the_program_and_its_children(
+    procs: SubprocessProcs, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Q-028's probe: the interrupt arrives inside subprocess.Popen, after the program starts."""
+    pid_file = tmp_path / "child.pid"
+
+    class InterruptedOnceStarted(subprocess.Popen[bytes]):
+        def __init__(self, *args: Any, **kwargs: Any) -> None:
+            super().__init__(*args, **kwargs)
+            written_pid(pid_file)  # the program has started its child
+            os.kill(os.getpid(), signal.SIGINT)
+
+    monkeypatch.setattr(subprocess, "Popen", InterruptedOnceStarted)
+
+    with pytest.raises(KeyboardInterrupt):
+        procs.run(["sh", "-c", f"sleep 30 & echo $! >{pid_file}; wait"], timeout=20)
+
+    assert not process_alive(written_pid(pid_file))
+
+
+def test_a_program_starts_with_the_interrupt_neither_blocked_nor_ignored(
+    procs: SubprocessProcs,
+) -> None:
+    status = procs.run(["sh", "-c", "grep -E '^Sig(Blk|Ign):' /proc/self/status"]).stdout
+    masks = {
+        name: int(value, 16) for name, value in (line.split(":") for line in status.splitlines())
+    }
+    interrupt = 1 << (signal.SIGINT - 1)
+
+    assert masks["SigBlk"] & interrupt == 0
+    assert masks["SigIgn"] & interrupt == 0
+
+
+def test_run_works_on_a_thread_other_than_the_main_one(procs: SubprocessProcs) -> None:
+    results: list[ProcResult] = []
+    worker = threading.Thread(target=lambda: results.append(procs.run(["sh", "-c", "printf ok"])))
+
+    worker.start()
+    worker.join(timeout=10)
+
+    assert results == [ProcResult(returncode=0, stdout="ok", stderr="")]
+
+
+def test_the_interrupt_handler_is_as_before_after_a_run_and_a_failed_start(
+    procs: SubprocessProcs,
+) -> None:
+    before = signal.getsignal(signal.SIGINT)
+
+    procs.run(["sh", "-c", "true"])
+    with pytest.raises(HvmError):
+        procs.run(["/nonexistent/program"])
+
+    assert signal.getsignal(signal.SIGINT) is before
+
+
+def test_the_interrupt_handler_is_as_before_when_starting_fails_otherwise(
+    procs: SubprocessProcs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def broken(*_args: object, **_kwargs: object) -> None:
+        raise RuntimeError("broken")
+
+    monkeypatch.setattr(subprocess, "Popen", broken)
+    before = signal.getsignal(signal.SIGINT)
+
+    with pytest.raises(RuntimeError):
+        procs.run(["sh", "-c", "true"])
+
+    assert signal.getsignal(signal.SIGINT) is before
 
 
 def run_python(code: str, tmp_path: Path) -> subprocess.CompletedProcess[bytes]:
