@@ -459,7 +459,7 @@ slowing the test-first loop.
 
 ### 01.3.4 On push: the full gate with coverage thresholds
 
-**Points** 2 · **Status** Ready after Q-028 · **Depends on** 01.3.1 (Done), 01.3.5 (Done), 01.3.6 (Done),
+**Points** 3 · **Status** Ready after Q-028 · **Depends on** 01.3.1 (Done), 01.3.5 (Done), 01.3.6 (Done),
 Q-028 ·
 **Traces to** the owner's standard (80 %)
 
@@ -470,7 +470,9 @@ fail CI is pushed.
 - Given the commits a push sends, when the hook runs, then each stored message passes `scripts/commit-msg.sh`, so
   that a message that never met the commit-msg hook (made by `git revert`, `cherry-pick`, `am` or a rebase, in a
   worktree without the hook, or with it skipped) is refused before it leaves (R-059).
-- Given the commits a push sends, when the hook runs, then the lines they add pass the privacy check of 01.3.2, and a
+- Given the commits a push sends that the remote does not hold yet and that were made since the privacy check exists
+  (`7b63af1`), when the hook runs, then their added lines and messages pass the privacy check of 01.3.2, their author
+  and committer e-mails are GitHub no-reply addresses (GitHub's own `noreply@github.com` as committer passes), and a
   `pm` message is judged by the files of its own commit, not by the index (R-061).
 - Given Python coverage under 80 % over the measured packages, when pushing, then the push is refused.
 - Given 01.4.4 is done, then the TypeScript coverage floor is part of the same gate.
@@ -662,8 +664,10 @@ dependencies, so that a green check on GitHub means the same as a green push her
   the expected list fails the run. Every shell is installed there, so the fish, elvish and pwsh tests run too.
 - Given a known vulnerable dependency, when the audit runs, then CI fails.
 - Given the commits of a push or pull request, when CI runs, then each message passes `scripts/commit-msg.sh` (R-059).
-- Given the commits of a push or pull request, when CI runs, then the lines they add pass the privacy check of 01.3.2
-  (R-061).
+- Given the commits of a push or pull request that the target does not hold yet and that were made since the privacy
+  check exists (`7b63af1`), when CI runs, then their added lines and messages pass the privacy check of 01.3.2, their
+  author and committer e-mails are GitHub no-reply addresses (GitHub's own `noreply@github.com` as committer passes),
+  and a `pm` message is judged by the files of its own commit (R-061).
 - Given the README, when the story is done, then it shows the CI status.
 
 **First failing test:** none in the repository; the first CI run on the branch, before the workflow is complete.

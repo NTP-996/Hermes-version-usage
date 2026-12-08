@@ -184,7 +184,8 @@ the Plugins page's rescan.
 
 Changes are written test-first; the checks above must pass, and commit messages follow
 [Conventional Commits](https://www.conventionalcommits.org/) with a story id as the scope, for example
-`feat(01.4.2): …`, or `pm` for bookkeeping. `pnpm install` installs a git hook that checks this (story 01.3.1).
+`feat(01.4.2): …`, or `pm` for bookkeeping (documents only). `pnpm install` installs the git hooks that check this
+(story 01.3.1) and keep personal details out of what a commit adds (story 01.3.2).
 
 ## Project documents
 

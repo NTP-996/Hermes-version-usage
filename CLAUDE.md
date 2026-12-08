@@ -54,7 +54,7 @@ pnpm run gate:push                      # the gate: the checks below, in order; 
 pnpm run lint                           # ruff check .
 pnpm run format:check                   # ruff format --check, on hvm and tests/hvm_tests
 pnpm run typecheck                      # mypy, then tsc
-pnpm run test                           # pytest (2,824 passed, 6 skipped: fish, elvish, pwsh not installed), vitest
+pnpm run test                           # pytest (2,860 passed, 6 skipped: fish, elvish, pwsh not installed), vitest
 pnpm run build                          # the esbuild bundle
 ```
 

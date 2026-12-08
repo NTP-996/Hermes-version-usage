@@ -46,7 +46,7 @@ Before the first edit, say:
 
 - **The story id for the commits:** the id as the Conventional Commits scope, for example `feat(01.4.2): …`; the
   commit-msg hook refuses a message without it (01.3.1). The scope `pm` is only for bookkeeping, and for a commit
-  that only records the owner's decisions, questions or calls.
+  that only records the owner's decisions, questions or calls; it takes Markdown files only (01.3.2).
 - **Its criteria and its first failing test:** `docs/pm/backlog/EPIC-NN-<name>.md`, section `### <id>`.
 - **Its design section:** what its "Traces to" field names (a design in `docs/design/`, an ADR, a decision), and its
   implementation plan in `docs/superpowers/plans/` if it has one. Build nothing from a design or plan whose banner

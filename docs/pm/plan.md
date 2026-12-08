@@ -51,7 +51,9 @@ repository as it goes, with its script kept in git so that it can resume.
   the story id as the scope (for example `feat(02.3.1): …`, or several ids: `docs(01.1.3,01.1.5): …`), which
   Husky's commit-msg hook checks (01.3.1, R-058). A commit that only records the owner's decisions, questions or
   calls (the change log and the documents they change) takes the scope `pm` and names their ids in its body, for
-  example `Story: none (D-015)`; a commit that refines a story takes that story's id as its scope (R-055).
+  example `Story: none (D-015)`; it holds Markdown files only, which the hook checks too (01.3.2), so a decision that
+  changes another file goes into a commit of its story. A commit that refines a story takes that story's id as its
+  scope (R-055).
 - Commits use the repository's GitHub no-reply address. Before every push, scan the changed files for personal
   details and secrets (`checklists.md`).
 

@@ -79,5 +79,5 @@ source file and line of the version they were read from. In force.
 | Rule | Status |
 |---|---|
 | Conventional Commits, one topic each; attribution trailers kept | In force |
-| The story id as the scope (`feat(02.3.1): …`; several: `docs(01.1.3,01.1.5): …`), or `pm` for bookkeeping; checked by the commit-msg hook (R-058) | In force (01.3.1) |
-| The GitHub no-reply address as the author e-mail; the lines a commit adds hold no home path, private e-mail address, key or token, and no raw byte-order mark or bidi control character, which code builds from an escape (LL-08); checked by the pre-commit hook (R-060) | In force (01.3.2); the push scan stays (`docs/pm/checklists.md`) |
+| The story id as the scope (`feat(02.3.1): …`; several: `docs(01.1.3,01.1.5): …`), or `pm` for bookkeeping, with documents only (`*.md`); checked by the commit-msg hook (R-058) | In force (01.3.1, 01.3.2) |
+| The GitHub no-reply address as the author e-mail; the lines a commit adds hold no home path, private e-mail address, key or token, and no raw byte-order mark or bidi control character, which code builds from an escape (LL-08); checked by the pre-commit and pre-merge-commit hooks (R-060) | In force (01.3.2); the push scan stays (`docs/pm/checklists.md`) |
