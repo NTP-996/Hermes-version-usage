@@ -741,9 +741,8 @@ its reference is set up on something small.
 
 ### 01.7.1 CI runs the push gate for every language, plus dependency audits
 
-**Points** 3 · **Status** Ready · **Depends on** 01.3.5 (Done), Q-023, 01.3.6 (Done), 01.3.7 (Done) · **Traces
-to** LL-06;
-RK-07
+**Points** 5 · **Status** In progress (2026-12-08) · **Depends on** 01.3.5 (Done), Q-023, 01.3.6 (Done), 01.3.7
+(Done) · **Traces to** LL-06; RK-07; D-028; R-064; plan: `docs/superpowers/plans/2026-12-08-01.7.1-ci.md`
 
 As the owner, I want CI to run the same gate as the push hook, with every shell installed, and to audit the
 dependencies, so that a green check on GitHub means the same as a green push here.

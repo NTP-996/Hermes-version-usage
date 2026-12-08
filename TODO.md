@@ -9,7 +9,7 @@ up, and independent Ready work goes on meanwhile.
 
 ## Now
 
-01.7.1, CI runs the push gate for every language, plus dependency audits (Ready). 01.3.7 is Done: an interrupt while
+01.7.1, CI runs the push gate for every language, plus dependency audits (in progress, D-028). 01.3.7 is Done: an interrupt while
 hvm's runner starts a program no longer leaves it running, and the gate no longer fails at random (Q-028).
 
 ## Next: EPIC-01, in order
