@@ -483,7 +483,8 @@ error escapes the helper.
 
 ### 01.3.7 hvm's runner leaves no program running after an early interrupt
 
-**Points** 1 · **Status** Ready · **Depends on** none · **Traces to** Q-028, D-024; R-057
+**Points** 1 · **Status** In progress (2026-12-08) · **Depends on** none · **Traces to** Q-028, D-024; R-057,
+R-062; plan: `docs/superpowers/plans/2026-12-08-01.3.7-early-interrupt.md`
 
 As the owner, I want hvm's process runner to kill the program it starts, with its children, also when an interrupt
 arrives while the program is being started, so that the gate fails only for a real defect before the push hook

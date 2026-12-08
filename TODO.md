@@ -9,7 +9,7 @@ up, and independent Ready work goes on meanwhile.
 
 ## Now
 
-01.3.7, hvm's runner leaves no program running after an early interrupt (Ready): the owner chose to fix Q-028's race
+01.3.7, hvm's runner leaves no program running after an early interrupt (in progress): the owner chose to fix Q-028's race
 before CI (D-024). 01.3.2 is Done: the commit hooks refuse a home path, a private e-mail address, a key or token, or
 a raw byte-order mark or bidi character in what a commit adds.
 
