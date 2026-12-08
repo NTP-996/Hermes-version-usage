@@ -1,0 +1,2 @@
+# The Python tests that CI expects to be skipped, one per line, as "<file>: <reason>" (story 01.7.1).
+# scripts/ci-skips.sh fails the CI run on any other skip. Every shell is installed in CI, so none is expected.
