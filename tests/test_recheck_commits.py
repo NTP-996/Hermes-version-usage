@@ -135,6 +135,20 @@ def test_commits_before_each_start_are_not_rechecked(repo: Path) -> None:
     assert "the privacy of 1 (from " in result.stdout
 
 
+def test_a_branch_cut_before_the_starts_is_rechecked_too(repo: Path) -> None:
+    """A pull request from a branch cut from main, which holds neither start (R-068)."""
+    since = starts(repo)
+    assert git(repo, "checkout", "-q", "-b", "docs", "main").returncode == 0
+    bad = commit(repo, "fix stuff", "notes.md", f"see {HOME}zed/x\n")
+
+    result = recheck(repo, *since, "main", "docs")
+
+    assert result.returncode == 1
+    assert f"{short(repo, bad)} fix stuff: the message check refuses it" in result.stderr
+    assert f"{short(repo, bad)} fix stuff: the privacy check refuses it" in result.stderr
+    assert "re-checked 1 commits of main..docs: the message of 1 (from " in result.stdout
+
+
 def test_every_refused_commit_is_named_once_oldest_first(repo: Path) -> None:
     since = starts(repo)
     first = commit(repo, "fix stuff", "notes.md", f"see {HOME}zed/x\n")

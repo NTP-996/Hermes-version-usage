@@ -1,8 +1,9 @@
 #!/bin/sh
-# Re-checks the commits that a target does not hold yet (story 01.7.1, R-064): the message of each commit from the
-# commit-msg hook's first commit on passes scripts/commit-msg.sh, and each commit from the privacy check's first
-# commit on passes scripts/privacy-check.sh, both read as the commit is stored. CI runs it from the root of the
-# working tree, and so will the push hook (01.3.4):
+# Re-checks the commits that a target does not hold yet (story 01.7.1, R-064): the message of each commit made since
+# the commit-msg hook began passes scripts/commit-msg.sh, and each commit made since the privacy check began passes
+# scripts/privacy-check.sh, both read as the commit is stored. A check applies to every commit but those that its
+# first commit descends from (R-068). CI runs it from the root of the working tree, and so will the push hook
+# (01.3.4):
 #   sh scripts/recheck-commits.sh [--messages-from <commit>] [--privacy-from <commit>] <base> [<head>]
 # It re-checks the commits of <base>..<head> (HEAD by default), oldest first, and names each check that refuses one.
 # It exits 1 when a check refuses a commit, and 2 when it cannot re-check every commit.
@@ -51,20 +52,24 @@ for start in "$messages_from" "$privacy_from"; do
     exit 2
   }
 done
+messages_from=$(git rev-parse "$messages_from^{commit}") || exit 2
+privacy_from=$(git rev-parse "$privacy_from^{commit}") || exit 2
 from_messages=$(git rev-parse --short "$messages_from") || exit 2
 from_privacy=$(git rev-parse --short "$privacy_from") || exit 2
 
 here=$(dirname "$0")
 status=0
 
-# ancestor <start> <commit>: whether the commit is <start> or descends from it.
-ancestor() {
-  git merge-base --is-ancestor "$1" "$2"
+# since <start> <commit>: whether a check that began at <start> applies to the commit. It applies to every commit
+# but those that <start> descends from, which came before it: also to a branch cut from main, where no start is.
+since() {
+  [ "$2" = "$1" ] && return 0
+  git merge-base --is-ancestor "$2" "$1"
   case $? in
-    0) return 0 ;;
-    1) return 1 ;;
+    0) return 1 ;;
+    1) return 0 ;;
     *)
-      say "whether $2 descends from $1 cannot be told"
+      say "whether $1 descends from $2 cannot be told"
       exit 2
       ;;
   esac
@@ -95,11 +100,11 @@ for commit in $commits; do
   short=$(git rev-parse --short "$commit") || exit 2
   subject=$(git cat-file commit "$commit" | sed '1,/^$/d' | sed -n '1p')
   passed=yes
-  if ancestor "$messages_from" "$commit"; then
+  if since "$messages_from" "$commit"; then
     messages=$((messages + 1))
     check message commit-msg.sh || passed=''
   fi
-  if ancestor "$privacy_from" "$commit"; then
+  if since "$privacy_from" "$commit"; then
     privacy=$((privacy + 1))
     check privacy privacy-check.sh || passed=''
   fi
