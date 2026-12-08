@@ -147,6 +147,45 @@ def test_any_other_message_is_refused_with_the_reason_and_the_rule(
     assert result.stderr.splitlines()[-1].startswith('The rule: a commit message starts with')
 
 
+def stage(repo: Path, *names: str) -> None:
+    for name in names:
+        (repo / name).parent.mkdir(parents=True, exist_ok=True)
+        (repo / name).write_text("a line\n", encoding="utf-8")
+    assert git(repo, "add", *names).returncode == 0
+
+
+def test_a_pm_commit_that_stages_anything_but_documents_is_refused_with_the_file(
+    repo: Path,
+) -> None:
+    stage(repo, "notes.md", "scripts/tool.sh", "zz/last.py")
+
+    result = check(repo, "docs(pm): record a call\n")
+
+    assert result.returncode == 1
+    assert 'pm takes only documents (*.md), and "scripts/tool.sh" is not one' in result.stderr
+    assert result.stderr.splitlines()[-1].startswith("The rule: a commit message starts with")
+
+
+def test_a_pm_commit_of_documents_and_a_story_commit_of_code_are_accepted(repo: Path) -> None:
+    stage(repo, "notes.md", "docs/pm/change-log.md")
+    pm = check(repo, "docs(pm): record a call\n")
+    stage(repo, "scripts/tool.sh")
+    story = check(repo, "feat(01.3.2): add a tool\n")
+
+    assert pm.returncode == 0, pm.stderr
+    assert story.returncode == 0, story.stderr
+
+
+def test_a_pm_commit_that_renames_code_into_a_document_is_refused(repo: Path) -> None:
+    stage(repo, "tool.sh")
+    assert git(repo, "commit", "-q", "-m", "build(01.3.2): a tool").returncode == 0
+    assert git(repo, "mv", "tool.sh", "tool.md").returncode == 0
+
+    result = check(repo, "docs(pm): the tool as a document\n")
+
+    assert result.returncode == 1
+    assert '"tool.sh" is not one' in result.stderr
+
 def test_a_first_line_with_bytes_that_are_not_utf8_is_still_checked(repo: Path) -> None:
     # In a UTF-8 locale, grep takes such a file for binary and leaves the line out.
     message = b"fix stuff \xe9\n\nfeat(01.3.1): a valid line further down\n"
@@ -218,6 +257,16 @@ def test_the_hook_takes_gits_own_messages_for_a_merge_and_a_revert(hooked: Path)
     assert reverted.returncode == 0, reverted.stderr
     assert git(hooked, "log", "-1", "--format=%s").stdout.startswith('Revert "')
 
+
+def test_the_hook_judges_a_pm_commit_by_the_files_it_takes(hooked: Path) -> None:
+    stage(hooked, "tool.sh", "notes.md")
+
+    refused = git(hooked, "commit", "-m", "docs(pm): a note and a tool")
+    only_the_note = git(hooked, "commit", "-m", "docs(pm): a note", "--", "notes.md")
+
+    assert refused.returncode != 0
+    assert '"tool.sh" is not one' in refused.stderr
+    assert only_the_note.returncode == 0, only_the_note.stderr
 
 def test_pnpm_install_runs_husky_through_prepare() -> None:
     package = json.loads((REPO / "package.json").read_text(encoding="utf-8"))
