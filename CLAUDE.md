@@ -38,7 +38,7 @@ their status: `docs/coding-standards.md`. Until the story that changes a tool is
 | Area | Runs today | Target, and its story |
 |---|---|---|
 | Python environment | uv (`.venv`) | Miniconda (01.5.2) |
-| Git hooks | Husky's commit-message check (01.3.1) | fast checks on commit (01.3.3), the full gate on push (01.3.4) |
+| Git hooks | Husky: the commit-message check (01.3.1), the privacy check (01.3.2) | fast checks on commit (01.3.3), the full gate on push (01.3.4) |
 | TypeScript checks | `tsc` strict, vitest | plus ESLint with functional rules and Prettier (01.4.2) |
 | JavaScript | `scripts/build.mjs` | none tracked (01.4.1) |
 | Rust | none | a Cargo workspace in the gate (01.6.1) |
@@ -54,7 +54,7 @@ pnpm run gate:push                      # the gate: the checks below, in order; 
 pnpm run lint                           # ruff check .
 pnpm run format:check                   # ruff format --check, on hvm and tests/hvm_tests
 pnpm run typecheck                      # mypy, then tsc
-pnpm run test                           # pytest (2,739 passed, 6 skipped: fish, elvish, pwsh not installed), vitest
+pnpm run test                           # pytest (2,824 passed, 6 skipped: fish, elvish, pwsh not installed), vitest
 pnpm run build                          # the esbuild bundle
 ```
 

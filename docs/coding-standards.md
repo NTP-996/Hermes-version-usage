@@ -15,7 +15,7 @@ hvm's code (`hvm/`, `tests/hvm_tests/`, `scripts/install-hvm.sh`) is on the bran
 | Rust for everything else that is new: hvm and the parts of Compare and Cost & speed that run outside Hermes | Target, 01.6.1 (no Rust toolchain in the repository yet) |
 | TypeScript for the dashboard UI (`src/`), in strict mode | In force |
 | No JavaScript source files. Generated output (`dashboard/dist/`) is exempt; the build script `scripts/build.mjs` becomes TypeScript | Target, 01.4.1 |
-| POSIX `sh` for hvm's installer (`scripts/install-hvm.sh`), the shim and the rc block hvm writes for POSIX shells, each shellchecked in the tests; git hooks and what they call too (01.3.1, 01.3.2): the commit-message check `scripts/commit-msg.sh`; and the gate runner `scripts/gate.sh` (01.3.5). The other shells get code of their own: the tests run each shell's rc block in that shell (skipped when it is missing), shellcheck the bash completion, and syntax-check the bash and zsh completions | In force. The fish, elvish and PowerShell completions are checked as text only. The plugin's own scripts (`scripts/install.sh`, `lab-install.sh`, `lab-remove.sh`) are bash and not shellchecked yet |
+| POSIX `sh` for hvm's installer (`scripts/install-hvm.sh`), the shim and the rc block hvm writes for POSIX shells, each shellchecked in the tests; git hooks and what they call too (01.3.1, 01.3.2): the commit-message check `scripts/commit-msg.sh` and the privacy check `scripts/privacy-check.sh`; and the gate runner `scripts/gate.sh` (01.3.5). The other shells get code of their own: the tests run each shell's rc block in that shell (skipped when it is missing), shellcheck the bash completion, and syntax-check the bash and zsh completions | In force. The fish, elvish and PowerShell completions are checked as text only. The plugin's own scripts (`scripts/install.sh`, `lab-install.sh`, `lab-remove.sh`) are bash and not shellchecked yet |
 | Code that Hermes loads adds no dependency to Hermes' own environment: the standard library only | In force |
 
 ## Style: functional
@@ -80,4 +80,4 @@ source file and line of the version they were read from. In force.
 |---|---|
 | Conventional Commits, one topic each; attribution trailers kept | In force |
 | The story id as the scope (`feat(02.3.1): …`; several: `docs(01.1.3,01.1.5): …`), or `pm` for bookkeeping; checked by the commit-msg hook (R-058) | In force (01.3.1) |
-| The GitHub no-reply address as the author e-mail, checked by a hook; staged files scanned for personal details and secrets | Checked by hand now (`docs/pm/checklists.md`); hook: target, 01.3.2 |
+| The GitHub no-reply address as the author e-mail; the lines a commit adds hold no home path, private e-mail address, key or token, and no raw byte-order mark or bidi control character, which code builds from an escape (LL-08); checked by the pre-commit hook (R-060) | In force (01.3.2); the push scan stays (`docs/pm/checklists.md`) |

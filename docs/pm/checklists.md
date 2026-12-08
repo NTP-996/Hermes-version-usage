@@ -62,7 +62,7 @@ installs the system packages in step 4):
    `VOLTA_FEATURE_PNPM=1` exported and `pnpm --version` printing the pin (R-042),
    `pnpm install --frozen-lockfile && uv sync --frozen` (both worked online on a fresh clone on 2026-12-07: a failure is
    a fix to this checklist), the gate, `pnpm run gate:push` (`CLAUDE.md`), and
-   `uv run pytest -q -p no:cacheprovider -rs` for the list of skips. Last count: 2,739 passed and 6 skipped (fish,
+   `uv run pytest -q -p no:cacheprovider -rs` for the list of skips. Last count: 2,824 passed and 6 skipped (fish,
    elvish and pwsh not installed). Run the tests as a normal user: as root, the file-permission tests skip. With
    `HVM_REQUIRE_ALL_SHELLS=1` the shim contract tests fail when dash, bash, zsh or busybox is missing; a missing fish,
    elvish, pwsh, strace, `zsh/zpty` module or older Python only adds skips (the shell tests look for fish, elvish and
@@ -134,7 +134,10 @@ skip.
    it; in a new clone or worktree, `pnpm install` first; never skip it with `--no-verify` or `HUSKY=0`); the
    attribution trailers.
 3. `git diff --cached --stat` read. No `.env`, credentials, coverage files, local settings, `.local/` or unpacked
-   spike records.
+   spike records. The pre-commit hook (01.3.2, R-060) refuses a commit whose author e-mail is not a GitHub no-reply
+   address, or whose added lines hold a home path, an e-mail address other than no-reply and example ones, a key or
+   token, or a raw byte-order mark or bidi control character. A made-up value says FAKE or EXAMPLE, or uses an
+   example domain; code builds an invisible character from an escape (LL-08).
 
 ## Before a push to the public repository
 
@@ -146,8 +149,8 @@ skip.
    other projects; the research on similar projects; owner and group names inside archives. Allowed: the Python version,
    the installed shells, the skip reasons and that a machine runs Linux (R-031, R-036, D-013, R-045). The session runs
    this whole scan itself before every push (grep or a short script), and its result stops the push until every match is
-   judged: its exit status is never hidden, for example behind a pipe (R-052). It runs also once story 01.3.2's hook
-   exists: the hook adds the checks it covers and replaces none of this. Known false positives: the SSH remote
+   judged: its exit status is never hidden, for example behind a pipe (R-052). It runs also with the pre-commit hook
+   of 01.3.2: the hook adds the checks it covers and replaces none of this. Known false positives: the SSH remote
    `git@github.com`, the placeholder paths (`/home/user`, `/home/u`, `/home/someone`) and made-up test values. No
    pattern list is committed: it would hold the very names it looks for, so it stays in `.local/`.
 2. The commits themselves: `git log --format='%an %ae %cn %ce' origin/<branch>..HEAD` shows only the agreed name

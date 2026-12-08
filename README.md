@@ -144,7 +144,7 @@ Requirements: a working Hermes with its dashboard, Node 22 + pnpm (pinned via Vo
 
 ```bash
 export VOLTA_FEATURE_PNPM=1      # with Volta: only then is pnpm the pinned version (scripts/install.sh too)
-pnpm install --frozen-lockfile   # the build tools, and this repository's commit-message hook (HUSKY=0 leaves it out)
+pnpm install --frozen-lockfile   # the build tools, and this repository's commit hooks (HUSKY=0 leaves them out)
 scripts/install.sh               # build, copy to ~/.hermes/plugins/version-usage, enable, rescan the dashboard
 ```
 
