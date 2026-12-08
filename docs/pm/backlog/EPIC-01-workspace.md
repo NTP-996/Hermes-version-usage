@@ -591,7 +591,7 @@ that "TypeScript, not JavaScript" holds for the whole repository.
 ### 01.4.2 ESLint with strict TypeScript and functional rules, and Prettier
 
 **Points** 3 · **Status** Ready · **Depends on** 01.3.5 (Done), Q-023 · **Traces to** D-009 ("Functional
-programming"); `docs/coding-standards.md`
+programming"); `docs/coding-standards.md`; R-066
 
 As the owner, I want lint rules that check strict TypeScript and the functional style, and one formatter, so that
 the style is enforced by tools, not by memory.
@@ -602,6 +602,8 @@ the style is enforced by tools, not by memory.
 - Given today's code, when the rules are switched on, then it passes, or each existing breach is listed as a
   temporary exception owned by 01.4.3.
 - Given `pnpm run format:check`, when a file is not formatted, then it fails.
+- Given a test left focused with `.only` anywhere in `src/`, also inside a skipped suite, when `pnpm run lint`
+  runs, then it fails: `vitest run --allowOnly=false` does not refuse an `.only` inside `describe.skip`.
 
 **First failing test:** `pnpm run lint` does not lint `src/` (after 01.3.5 it runs ruff only).
 
@@ -622,20 +624,27 @@ response, instead of throwing.
 
 ### 01.4.4 A coverage floor of 80 % for the TypeScript
 
-**Points** 1 · **Status** Ready · **Depends on** 01.3.5 (Done), Q-023 · **Traces to** the owner's standard
-(80 %)
+**Points** 2 · **Status** Ready · **Depends on** 01.3.5 (Done), Q-023 · **Traces to** the owner's standard
+(80 %); R-066 (the review of 01.4.5)
 
 As the owner, I want vitest to measure coverage and fail under 80 %, so that the UI code meets the same floor as
 the rest.
 
 - Given `pnpm run test:coverage`, when coverage of `src/` is under 80 % for lines, branches, functions or
   statements, then it fails; the measured values are recorded.
+- Given a file of `src/` that no test loads, then it counts as uncovered: vitest 4 measures only the files that the
+  tests load unless `coverage.include` names `src/`.
+- Given the coverage provider, then it is `@vitest/coverage-v8` at exactly vitest's version, as vitest 4 requires.
+- Given vitest's configuration, then it collects only `src/**/*.test.ts`: no test of a worktree under
+  `.claude/worktrees/` or of a build folder.
 
-**First failing test:** `pnpm run test:coverage` does not exist today.
+**First failing test:** `pnpm run test:coverage` does not exist today; then, a source file without tests must lower
+the measured figure.
 
 ### 01.4.5 Vitest past its known vulnerabilities
 
-**Points** 2 · **Status** Ready · **Depends on** none · **Traces to** D-029; R-064 (01.7.1's audit)
+**Points** 2 · **Status** Done (2026-12-08; `f2c119a`, `c94c632`) · **Depends on** none · **Traces to** D-029;
+R-064 (01.7.1's audit); R-066
 
 As the owner, I want the TypeScript test runner on a version with no known vulnerability, so that CI's dependency
 audit (01.7.1) passes on the code as it is.
@@ -648,6 +657,25 @@ audit (01.7.1) passes on the code as it is.
 
 **First failing test:** `pnpm audit` reports 6 known vulnerabilities today, 3 of them critical, all in vitest 3.2.4
 and its parts.
+
+**Evidence** (2026-12-08; logs in the git-ignored `.local/gate-logs/2026-12-08/01.4.5/`, the review in
+`.local/reviews/2026-12-08/01.4.5/`):
+
+- First failing test: `pnpm audit` reported 6 known vulnerabilities, 3 of them critical, in vitest 3.2.4, tinypool
+  and `@vitest/mocker`, and exited 1; after the upgrade it reports none and exits 0.
+- Criterion 1: `package.json` pins `"vitest": "4.1.12"` exactly (`f2c119a`), and `pnpm audit` reports no known
+  vulnerability.
+- Criterion 2: `pnpm run gate:push` passed on vitest 4 with the 46 TypeScript tests as they were (pytest 2,871
+  passed, 6 skipped). The one later change to a test file rewords five titles that vitest 4 formats differently
+  (`c94c632`); no assertion changed. A probe left focused fails `pnpm run test:ts` with "Unexpected .only modifier"
+  (exit 1), and since `c94c632` a test runs the `test:ts` command on a throwaway suite, with and without a focused
+  test; with `--allowOnly=true` in a copy of `package.json`, that test fails. The gate then passed again (pytest
+  2,933 passed, 6 skipped; vitest 46 passed).
+- Criterion 3: the download was vitest 4.1.12 and its parts from the npm registry (16 packages added, 26 removed),
+  approved in D-029.
+- Fresh review (Definition of Done, item 6), checked by a skeptic: 7 findings, 1 medium, all confirmed, none against
+  the criteria. Taken up in `c94c632`: the garbled titles (`%%` took a row's value) and the missing test of the
+  refusal. The refinements of stories that have not started, and the notes: R-066.
 
 ## Feature 01.5: Python only where Hermes needs it, on Miniconda
 
@@ -790,6 +818,8 @@ CHANGELOG and a SECURITY file, so that I can contribute and report problems the 
 - Given CONTRIBUTING, when read, then it explains the process in short and points to `docs/pm/`.
 - Given CHANGELOG, when read, then it starts with today's state (the panel and the Version lab).
 - Given SECURITY, when read, then it says how to report a problem and what the plugin reads on a user's machine.
+- Given `engines` in `package.json`, then it admits only the Node versions that the tools support: `^22.12.0 ||
+  >=24` for vitest 4 and vite 7, where `>=22` admits Node 23 today (R-066).
 
 **First failing test:** `git ls-files` lists none of `.editorconfig`, `.gitattributes`, `CONTRIBUTING.md`,
 `CHANGELOG.md` and `SECURITY.md` today. (The LICENSE waits for Q-011.)

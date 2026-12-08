@@ -9,10 +9,9 @@ up, and independent Ready work goes on meanwhile.
 
 ## Now
 
-01.4.5, vitest past its known vulnerabilities (Ready), first, so that CI's audit can pass (D-029); alongside it,
-01.7.1, CI runs the push gate for every language, plus dependency audits (in progress, D-028). 01.3.7 is Done: an
-interrupt while hvm's runner starts a program no longer leaves it running, and the gate no longer fails at random
-(Q-028).
+01.7.1, CI runs the push gate for every language, plus dependency audits (in progress, D-028): the workflow is on
+GitHub, and its first runs show what is still missing. 01.4.5 is Done: vitest 4.1.12, and `pnpm audit` finds no
+known vulnerability (D-029); its review refined 01.4.4, 01.4.2 and 01.7.2 (R-066).
 
 ## Next: EPIC-01, in order
 
