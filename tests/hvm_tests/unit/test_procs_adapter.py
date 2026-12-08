@@ -154,7 +154,8 @@ def test_an_interrupt_while_the_program_starts_kills_the_program_and_its_childre
 def test_a_program_starts_with_the_interrupt_neither_blocked_nor_ignored(
     procs: SubprocessProcs,
 ) -> None:
-    status = procs.run(["sh", "-c", "grep -E '^Sig(Blk|Ign):' /proc/self/status"]).stdout
+    # grep itself, not under a shell: dash unblocks signals when it starts, and would hide the mask.
+    status = procs.run(["grep", "-E", "^Sig(Blk|Ign):", "/proc/self/status"]).stdout
     masks = {
         name: int(value, 16) for name, value in (line.split(":") for line in status.splitlines())
     }
@@ -198,6 +199,19 @@ def test_the_interrupt_handler_is_as_before_when_starting_fails_otherwise(
     with pytest.raises(RuntimeError):
         procs.run(["sh", "-c", "true"])
 
+    assert signal.getsignal(signal.SIGINT) is before
+
+
+def test_a_handler_set_outside_python_is_left_alone(
+    procs: SubprocessProcs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    before = signal.getsignal(signal.SIGINT)
+    monkeypatch.setattr(signal, "getsignal", lambda _number: None)  # what Python says of one
+
+    result = procs.run(["sh", "-c", "printf ok"])
+
+    assert result.stdout == "ok"
+    monkeypatch.undo()
     assert signal.getsignal(signal.SIGINT) is before
 
 
