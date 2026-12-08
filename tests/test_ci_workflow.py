@@ -74,7 +74,10 @@ def test_node_pnpm_uv_and_python_are_the_pinned_ones() -> None:
     assert re.search(rf"\n          volta-version: {VERSION}\n", volta)
     assert "node-version" not in volta  # the node that package.json pins
     assert '      VOLTA_FEATURE_PNPM: "1"\n' in text()
-    assert 'run: volta install "pnpm@$(jq -r .volta.pnpm package.json)"' in step("Install pnpm")
+    pins = step("Install node and pnpm")  # Volta installs pnpm only once a default node is set
+    assert 'volta install "node@$(jq -r .volta.node package.json)"\n' in pins
+    assert 'volta install "pnpm@$(jq -r .volta.pnpm package.json)"\n' in pins
+    assert pins.index("node@") < pins.index("pnpm@")
     assert re.search(rf"\n          version: {VERSION}\n", uv)
     assert '\n          python-version: "3.14"\n' in uv
     assert "\n          require-checksums: true\n" in uv

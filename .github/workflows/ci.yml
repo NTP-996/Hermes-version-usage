@@ -53,8 +53,10 @@ jobs:
         with:
           volta-version: 1.1.1
 
-      - name: Install pnpm through Volta, at the version that package.json pins
-        run: volta install "pnpm@$(jq -r .volta.pnpm package.json)"
+      - name: Install node and pnpm through Volta, at the versions that package.json pins
+        run: |
+          volta install "node@$(jq -r .volta.node package.json)"
+          volta install "pnpm@$(jq -r .volta.pnpm package.json)"
 
       - name: Set up uv and Python
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
