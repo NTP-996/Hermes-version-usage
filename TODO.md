@@ -9,13 +9,12 @@ up, and independent Ready work goes on meanwhile.
 
 ## Now
 
-01.3.7, hvm's runner leaves no program running after an early interrupt (in progress): the owner chose to fix Q-028's race
-before CI (D-024). 01.3.2 is Done: the commit hooks refuse a home path, a private e-mail address, a key or token, or
-a raw byte-order mark or bidi character in what a commit adds.
+01.7.1, CI runs the push gate for every language, plus dependency audits (Ready). 01.3.7 is Done: an interrupt while
+hvm's runner starts a program no longer leaves it running, and the gate no longer fails at random (Q-028).
 
 ## Next: EPIC-01, in order
 
-01.3.7 · 01.7.1 · 01.5.1 · 01.4.1 · 01.4.2 · 01.4.3 · 01.4.4 · 01.3.3 · 01.3.4 · 01.2.3 · 01.2.4 · 01.6.4 ·
+01.7.1 · 01.5.1 · 01.4.1 · 01.4.2 · 01.4.3 · 01.4.4 · 01.3.3 · 01.3.4 · 01.2.3 · 01.2.4 · 01.6.4 ·
 01.6.2 · 01.5.2 · 01.6.1 · 01.7.3 · 01.7.2 · 01.7.4 · 01.7.5
 
 **Read-only work that can run alongside, if the owner wants it:** 03.1.1 (finish the Compare design review) and

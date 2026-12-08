@@ -54,13 +54,12 @@ pnpm run gate:push                      # the gate: the checks below, in order; 
 pnpm run lint                           # ruff check .
 pnpm run format:check                   # ruff format --check, on hvm and tests/hvm_tests
 pnpm run typecheck                      # mypy, then tsc
-pnpm run test                           # pytest (2,860 passed, 6 skipped: fish, elvish, pwsh not installed), vitest
+pnpm run test                           # pytest (2,871 passed, 6 skipped: fish, elvish, pwsh not installed), vitest
 pnpm run build                          # the esbuild bundle
 ```
 
-`pnpm run gate:commit` runs the first three checks (01.3.3 narrows it to the staged files). A race in hvm's process
-runner fails pytest about once in a hundred runs until story 01.3.7 is Done (D-024): R-057 says what to do. Two more
-commands, not gates:
+`pnpm run gate:commit` runs the first three checks (01.3.3 narrows it to the staged files). Two more commands,
+not gates:
 
 ```bash
 uv run pytest -q -p no:cacheprovider -rs   # lists every skipped test and why

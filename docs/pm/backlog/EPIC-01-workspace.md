@@ -483,8 +483,8 @@ error escapes the helper.
 
 ### 01.3.7 hvm's runner leaves no program running after an early interrupt
 
-**Points** 1 · **Status** In progress (2026-12-08) · **Depends on** none · **Traces to** Q-028, D-024; R-057,
-R-062; plan: `docs/superpowers/plans/2026-12-08-01.3.7-early-interrupt.md`
+**Points** 1 · **Status** Done (2026-12-08; `ffd2239`, `f194981`, `af7d902`) · **Depends on** none · **Traces to**
+Q-028, D-024; R-057, R-062; plan: `docs/superpowers/plans/2026-12-08-01.3.7-early-interrupt.md`
 
 As the owner, I want hvm's process runner to kill the program it starts, with its children, also when an interrupt
 arrives while the program is being started, so that the gate fails only for a real defect before the push hook
@@ -505,6 +505,31 @@ arrives while the program is being started, so that the gate fails only for a re
 **First failing test:** Q-028's probe as a test: an interrupt raised from inside `subprocess.Popen`, once the
 program has started, leaves the program's child running today.
 
+**Evidence** (2026-12-08; logs in the git-ignored `.local/gate-logs/2026-12-08/01.3.7/`, the review in
+`.local/reviews/2026-12-08/01.3.7/`):
+
+- First failing test: `test_an_interrupt_while_the_program_starts_kills_the_program_and_its_children` failed
+  before the fix, with the child still running (`process_alive` true), and passes after it.
+- Criterion 1: that test kills the program and its children and passes the `KeyboardInterrupt` on; an interrupt
+  held while a start fails, with an `OSError` or another error, reaches the caller too (tests).
+- Criterion 2: a program finds SIGINT neither blocked nor ignored in its `/proc/self/status`, read by `grep`
+  itself: dash unblocks signals when it starts, which hid an inherited mask until the mutation check found it
+  (`f194981`). Under an ignored SIGINT the program inherits the ignore, as before the fix (the fresh review).
+- Criterion 3: the wait, a timeout and a failed start behave as before; the handler is the one it was before
+  after a run, a failed start and a failure past the start; a run off the main thread and one under a handler set
+  outside Python work as before. The story added 10 tests and removed no line of the test file.
+- Criterion 4: `pnpm run gate:push` passed, pytest 2,871 passed and 6 skipped, vitest 46 passed;
+  `test_an_interrupt_while_waiting_kills_the_program_and_its_children`, run 500 times on its own, each in a fresh
+  pytest, passed 500 times against `ffd2239` and 500 against `af7d902` (it failed in 1 of 100 before, Q-028).
+- Mutation: of 12 mutants of the runner, 12 fail a test.
+- Fresh review (Definition of Done, item 6), two lenses each checked by a skeptic: 14 findings, none high; 12
+  confirmed, 2 refuted. Fixed in `af7d902`: a failure between the start and the wait left the note-only handler
+  installed (now a `finally`, and a `deliver` that does nothing when called again); a hold under an ignored or
+  default SIGINT, which changed what programs inherit (the two refuted findings, taken as criterion 2's "as
+  today"); two gaps in the tests (the handler that was there before, a failed start); a test whose undo also
+  undid the throwaway HOME; dead code; the wording of a docstring and the plan. Not taken up, both as before the
+  fix and outside the criteria: a second SIGINT in the microseconds before `os.killpg`, and SIGTERM and SIGHUP.
+
 ### 01.3.3 On commit: fast checks of the staged files
 
 **Points** 3 · **Status** Ready · **Depends on** 01.3.1 (Done), 01.3.5 (Done) · **Traces to** ADR-001;
@@ -523,8 +548,8 @@ slowing the test-first loop.
 
 ### 01.3.4 On push: the full gate with coverage thresholds
 
-**Points** 3 · **Status** Ready after 01.3.7 · **Depends on** 01.3.1 (Done), 01.3.5 (Done), 01.3.6 (Done),
-01.3.7 ·
+**Points** 3 · **Status** Ready · **Depends on** 01.3.1 (Done), 01.3.5 (Done), 01.3.6 (Done),
+01.3.7 (Done) ·
 **Traces to** the owner's standard (80 %)
 
 As the owner, I want the push hook to run the full gate with a coverage floor of 80 %, so that nothing that would
@@ -715,7 +740,7 @@ its reference is set up on something small.
 
 ### 01.7.1 CI runs the push gate for every language, plus dependency audits
 
-**Points** 3 · **Status** Ready after 01.3.7 · **Depends on** 01.3.5 (Done), Q-023, 01.3.6 (Done), 01.3.7 · **Traces
+**Points** 3 · **Status** Ready · **Depends on** 01.3.5 (Done), Q-023, 01.3.6 (Done), 01.3.7 (Done) · **Traces
 to** LL-06;
 RK-07
 
