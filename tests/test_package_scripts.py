@@ -14,6 +14,7 @@ import pytest
 REPO = Path(__file__).resolve().parents[1]
 SCRIPTS: dict[str, str] = json.loads((REPO / "package.json").read_text(encoding="utf-8"))["scripts"]
 GATE = REPO / "scripts" / "gate.sh"
+VITEST = REPO / "node_modules" / ".bin" / "vitest"
 SHELLCHECK = shutil.which(
     "shellcheck", path=os.pathsep.join((sysconfig.get_path("scripts"), os.environ["PATH"]))
 )
@@ -40,6 +41,38 @@ def gate_checks(name: str) -> list[str]:
 )
 def test_each_check_has_one_name_that_calls_todays_tool(name: str, command: str) -> None:
     assert SCRIPTS[name] == command
+
+
+FOCUS = """\
+import { expect, it } from "vitest";
+
+it%s("a test left focused", () => {
+  expect(1).toBe(1);
+});
+
+it("a test that a focused one would hide", () => {
+  expect(2).toBe(2);
+});
+"""
+
+
+@pytest.mark.parametrize(("only", "status"), [(".only", 1), ("", 0)], ids=["focused", "unfocused"])
+def test_the_typescript_tests_refuse_a_test_left_focused(
+    tmp_path: Path, only: str, status: int
+) -> None:
+    """test:ts, as package.json writes it, fails a suite with a focused test (01.3.5, 01.4.5)."""
+    (tmp_path / "node_modules").symlink_to(REPO / "node_modules")
+    (tmp_path / "focus.test.ts").write_text(FOCUS % only, encoding="utf-8")
+    program, *args = SCRIPTS["test:ts"].split()
+    assert program == "vitest"
+
+    result = subprocess.run(
+        [str(VITEST), *args], cwd=tmp_path, capture_output=True, text=True, check=False
+    )
+
+    output = result.stdout + result.stderr
+    assert result.returncode == status, output
+    assert ("Unexpected .only modifier" in output) == bool(only), output
 
 
 def test_typecheck_and_test_each_run_the_python_and_the_typescript_half() -> None:

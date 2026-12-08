@@ -57,7 +57,7 @@ describe("trend", () => {
     [-10.5, "down"],
     [-10, "flat"],
     [null, null],
-  ])("%s%% with a 10%% threshold -> %s", (pct, expected) => {
+  ])("%s percent with a 10 percent threshold -> %s", (pct, expected) => {
     expect(trend(pct, 10)).toBe(expected);
   });
 });
