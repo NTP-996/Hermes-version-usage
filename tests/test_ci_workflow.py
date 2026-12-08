@@ -83,6 +83,13 @@ def test_node_pnpm_uv_and_python_are_the_pinned_ones() -> None:
     assert "\n          require-checksums: true\n" in uv
 
 
+def test_an_older_python_is_on_the_path_for_the_test_that_hvm_refuses_one() -> None:
+    older = step("Install an older Python")
+
+    assert "uv python install 3.11\n" in older
+    assert 'uv python dir --bin >> "$GITHUB_PATH"\n' in older
+
+
 def test_the_dependencies_come_from_the_lockfiles() -> None:
     install = step("Install the dependencies")
 

@@ -66,6 +66,11 @@ jobs:
           require-checksums: true
           enable-cache: false
 
+      - name: Install an older Python, which hvm must refuse (a test looks for python3.11 on the PATH)
+        run: |
+          uv python install 3.11
+          uv python dir --bin >> "$GITHUB_PATH"
+
       - name: Install the dependencies from the lockfiles
         run: |
           pnpm install --frozen-lockfile
