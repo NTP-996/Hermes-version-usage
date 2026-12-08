@@ -371,8 +371,9 @@ story id, so that every commit traces to a story.
 
 ### 01.3.2 Identity and privacy checks on every commit
 
-**Points** 2 · **Status** In progress (2026-12-08) · **Depends on** 01.3.1 (Done) · **Traces to** RK-02, RK-09;
-LL-03; plan: `docs/superpowers/plans/2026-12-08-01.3.2-privacy-checks.md`
+**Points** 2 · **Status** Done (2026-12-08; `7b63af1`, `ece4463`, `74b7f17`, `9b12adf`) · **Depends on** 01.3.1
+(Done) · **Traces to** RK-02, RK-09; LL-03, LL-08; plan: `docs/superpowers/plans/2026-12-08-01.3.2-privacy-checks.md`;
+R-059, R-060, R-061
 
 As the owner, I want a commit refused when its author e-mail is not a GitHub no-reply address, or when a staged
 file holds a home path, a private e-mail, a key or a token, so that nothing personal reaches the public repository
@@ -393,6 +394,45 @@ by mistake.
   refused and names the first such file (R-059).
 
 **First failing test:** a staged change that adds a home path with a made-up user name can be committed today.
+
+**Evidence** (2026-12-08; logs in the git-ignored `.local/gate-logs/2026-12-08/01.3.2/`, the review in
+`.local/reviews/2026-12-08/01.3.2/`):
+
+- First failing test: before the change, in a throwaway clone of the repository, a commit that adds a home path
+  with a made-up user name went through (`b96d03c`, never pushed). The tests were red first: 65 in
+  `tests/test_privacy_check.py` and the 3 `pm` refusals in `tests/test_commit_msg.py`.
+- Criterion 1: a home path is refused and named by file and line (`docs/notes.md:3: a home path, …`), also after an
+  option, under a home root or a tag, and after an ellipsis; only added lines count (an unchanged line, a rename and
+  a deletion pass; the line named is the new file's, whatever `diff.*` settings or `GIT_DIFF_OPTS` say). In this
+  repository, a commit that adds a made-up home path was refused through Husky's wrappers, naming file and line,
+  and made no commit. The test files build every refused value at run time and pass their own check.
+- Criterion 2: in this repository, `git -c user.email=<an example.net address> commit --allow-empty` was refused:
+  'the author e-mail … is not a GitHub no-reply address'.
+- Criterion 3: `example.invalid` and the other example domains, `FAKEKEY`, keys that say FAKE or EXAMPLE, the
+  placeholder paths and made-up credentials pass (tests).
+- Criterion 4: the byte-order mark and each of the 12 characters with the property Bidi_Control are refused (tests).
+  The check caught the raw characters that `\u` escapes in a tool's input had put into this story's own first
+  test file, before it was committed (LL-08); the tests now build them with `chr()`.
+- Criterion 5: 6 ms a run on this story's commits (mean of 20); 0.12 s over the whole repository staged as new
+  (49,135 lines). A line of 200 KB is read in linear time (a bounded test; the first pattern took minutes).
+- Criterion 6: the check and both hooks are POSIX `sh` and pass shellcheck (tests); busybox awk names the same
+  findings as mawk; R-060 says why the diff is read with awk rather than TypeScript.
+- Criterion 7: a `pm` commit that stages anything but `*.md` is refused and names the first such file (tests), also
+  through the hook, for a rename of code into a document, and whatever git's pathspec variables say; a partial
+  commit of a document passes.
+- Gates: `pnpm run gate:push` passed, pytest 2,860 passed and 6 skipped, vitest 46 passed. Of 68 mutants of
+  the checks, 67 fail a test; the survivor (a UTF-8 locale) changes nothing for this machine's mawk.
+- Fresh review (Definition of Done, item 6), three lenses each checked by a skeptic: 46 findings, 2 of them high
+  (a home path after any HTML or XML tag passed; a Telegram token in a Bot API URL passed); 34 confirmed, 11
+  refuted, 1 plausible. Fixed in `74b7f17`: the placeholders narrowed to the project's own; options, home roots and
+  cut paths; tokens after `bot` or an escape, and Discord, Matrix and more Slack formats; addresses around each @
+  in linear time, with `%40`, an ellipsis and file names handled; text marked binary by an attribute or its size;
+  a pre-merge-commit hook; `GIT_DIFF_OPTS` and the pathspec variables; a test of each guard. Moved to stories that
+  have not started (R-061): the push hook and CI check the lines, messages and e-mails of the commits they send.
+  Recorded as limits in R-060: the message, file names, content git sees as binary, other formats and spellings,
+  amends. Q-029 withdrawn (R-061). Not taken up: a made-up marker after a real token (a deliberate act); other
+  address-shaped strings and system home names, refused as the criteria ask; LF endings by `.gitattributes`
+  (Windows is out of scope before hvm R5).
 
 ### 01.3.6 A test helper that cannot race
 

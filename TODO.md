@@ -9,12 +9,13 @@ up, and independent Ready work goes on meanwhile.
 
 ## Now
 
-01.3.2, identity and privacy checks on every commit (in progress). 01.3.1 is Done: every commit message carries a story id
-or `pm`, and the commit-msg hook checks it.
+01.7.1, CI runs the push gate for every language: Ready after Q-028, so the owner's answer comes first, as do Q-018
+(01.5.1) and Q-017 (01.4.1) for the two stories after it. 01.3.2 is Done: the commit hooks refuse a home path, a
+private e-mail address, a key or token, or a raw byte-order mark or bidi character in what a commit adds.
 
 ## Next: EPIC-01, in order
 
-01.3.2 · 01.7.1 · 01.5.1 · 01.4.1 · 01.4.2 · 01.4.3 · 01.4.4 · 01.3.3 · 01.3.4 · 01.2.3 · 01.2.4 · 01.6.4 · 01.6.2 ·
+01.7.1 · 01.5.1 · 01.4.1 · 01.4.2 · 01.4.3 · 01.4.4 · 01.3.3 · 01.3.4 · 01.2.3 · 01.2.4 · 01.6.4 · 01.6.2 ·
 01.5.2 · 01.6.1 · 01.7.3 · 01.7.2 · 01.7.4 · 01.7.5
 
 **Read-only work that can run alongside, if the owner wants it:** 03.1.1 (finish the Compare design review) and
