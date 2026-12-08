@@ -14,6 +14,7 @@ import pytest
 REPO = Path(__file__).resolve().parents[1]
 CHECK = REPO / "scripts" / "commit-msg.sh"
 HOOK = REPO / ".husky" / "commit-msg"
+HUSKY = REPO / "node_modules" / ".bin" / "husky"
 SHELLCHECK = shutil.which(
     "shellcheck", path=os.pathsep.join((sysconfig.get_path("scripts"), os.environ["PATH"]))
 )
@@ -21,79 +22,26 @@ TRAILERS = (
     "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n"
     "Claude-Session: https://claude.ai/code/session_0123456789abcdef\n"
 )
+TYPES = [
+    "build",
+    "chore",
+    "ci",
+    "docs",
+    "feat",
+    "fix",
+    "perf",
+    "refactor",
+    "revert",
+    "style",
+    "test",
+]
+SCISSORS = "# ------------------------ >8 ------------------------\n"
 
 
-def check(message: str, tmp_path: Path) -> subprocess.CompletedProcess[str]:
-    """Run the check on `message`, from the repository root, as the hook does."""
-    message_file = tmp_path / "COMMIT_EDITMSG"
-    message_file.write_text(message, encoding="utf-8")
-    return subprocess.run(
-        ["sh", str(CHECK), str(message_file)],
-        cwd=REPO,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-
-
-@pytest.mark.parametrize(
-    "message",
-    [
-        "feat(02.3.1): resolve pins\n",
-        f"feat(02.3.1): resolve pins\n\nPins resolve through extends.\n\n{TRAILERS}",
-        f"docs(pm): record the owner's answer to Q-027\n\nStory: none (D-024)\n\n{TRAILERS}",
-        "docs(01.1.3,01.1.5): both stories Accepted\n",
-        "fix(01.3.6)!: the helper's signature changes\n",
-        "# a comment line git adds in the editor\nbuild(01.3.1): add Husky\n",
-        "Merge branch 'main' into hvm-r1\n",
-        'Revert "feat(01.3.1): add Husky"\n\nThis reverts commit 0123456.\n',
-        "fixup! feat(01.3.1): add Husky\n",
-    ],
-)
-def test_a_conventional_commit_with_a_story_id_or_pm_is_accepted(
-    message: str, tmp_path: Path
-) -> None:
-    result = check(message, tmp_path)
-
-    assert result.returncode == 0, result.stderr
-
-
-@pytest.mark.parametrize(
-    ("message", "reason"),
-    [
-        ("fix stuff\n", '"fix stuff" is not "type(scope): subject"'),
-        ("feature(01.3.1): add Husky\n", '"feature" is not a Conventional Commits type'),
-        ("feat: add Husky\n", "the scope is missing: a story id, or pm"),
-        ("feat(hvm): add Husky\n", '"hvm" is not a story id'),
-        ("feat(1.3.1): add Husky\n", '"1.3.1" is not a story id'),
-        ("feat(09.9.9): add Husky\n", '"09.9.9" is no story in docs/pm/backlog'),
-        ("feat(01.3.1,pm): add Husky\n", '"pm" is not a story id'),
-        ("feat(01.3.1):add Husky\n", '"feat(01.3.1):add Husky" is not "type(scope): subject"'),
-        ("feat(01.3.1): add Husky\nwith a body that has no blank line\n", "a blank line"),
-        ("\n# only comments\n", "the message is empty"),
-    ],
-)
-def test_any_other_message_is_refused_with_the_reason_and_the_rule(
-    message: str, reason: str, tmp_path: Path
-) -> None:
-    result = check(message, tmp_path)
-
-    assert result.returncode == 1
-    assert reason in result.stderr
-    assert "type(scope): subject" in result.stderr.splitlines()[-1]
-
-
-def test_the_check_without_a_message_file_is_refused(tmp_path: Path) -> None:
-    result = subprocess.run(
-        ["sh", str(CHECK)], cwd=REPO, capture_output=True, text=True, check=False
-    )
-
-    assert result.returncode == 2
-    assert result.stderr.startswith("usage: sh scripts/commit-msg.sh <message file>")
-
-
-def git(repo: Path, *args: str) -> subprocess.CompletedProcess[str]:
+def git(repo: Path, *args: str, locale: str = "") -> subprocess.CompletedProcess[str]:
+    """Run git in `repo` with no global or system configuration, as a throwaway user."""
     env = {
+        **({"LC_ALL": locale} if locale else {}),
         "PATH": "/usr/bin:/bin",
         "HOME": str(repo),
         "GIT_CONFIG_GLOBAL": os.devnull,
@@ -104,41 +52,174 @@ def git(repo: Path, *args: str) -> subprocess.CompletedProcess[str]:
         "GIT_COMMITTER_EMAIL": "test@example.com",
     }
     return subprocess.run(
-        ["git", "-C", str(repo), *args], env=env, capture_output=True, text=True, check=False
+        ["git", "-C", str(repo), *args],
+        env=env,
+        capture_output=True,
+        text=True,
+        errors="replace",
+        check=False,
     )
 
 
-def test_a_repository_with_the_hook_refuses_fix_stuff_and_takes_a_story_commit(
-    tmp_path: Path,
+@pytest.fixture
+def repo(tmp_path: Path) -> Path:
+    """A throwaway repository with a copy of this backlog, so ids are looked up as in this one."""
+    root = tmp_path / "repo"
+    shutil.copytree(REPO / "docs" / "pm" / "backlog", root / "docs" / "pm" / "backlog")
+    assert git(root, "init", "-q").returncode == 0
+    return root
+
+
+def check(repo: Path, message: str | bytes, locale: str = "") -> subprocess.CompletedProcess[str]:
+    """Run the check on `message` from the root of `repo`, as the hook does."""
+    message_file = repo.parent / "COMMIT_EDITMSG"
+    if isinstance(message, bytes):
+        message_file.write_bytes(message)
+    else:
+        message_file.write_text(message, encoding="utf-8")
+    run_check = "alias.check=!sh " + str(CHECK)
+    return git(repo, "-c", run_check, "check", str(message_file), locale=locale)
+
+
+@pytest.mark.parametrize("kind", TYPES)
+def test_every_conventional_type_with_a_story_id_is_accepted(repo: Path, kind: str) -> None:
+    result = check(repo, f"{kind}(01.3.1): change something\n")
+
+    assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "feat(02.3.1): resolve pins\n",
+        f"feat(02.3.1): resolve pins\n\nPins resolve through extends.\n\n{TRAILERS}",
+        f"docs(pm): record the owner's answer to Q-027\n\nStory: none (D-024)\n\n{TRAILERS}",
+        "docs(01.1.3,01.1.5): both stories Accepted\n",
+        "fix(01.3.6)!: the helper's signature changes\n",
+        "feat(01.3.1): add Husky (9.1.7)\n",
+        "\n\nfeat(01.3.1): add Husky\n",
+        "# a comment line git adds in the editor\nbuild(01.3.1): add Husky\n",
+        "feat(01.3.1): add Husky\r\n\r\nWith a body.\r\n",
+        "feat(01.3.1): add Husky\n \t\nWith a body after a blank line that holds spaces.\n",
+        f"feat(02.3.1): resolve pins\n# Please enter the message.\n{SCISSORS}diff --git a/x b/x\n",
+        "fixup! feat(01.3.1): add Husky\n",
+        "squash! feat(01.3.1): add Husky\n",
+        "amend! feat(01.3.1): add Husky\n\nfeat(01.3.1): add Husky 9\n",
+    ],
+)
+def test_a_conventional_commit_with_a_story_id_or_pm_is_accepted(repo: Path, message: str) -> None:
+    result = check(repo, message)
+
+    assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.parametrize(
+    ("message", "reason"),
+    [
+        ("fix stuff\n", '"fix stuff" is not "type(scope): subject"'),
+        ("feature(01.3.1): add Husky\n", '"feature" is not a Conventional Commits type'),
+        ("wip(01.3.1): add Husky\n", '"wip" is not a Conventional Commits type'),
+        ("feat: add Husky\n", "the scope is missing: a story id, or pm"),
+        ("feat(): add Husky\n", "the scope is empty: a story id, or pm"),
+        ("feat(01.3.1,): add Husky\n", '"01.3.1," is not a story id, or a list of them'),
+        ("feat(,01.3.1): add Husky\n", '",01.3.1" is not a story id, or a list of them'),
+        ("feat(01.3.1|x): add Husky\n", '"01.3.1|x" is not a story id'),
+        ("feat(hvm): add Husky\n", '"hvm" is not a story id'),
+        ("feat(1.3.1): add Husky\n", '"1.3.1" is not a story id'),
+        ("feat(09.9.9): add Husky\n", '"09.9.9" is no story in docs/pm/backlog'),
+        ("feat(01.3.1,pm): add Husky\n", '"pm" is not a story id'),
+        ("feat(01.3.1):add Husky\n", '"feat(01.3.1):add Husky" is not "type(scope): subject"'),
+        ("feat(01.3.1): \n", '"feat(01.3.1):" is not "type(scope): subject"'),
+        ("feat(01.3.1): add Husky\nwith a body that has no blank line\n", "a blank line must"),
+        ("\n# only comments\n", "the message is empty"),
+        ("Merge branch 'main' into hvm-r1\n", "reads as a merge, but no merge is in progress"),
+        ('Revert "feat(01.3.1): add Husky"\n', "reads as a revert, but no revert is in progress"),
+        ("fixup! fix stuff\n", '"fix stuff" is not "type(scope): subject"'),
+    ],
+)
+def test_any_other_message_is_refused_with_the_reason_and_the_rule(
+    repo: Path, message: str, reason: str
 ) -> None:
-    repo = tmp_path / "repo"
-    (repo / "docs" / "pm" / "backlog").mkdir(parents=True)
-    (repo / "docs" / "pm" / "backlog" / "EPIC-02-test.md").write_text(
-        "| 02.3.1 | Core crate | | ~5 | |\n", encoding="utf-8"
+    result = check(repo, message)
+
+    assert result.returncode == 1
+    assert reason in result.stderr
+    assert result.stderr.splitlines()[-1].startswith('The rule: a commit message starts with')
+
+
+def test_a_first_line_with_bytes_that_are_not_utf8_is_still_checked(repo: Path) -> None:
+    # In a UTF-8 locale, grep takes such a file for binary and leaves the line out.
+    message = b"fix stuff \xe9\n\nfeat(01.3.1): a valid line further down\n"
+    result = check(repo, message, locale="C.UTF-8")
+
+    assert result.returncode == 1
+    assert 'is not "type(scope): subject"' in result.stderr
+
+
+def test_a_refusal_prints_no_control_characters(repo: Path) -> None:
+    result = check(repo, "fix \x1b[2J stuff\n")
+
+    assert result.returncode == 1
+    assert "\x1b" not in result.stderr
+
+
+def test_the_check_without_a_message_file_is_refused() -> None:
+    result = subprocess.run(
+        ["sh", str(CHECK)], cwd=REPO, capture_output=True, text=True, check=False
     )
+
+    assert result.returncode == 2
+    assert result.stderr.startswith("usage: sh scripts/commit-msg.sh <message file>")
+
+
+@pytest.fixture
+def hooked(repo: Path, tmp_path: Path) -> Path:
+    """`repo` with the check and the hook, run as Husky's wrapper runs it, and a first commit."""
     (repo / "scripts").mkdir()
     shutil.copy(CHECK, repo / "scripts" / "commit-msg.sh")
     (repo / ".husky").mkdir()
     shutil.copy(HOOK, repo / ".husky" / "commit-msg")
-    assert git(repo, "init", "-q").returncode == 0
     hooks = tmp_path / "hooks"
     hooks.mkdir()
-    hook = '#!/bin/sh\nexec sh .husky/commit-msg "$1"\n'  # as Husky's wrapper runs it
-    (hooks / "commit-msg").write_text(hook, encoding="utf-8")
+    wrapper = '#!/bin/sh\nexec sh .husky/commit-msg "$1"\n'  # as Husky's wrapper runs it
+    (hooks / "commit-msg").write_text(wrapper, encoding="utf-8")
     (hooks / "commit-msg").chmod(0o755)
     assert git(repo, "config", "core.hooksPath", str(hooks)).returncode == 0
+    assert git(repo, "add", "-A").returncode == 0
+    assert git(repo, "commit", "-q", "-m", "build(01.3.1): the first commit").returncode == 0
+    return repo
 
-    refused = git(repo, "commit", "--allow-empty", "-m", "fix stuff")
+
+def test_the_hook_refuses_fix_stuff_and_takes_a_story_commit(hooked: Path) -> None:
+    refused = git(hooked, "commit", "--allow-empty", "-m", "fix stuff")
     message = f"feat(02.3.1): resolve pins\n\nPins resolve through extends.\n\n{TRAILERS}"
-    accepted = git(repo, "commit", "--allow-empty", "-m", message)
+    accepted = git(hooked, "commit", "--allow-empty", "-m", message)
 
     assert refused.returncode != 0
     assert '"fix stuff" is not "type(scope): subject"' in refused.stderr
     assert accepted.returncode == 0, accepted.stderr
-    assert git(repo, "log", "-1", "--format=%B").stdout.strip() == message.strip()
+    assert git(hooked, "log", "-1", "--format=%B").stdout.strip() == message.strip()
 
 
-def test_pnpm_install_installs_the_hooks_through_husky() -> None:
+def test_the_hook_takes_gits_own_messages_for_a_merge_and_a_revert(hooked: Path) -> None:
+    git(hooked, "checkout", "-q", "-b", "side")
+    git(hooked, "commit", "-q", "--allow-empty", "-m", "feat(01.3.1): on the side")
+    git(hooked, "checkout", "-q", "-")
+    (hooked / "notes.md").write_text("a change to revert\n", encoding="utf-8")
+    git(hooked, "add", "notes.md")
+    git(hooked, "commit", "-q", "-m", "docs(01.3.1): on the trunk")
+
+    merged = git(hooked, "merge", "--no-ff", "--no-edit", "side")
+    git(hooked, "revert", "--no-commit", "HEAD~1")
+    reverted = git(hooked, "commit", "--no-edit")
+
+    assert merged.returncode == 0, merged.stderr
+    assert git(hooked, "log", "-2", "--format=%s").stdout.splitlines()[1].startswith("Merge ")
+    assert reverted.returncode == 0, reverted.stderr
+    assert git(hooked, "log", "-1", "--format=%s").stdout.startswith('Revert "')
+
+
+def test_pnpm_install_runs_husky_through_prepare() -> None:
     package = json.loads((REPO / "package.json").read_text(encoding="utf-8"))
 
     assert package["scripts"]["prepare"] == "husky"
@@ -146,11 +227,25 @@ def test_pnpm_install_installs_the_hooks_through_husky() -> None:
     assert HOOK.read_text(encoding="utf-8") == 'sh scripts/commit-msg.sh "$1"\n'
 
 
-def test_the_check_passes_shellcheck() -> None:
+def test_husky_sets_the_hooks_path_and_writes_its_wrappers(repo: Path) -> None:
+    assert HUSKY.exists(), "Husky comes with the dev dependencies: run pnpm install"
+    env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
+
+    done = subprocess.run(
+        [str(HUSKY)], cwd=repo, env=env, capture_output=True, text=True, check=False
+    )
+
+    assert done.returncode == 0, done.stderr
+    assert git(repo, "config", "core.hooksPath").stdout.strip() == ".husky/_"
+    assert (repo / ".husky" / "_" / "commit-msg").exists()
+
+
+@pytest.mark.parametrize("script", [CHECK, HOOK], ids=["check", "hook"])
+def test_the_check_and_the_hook_pass_shellcheck(script: Path) -> None:
     assert SHELLCHECK is not None, "shellcheck comes with the dev dependencies: run uv sync"
 
     result = subprocess.run(
-        [SHELLCHECK, "--shell=sh", str(CHECK)], capture_output=True, text=True, check=False
+        [SHELLCHECK, "--shell=sh", str(script)], capture_output=True, text=True, check=False
     )
 
     assert result.returncode == 0, result.stdout

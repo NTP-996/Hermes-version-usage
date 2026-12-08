@@ -1,8 +1,10 @@
 #!/bin/sh
 # Checks a commit message (story 01.3.1): a Conventional Commit whose scope is a story id from
-# docs/pm/backlog, or pm for bookkeeping. Husky's commit-msg hook runs it from the repository root:
-#   sh scripts/commit-msg.sh <message file>
+# docs/pm/backlog, or pm for bookkeeping. Husky's commit-msg hook runs it from the root of the working
+# tree:  sh scripts/commit-msg.sh <message file>
 set -u
+LC_ALL=C # bytes, not characters: a line that is not UTF-8 is still read
+export LC_ALL
 
 if [ "$#" -ne 1 ] || [ ! -r "$1" ]; then
   printf '%s\n' "usage: sh scripts/commit-msg.sh <message file>" >&2
@@ -12,19 +14,40 @@ fi
 rule='The rule: a commit message starts with "type(scope): subject"; the type is build, chore, ci, docs, feat, fix, perf, refactor, revert, style or test; the scope is a story id from docs/pm/backlog (01.3.1, or several: 01.1.3,01.1.5), or pm for bookkeeping; a body follows a blank line.'
 
 refuse() {
-  printf 'commit message refused: %s\n%s\n' "$1" "$rule" >&2
+  printf 'commit message refused: %s\n%s\n' "$1" "$rule" | tr -d '\000-\010\013-\037\177' >&2
   exit 1
 }
 
-# The message without the comment lines git adds in the editor, from its first line that is not blank.
-message=$(grep -v '^#' "$1" | sed '/[^[:space:]]/,$!d')
+# What git keeps of the message: what is above its scissors line (git commit -v), without the comment
+# lines it adds in the editor and without trailing whitespace (a CR included), from the first line
+# that is not blank.
+message=$(sed '/^# -* >8 -*$/,$d' "$1" | grep -v '^#' | sed 's/[[:space:]]*$//' | sed '/./,$!d')
 header=$(printf '%s\n' "$message" | sed -n '1p')
 second=$(printf '%s\n' "$message" | sed -n '2p')
 
+in_progress() {
+  git rev-parse -q --verify "$1" >/dev/null 2>&1
+}
+
 case $header in
   '') refuse "the message is empty" ;;
-  'Merge '* | 'Revert "'* | 'fixup! '* | 'squash! '* | 'amend! '*) exit 0 ;;
+  'Merge '*)
+    in_progress MERGE_HEAD && exit 0
+    refuse "\"$header\" reads as a merge, but no merge is in progress"
+    ;;
+  'Revert "'* | 'Reapply "'*)
+    in_progress REVERT_HEAD && exit 0
+    refuse "\"$header\" reads as a revert, but no revert is in progress"
+    ;;
 esac
+
+# A fixup, squash or amend commit names the commit it changes: that part must pass too.
+while :; do
+  case $header in
+    'fixup! '* | 'squash! '* | 'amend! '*) header=${header#*! } ;;
+    *) break ;;
+  esac
+done
 
 printf '%s\n' "$header" | grep -Eq '^[a-z]+(\([^()]*\))?!?: [^[:space:]]' ||
   refuse "\"$header\" is not \"type(scope): subject\""
@@ -41,10 +64,11 @@ case $header in
 esac
 scope=${header#"$type("}
 scope=${scope%%)*}
+[ -n "$scope" ] || refuse "the scope is empty: a story id, or pm"
 
 if [ "$scope" != pm ]; then
   case $scope in
-    '' | ,* | *, | *,,*) refuse "\"$scope\" is not a story id, or a list of them" ;;
+    ,* | *, | *,,*) refuse "\"$scope\" is not a story id, or a list of them" ;;
   esac
   root=$(git rev-parse --show-toplevel 2>/dev/null) || root=.
   rest=$scope
