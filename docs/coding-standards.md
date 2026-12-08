@@ -79,5 +79,5 @@ source file and line of the version they were read from. In force.
 | Rule | Status |
 |---|---|
 | Conventional Commits, one topic each; attribution trailers kept | In force |
-| The story id as the scope (`feat(02.3.1): …`), checked by a commit-message hook | Target, 01.3.1 |
+| The story id as the scope (`feat(02.3.1): …`; several: `docs(01.1.3,01.1.5): …`), or `pm` for bookkeeping; checked by the commit-msg hook (R-058) | In force (01.3.1) |
 | The GitHub no-reply address as the author e-mail, checked by a hook; staged files scanned for personal details and secrets | Checked by hand now (`docs/pm/checklists.md`); hook: target, 01.3.2 |

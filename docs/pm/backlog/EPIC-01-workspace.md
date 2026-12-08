@@ -360,8 +360,10 @@ by mistake.
 - Given a staged change that adds a raw byte-order mark or bidi control character, when committing, then it is
   refused (LL-08); code that needs one builds it from an escape.
 - Given a typical commit, when the check runs, then it takes under one second.
-- Given the hook files, then they are POSIX `sh`, checked by shellcheck; a check longer than a few lines is a
-  TypeScript script the hook calls.
+- Given the hook files, then they are POSIX `sh`, checked by shellcheck; a check that parses structured data,
+  rather than matching text, is a TypeScript script the hook calls (R-059).
+- Given a commit with the scope `pm` whose staged files are not all documents (`*.md`), when committing, then it is
+  refused and names the first such file (R-059).
 
 **First failing test:** a staged change that adds a home path with a made-up user name can be committed today.
 
@@ -438,6 +440,9 @@ As the owner, I want the push hook to run the full gate with a coverage floor of
 fail CI is pushed.
 
 - Given a push, when the hook runs, then it runs `pnpm run gate:push`.
+- Given the commits a push sends, when the hook runs, then each stored message passes `scripts/commit-msg.sh`, so
+  that a message that never met the commit-msg hook (made by `git revert`, `cherry-pick`, `am` or a rebase, in a
+  worktree without the hook, or with it skipped) is refused before it leaves (R-059).
 - Given Python coverage under 80 % over the measured packages, when pushing, then the push is refused.
 - Given 01.4.4 is done, then the TypeScript coverage floor is part of the same gate.
 
@@ -627,6 +632,7 @@ dependencies, so that a green check on GitHub means the same as a green push her
 - Given the test run in CI, then the list of skipped tests is printed (`pytest -rs`), and a skip that is not on
   the expected list fails the run. Every shell is installed there, so the fish, elvish and pwsh tests run too.
 - Given a known vulnerable dependency, when the audit runs, then CI fails.
+- Given the commits of a push or pull request, when CI runs, then each message passes `scripts/commit-msg.sh` (R-059).
 - Given the README, when the story is done, then it shows the CI status.
 
 **First failing test:** none in the repository; the first CI run on the branch, before the workflow is complete.

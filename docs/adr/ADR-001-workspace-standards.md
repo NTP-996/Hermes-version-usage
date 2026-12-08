@@ -50,7 +50,7 @@ global standards → the tools' defaults.
 | Security | OWASP Top 10, input validation, secrets out of code | The same, plus: never read Hermes' private files; never touch a live install from tests or tools; a privacy scan before every push | In force |
 | Containers | Multi-stage images, non-root | None: nothing is deployed as a service | Tailored out |
 | Databases | 3NF, migrations | The plugin's own SQLite stores get versioned migrations; Hermes' store is read only through its public readers | Applies from EPIC-04 |
-| Commits | Conventional Commits, enforced | Conventional Commits with the story id as the scope, enforced by a commit-message hook; attribution trailers kept (R-021); the GitHub no-reply address | Conventional Commits in force; the hook is target 01.3.1 and 01.3.2 |
+| Commits | Conventional Commits, enforced | Conventional Commits with the story id as the scope, enforced by a commit-message hook; attribution trailers kept (R-021); the GitHub no-reply address | In force: the commit-msg hook checks the scope (01.3.1, R-058); the identity check is target 01.3.2 |
 | Process | Not specified | The WBS (epic → feature → user story), one story at a time in the order of `TODO.md`; the change log; Definition of Ready and Done (`docs/pm/`). Scrum and PMBOK 8's other records were dropped (D-016) | In force (D-016) |
 | Documents | README sections, ADRs, doc comments | The same; design documents follow the outline above | In force |
 

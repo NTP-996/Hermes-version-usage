@@ -62,7 +62,7 @@ installs the system packages in step 4):
    `VOLTA_FEATURE_PNPM=1` exported and `pnpm --version` printing the pin (R-042),
    `pnpm install --frozen-lockfile && uv sync --frozen` (both worked online on a fresh clone on 2026-12-07: a failure is
    a fix to this checklist), the gate, `pnpm run gate:push` (`CLAUDE.md`), and
-   `uv run pytest -q -p no:cacheprovider -rs` for the list of skips. Last count: 2,686 passed and 6 skipped (fish,
+   `uv run pytest -q -p no:cacheprovider -rs` for the list of skips. Last count: 2,739 passed and 6 skipped (fish,
    elvish and pwsh not installed). Run the tests as a normal user: as root, the file-permission tests skip. With
    `HVM_REQUIRE_ALL_SHELLS=1` the shim contract tests fail when dash, bash, zsh or busybox is missing; a missing fish,
    elvish, pwsh, strace, `zsh/zpty` module or older Python only adds skips (the shell tests look for fish, elvish and
@@ -131,7 +131,8 @@ skip.
    records it. The exception ends with the push hook (01.3.4): by then the tools are installed, and every push runs the
    full gate.
 2. One topic per commit; Conventional Commits with the story id as the scope, or `pm` (the commit-msg hook checks
-   it; never skip it with `--no-verify`); the attribution trailers.
+   it; in a new clone or worktree, `pnpm install` first; never skip it with `--no-verify` or `HUSKY=0`); the
+   attribution trailers.
 3. `git diff --cached --stat` read. No `.env`, credentials, coverage files, local settings, `.local/` or unpacked
    spike records.
 

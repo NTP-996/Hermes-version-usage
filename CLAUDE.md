@@ -54,7 +54,7 @@ pnpm run gate:push                      # the gate: the checks below, in order; 
 pnpm run lint                           # ruff check .
 pnpm run format:check                   # ruff format --check, on hvm and tests/hvm_tests
 pnpm run typecheck                      # mypy, then tsc
-pnpm run test                           # pytest (2,686 passed, 6 skipped: fish, elvish, pwsh not installed), vitest
+pnpm run test                           # pytest (2,739 passed, 6 skipped: fish, elvish, pwsh not installed), vitest
 pnpm run build                          # the esbuild bundle
 ```
 
@@ -74,8 +74,9 @@ TypeScript coverage is not measured until story 01.4.4.
 - Test-first: a failing test, then the code, then tidy up.
 - Commit and push at least every 30 minutes while working; one topic per commit; Conventional Commits with the
   story id as the scope (`feat(01.4.2): …`), or `pm` for bookkeeping and for the owner's decisions, questions and
-  calls; the commit-msg hook checks it (01.3.1), and it is never skipped; end each message with the attribution
-  trailers.
+  calls; the commit-msg hook checks it (01.3.1). It runs only where `pnpm install` has run, so a new clone or
+  worktree runs `pnpm install` before its first commit, and it is never skipped (no `--no-verify`, no `HUSKY=0`);
+  end each message with the attribution trailers.
 - A commit that changes only documents may be made while the tools are not installed yet (the arrival), without
   the gates. Its message says so (`docs/pm/checklists.md`, "Before a commit").
 - Commit with the repository's GitHub no-reply address (`git config user.email` ends in
