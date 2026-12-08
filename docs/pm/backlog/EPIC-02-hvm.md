@@ -108,4 +108,13 @@ Starting point: `docs/handoff/2026-12-05/hvm-r0/` and `docs/superpowers/plans/20
 | 02.9.4 | hvm survives its own update | | ~2 | 02.3.9 |
 | 02.9.5 | Plugin compatibility matrix; macOS pass; a Windows design | | ~5, split | 02.7 |
 
+## Feature 02.10: Last of all, the tests in Rust
+
+Until everything else in the backlog is done, hvm's tests (`tests/hvm_tests`) stay in Python and judge the Rust
+build as a black box: they are the port's specification (D-025).
+
+| Id | Story | Value | Size | Depends on |
+|---|---|---|---|---|
+| 02.10.1 | Move hvm's tests from Python (pytest) to Rust (D-025) | Rust instead of Python for the tests too, as ADR-001 asks | ~5, split | everything else in the backlog |
+
 hvm sends nothing anywhere: no telemetry (charter, section 3).

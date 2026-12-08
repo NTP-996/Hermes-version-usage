@@ -30,6 +30,8 @@ The order the owner set on 2026-12-07 (D-015, which changed the order of D-007):
 
 hvm R0 (02.5) comes before hvm R3 (02.7), which switches a live install.
 
+Last of all, once everything else is done: 02.10.1, hvm's tests in Rust (D-025).
+
 EPIC-05 runs alongside: 05.1.1 once refined and with the owner's go-ahead (the machine needs a live Hermes); 05.2.1
 whenever the owner wants it, 05.2.2 after 04.2.2; 05.3 with Compare C1; 05.4 before the public release, which comes
 before hvm (D-015).
@@ -41,15 +43,13 @@ recommendations: `docs/pm/change-log.md`.
 
 Answered on 2026-12-07: Q-021, Q-022 and Q-023 (D-012 to D-014); Q-004 (D-015); Q-013 and Q-014 (D-016: no charter,
 no sprints); Q-015, Q-020 and Q-024 (D-017 to D-019); Q-019 (D-020).
-Answered on 2026-12-08: Q-028 (D-024).
+Answered on 2026-12-08: Q-028 (D-024); Q-018 and Q-017 (D-025, D-026).
 
-1. **For the next stories of EPIC-01:** Q-018 (may the tests stay in Python while they judge a port; 01.5.1) · Q-017
-   (JavaScript exemptions, 01.4.1).
-2. **For the rest of EPIC-01:** Q-016 (functional style in Rust and Python, 01.6.2) · Q-027 (where security problems
+1. **For the rest of EPIC-01:** Q-016 (functional style in Rust and Python, 01.6.2) · Q-027 (where security problems
    are reported, 01.7.2) · Q-026 (how code reaches `main`; by EPIC-01's acceptance).
-3. **For the epics after it:** Q-005 · Q-006 · Q-007 · Q-008 · Q-009 · Q-010 · Q-011 · Q-012 · Q-025 (a sandbox
+2. **For the epics after it:** Q-005 · Q-006 · Q-007 · Q-008 · Q-009 · Q-010 · Q-011 · Q-012 · Q-025 (a sandbox
    on the new machine, when 03.4.1 or 03.9.1 is planned).
-4. **For hvm, last (D-015):** Q-001 (freeze the Python R1) · Q-002 (the shim) · Q-003 (hvm's name).
+3. **For hvm, last (D-015):** Q-001 (freeze the Python R1) · Q-002 (the shim) · Q-003 (hvm's name).
 
 ## Paused
 

@@ -572,10 +572,10 @@ fail CI is pushed.
 
 ### 01.4.1 The build script in TypeScript, and no JavaScript tracked
 
-**Points** 1 · **Status** Ready after Q-017 (R-030 stands until then) · **Depends on** Q-017 · **Traces to** D-009
-("use ts not js")
+**Points** 1 · **Status** Ready · **Depends on** Q-017 (answered: D-026) · **Traces to** D-009 ("use ts not js"),
+D-026
 
-As the owner, I want the build script written in TypeScript and a check that no JavaScript source is tracked, so
+As the owner, I want the build script written in TypeScript and a check that no JavaScript file is tracked, so
 that "TypeScript, not JavaScript" holds for the whole repository.
 
 - Given `scripts/build.mjs`, when the story is done, then it is a TypeScript file run by a TypeScript runner, and
@@ -583,8 +583,8 @@ that "TypeScript, not JavaScript" holds for the whole repository.
 - Given an esbuild warning, when `pnpm run build` runs, then the build fails and shows the warning. Today a
   warning passes: for example an unresolvable CSS `@import` at the end of a file is dropped from the bundle
   (01.3.5's review, R-054).
-- Given a tracked `.js`, `.mjs`, `.cjs` or `.jsx` file outside the exemptions (R-030), when the gate runs, then it
-  fails and names the file.
+- Given a tracked `.js`, `.mjs`, `.cjs` or `.jsx` file, generated or not, when the gate runs, then it fails and
+  names the file; there are no exemptions (D-026). Workflow scripts kept as text in Markdown documents are no files.
 
 **First failing test:** the no-JavaScript check fails today on `scripts/build.mjs`.
 
@@ -637,14 +637,15 @@ the rest.
 
 ### 01.5.1 Decision record: what stays Python, and how that Python calls Rust
 
-**Points** 3 · **Status** Ready after Q-018 · **Depends on** Q-018 · **Traces to** D-009 ("rust instead of
-python unless it neccesary"); catalog rule 17 (ADR-001)
+**Points** 3 · **Status** Ready · **Depends on** Q-018 (answered: D-025) · **Traces to** D-009 ("rust instead of
+python unless it neccesary"); catalog rule 17 (ADR-001); D-025
 
 As the owner, I want a decision record that lists every Python module, says whether it stays Python or moves to
 Rust, and how the remaining Python calls Rust, so that every later plan builds on one answer.
 
 - Given each Python module, when the record is written, then it says "stays: Hermes loads it", "stays until
-  <story>", or "moves to Rust in <story>"; the tests' language during a port follows Q-018.
+  <story>", or "moves to Rust in <story>"; the tests stay in Python while they judge a port, and move to Rust
+  last, in 02.10.1 (D-025).
 - Given the ways Python can call Rust (a separately installed program over a stable command line with JSON; an
   extension module), when they are compared, then the record checks each against the catalog's rule on compiled
   binaries and against how the plugin is installed.
