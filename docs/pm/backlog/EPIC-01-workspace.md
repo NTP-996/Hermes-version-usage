@@ -633,6 +633,22 @@ the rest.
 
 **First failing test:** `pnpm run test:coverage` does not exist today.
 
+### 01.4.5 Vitest past its known vulnerabilities
+
+**Points** 2 · **Status** Ready · **Depends on** none · **Traces to** D-029; R-064 (01.7.1's audit)
+
+As the owner, I want the TypeScript test runner on a version with no known vulnerability, so that CI's dependency
+audit (01.7.1) passes on the code as it is.
+
+- Given the development dependencies, when the story is done, then vitest is 4.1.12, pinned exactly, and
+  `pnpm audit` reports no known vulnerability.
+- Given the TypeScript tests, when `pnpm run gate:push` runs, then they pass on vitest 4 with no assertion changed,
+  and `test:ts` still refuses a test left focused with `.only` (01.3.5).
+- Given the download, then it is vitest 4.1.12 and its parts from the npm registry, approved by the owner (D-029).
+
+**First failing test:** `pnpm audit` reports 6 known vulnerabilities today, 3 of them critical, all in vitest 3.2.4
+and its parts.
+
 ## Feature 01.5: Python only where Hermes needs it, on Miniconda
 
 ### 01.5.1 Decision record: what stays Python, and how that Python calls Rust
