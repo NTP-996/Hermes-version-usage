@@ -107,7 +107,16 @@ jobs:
           for key in $(jq -r 'to_entries[] | select(.value.outcome == "failure") | .key' <<< "$STEPS"); do
             log="$RUNNER_TEMP/ci-$key.log"
             [ -f "$log" ] || continue
+            # GitHub keeps the first 4,096 characters of an annotation: the last whole lines that fit in 4,000.
             tail -n 150 "$log" | awk -v name="$key" '
-              { gsub(/%/, "%25"); gsub(/\r/, "%0D"); text = text $0 "%0A" }
-              END { printf "::error title=%s::%s\n", name, text }'
+              { line[NR] = $0 }
+              END {
+                first = NR + 1
+                while (first > 1 && size + length(line[first - 1]) + 1 <= 4000) size += length(line[--first]) + 1
+                if (first > NR && NR > 0) { line[NR] = substr(line[NR], length(line[NR]) - 3998); first = NR }
+                for (i = first; i <= NR; i++) {
+                  s = line[i]; gsub(/%/, "%25", s); gsub(/\r/, "%0D", s); text = text s "%0A"
+                }
+                printf "::error title=%s::%s\n", name, text
+              }'
           done

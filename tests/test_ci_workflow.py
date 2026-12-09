@@ -8,6 +8,7 @@ with every shell, the check of skipped tests, both audits and the re-check of th
 from __future__ import annotations
 
 import re
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -181,6 +182,50 @@ def test_a_failure_shows_the_end_of_the_failed_checks_log_where_anyone_can_read_
     assert "tail -n 150" in shown
     assert 'printf "::error title=%s::%s\\n", name, text' in shown
     assert text().rstrip().endswith(shown.rstrip())  # the last step: it sees every outcome
+
+
+def annotate(log: str) -> str:
+    """What the failure step's awk program prints for a log: one workflow command."""
+    found = re.search(r"awk -v name=\"\$key\" '(.*?)'", step("On a failure"), re.DOTALL)
+    assert found, "the failure step runs no awk program"
+    return subprocess.run(
+        ["awk", "-v", "name=gate", found.group(1)],
+        input=log,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+
+
+def message(annotation: str) -> str:
+    """The annotation's text as GitHub shows it."""
+    assert annotation.startswith("::error title=gate::")
+    assert annotation.count("\n") == 1, "more than one workflow command"
+    data = annotation.removeprefix("::error title=gate::").removesuffix("\n")
+    return data.replace("%0D", "\r").replace("%0A", "\n").replace("%25", "%")
+
+
+def test_the_annotation_keeps_the_end_of_a_long_log_in_what_github_keeps() -> None:
+    """GitHub keeps the first 4,096 characters of an annotation, and the end of the log is where
+    pytest names what failed (R-067): the annotation starts at a whole line, ends with the log."""
+    lines = [f"{n:03} " + "x" * 96 for n in range(149)] + ["1 failed, 2955 passed in 31.00s"]
+
+    shown = message(annotate("\n".join(lines) + "\n"))
+
+    assert len(shown) <= 4096
+    assert shown.endswith("\n1 failed, 2955 passed in 31.00s\n")
+    assert shown.split("\n")[0] in lines
+
+
+def test_the_annotation_keeps_the_end_of_a_line_too_long_for_it() -> None:
+    shown = message(annotate("a short line\n" + "y" * 5000 + "the end\n"))
+
+    assert len(shown) <= 4096
+    assert shown.endswith("ythe end\n")
+
+
+def test_the_annotation_escapes_percent_signs_and_carriage_returns() -> None:
+    assert annotate("50% done\r\nfailed\n") == "::error title=gate::50%25 done%0D%0Afailed%0A\n"
 
 
 def test_the_readme_shows_the_ci_status_of_the_working_branch() -> None:
