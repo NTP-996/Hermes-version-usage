@@ -785,8 +785,9 @@ its reference is set up on something small.
 
 ### 01.7.1 CI runs the push gate for every language, plus dependency audits
 
-**Points** 5 · **Status** In progress (2026-12-08) · **Depends on** 01.3.5 (Done), Q-023, 01.3.6 (Done), 01.3.7
-(Done) · **Traces to** LL-06; RK-07; D-028; R-064; plan: `docs/superpowers/plans/2026-12-08-01.7.1-ci.md`
+**Points** 5 · **Status** In progress (2026-12-08; every criterion has its evidence below but one failure case,
+which waits for Q-029) · **Depends on** 01.3.5 (Done), Q-023, 01.3.6 (Done), 01.3.7 (Done) · **Traces to** LL-06;
+RK-07; D-028; R-064; R-067 to R-070; plan: `docs/superpowers/plans/2026-12-08-01.7.1-ci.md`
 
 As the owner, I want CI to run the same gate as the push hook, with every shell installed, and to audit the
 dependencies, so that a green check on GitHub means the same as a green push here.
@@ -804,6 +805,46 @@ dependencies, so that a green check on GitHub means the same as a green push her
 - Given the README, when the story is done, then it shows the CI status.
 
 **First failing test:** none in the repository; the first CI run on the branch, before the workflow is complete.
+
+**Evidence** (2026-12-08 to 2026-12-10; CI's runs read through GitHub's public API; logs in the git-ignored
+`.local/gate-logs/2026-12-08/01.7.1/` and `.local/gate-logs/2026-12-09/01.7.1/`, the review in
+`.local/reviews/2026-12-09/01.7.1/`):
+
+- First failing test: CI's first run (run 1, `0e5dc91`) failed while installing pnpm through Volta, and runs 2 and 3
+  failed in the push gate: on hvm's test that needs an older Python on the PATH, then on PowerShell, which puts its
+  own folder in front of the PATH (D-030). Runs 4 to 9 passed (`434507a` to `e500a17`).
+- Criterion 1: each run since run 4 installed every shim shell and strace, node and pnpm at `package.json`'s pins
+  through Volta, and uv and Python at the workflow's pins, and passed `pnpm run gate:push` with
+  `HVM_REQUIRE_ALL_SHELLS=1`. The
+  install step fails on a missing shell (a probe in the review). A failed check fails its step although its output
+  goes through `tee` (`96d542c`; runs 2 and 3 failed so), and no line in the workflow may override a check
+  (`e500a17`: 14 planted overrides, each caught). Tests: `tests/test_ci_workflow.py`, among them
+  `test_every_shell_is_installed_and_required` and `test_ci_runs_the_push_gate_then_fails_on_a_skip_it_does_not_expect`.
+- Criterion 2: `scripts/ci-skips.sh` prints pytest's list of skips and fails on one that `tests/expected-skips.txt`
+  does not list (`test_a_skip_that_the_list_lacks_fails_the_run_and_is_named`), also where pytest would colour its
+  output (`052db8b`). The list is empty and the step passed in runs 4 to 9, so the fish, elvish and pwsh tests ran
+  there; run 3 shows the PowerShell cases running.
+- Criterion 3: `pnpm audit`, and `pip-audit` 2.10.1 over the exported lock, run on every push and found no known
+  vulnerability in runs 4 to 9. `pnpm audit`, at the pinned pnpm, exited 1 on vitest 3.2.4's six vulnerabilities
+  (01.4.5), and a failed audit fails its step as any check does (criterion 1). Not shown yet: `pip-audit` failing as
+  CI calls it (Q-029).
+- Criterion 4: `scripts/recheck-commits.sh` re-checks the message of each commit that `main` does not hold yet, from
+  `412f143` on (`commit-msg.sh --commit`), on a push and a pull request alike (`a0486fc`); a stored revert passes only
+  when it names a commit of its history (`b999745`). Tests: `tests/test_recheck_commits.py` and
+  `tests/test_commit_msg.py`. The step passed in every run; this branch, re-checked as CI does at `e500a17`: 119
+  commits, 41 messages and 35 for privacy, none refused.
+- Criterion 5: the same re-check runs `privacy-check.sh --commit` from `7b63af1` on: the added lines, the message,
+  and the author and committer e-mails, which pass only in the form GitHub writes (`083ae83`), with GitHub's
+  `noreply@github.com` as committer; a `pm` message is judged by its own commit's files. Tests:
+  `tests/test_privacy_check.py` and `tests/test_commit_msg.py`. No pull request has run CI yet; that path is held by
+  the workflow's text and the re-check's tests (R-069).
+- Criterion 6: the README shows the workflow's badge for `hvm-r1`
+  (`test_the_readme_shows_the_ci_status_of_the_working_branch`).
+- Fresh review (Definition of Done, item 6), by two fresh agents, one on the criteria and one on ways around the
+  checks: 20 findings, none high, 4 medium. Six were fixed test-first (`052db8b`, `a0486fc`, `083ae83`, `b999745`,
+  `8863327`, `e500a17`), the rest recorded with their reasons (R-069, R-070), and CRIT-1 waits for Q-029.
+- Gate on `e500a17`: `pnpm run gate:push` passed (pytest 2,976 passed and 6 skipped, as fish, elvish and pwsh are not
+  installed here; vitest 46 passed). Coverage 95 %, unchanged: the story changes no file that coverage measures.
 
 ### 01.7.2 Editor settings, line endings, pinned tools, and the standard project files
 

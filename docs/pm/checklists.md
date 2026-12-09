@@ -62,7 +62,7 @@ installs the system packages in step 4):
    `VOLTA_FEATURE_PNPM=1` exported and `pnpm --version` printing the pin (R-042),
    `pnpm install --frozen-lockfile && uv sync --frozen` (both worked online on a fresh clone on 2026-12-07: a failure is
    a fix to this checklist), the gate, `pnpm run gate:push` (`CLAUDE.md`), and
-   `uv run pytest -q -p no:cacheprovider -rs` for the list of skips. Last count: 2,871 passed and 6 skipped (fish,
+   `uv run pytest -q -p no:cacheprovider -rs` for the list of skips. Last count: 2,976 passed and 6 skipped (fish,
    elvish and pwsh not installed). Run the tests as a normal user: as root, the file-permission tests skip. With
    `HVM_REQUIRE_ALL_SHELLS=1` the shim contract tests fail when dash, bash, zsh or busybox is missing; a missing fish,
    elvish, pwsh, strace, `zsh/zpty` module or older Python only adds skips (the shell tests look for fish, elvish and
@@ -139,7 +139,7 @@ skip.
    example ones, a key or token, or a raw byte-order mark or bidi control character. Made-up values: a home path is
    `/home/user`, `/home/u` or `/home/someone`; an address uses an example domain; a key says FAKE or EXAMPLE; code
    builds an invisible character from an escape (LL-08). The hooks do not read the commit message: the push scan
-   does.
+   does, and CI's re-check reads it once it is pushed (01.7.1).
 
 ## Before a push to the public repository
 

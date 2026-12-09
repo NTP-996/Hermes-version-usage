@@ -15,7 +15,7 @@ hvm's code (`hvm/`, `tests/hvm_tests/`, `scripts/install-hvm.sh`) is on the bran
 | Rust for everything else that is new: hvm and the parts of Compare and Cost & speed that run outside Hermes | Target, 01.6.1 (no Rust toolchain in the repository yet) |
 | TypeScript for the dashboard UI (`src/`), in strict mode | In force |
 | No JavaScript files, generated or not (D-026): the dashboard bundle (`dashboard/dist/`) is built and never committed, the build script `scripts/build.mjs` becomes TypeScript, and a script that a tool requires in JavaScript is kept as text in a Markdown document | Target, 01.4.1 |
-| POSIX `sh` for hvm's installer (`scripts/install-hvm.sh`), the shim and the rc block hvm writes for POSIX shells, each shellchecked in the tests; git hooks and what they call too (01.3.1, 01.3.2): the commit-message check `scripts/commit-msg.sh` and the privacy check `scripts/privacy-check.sh`; and the gate runner `scripts/gate.sh` (01.3.5). The other shells get code of their own: the tests run each shell's rc block in that shell (skipped when it is missing), shellcheck the bash completion, and syntax-check the bash and zsh completions | In force. The fish, elvish and PowerShell completions are checked as text only. The plugin's own scripts (`scripts/install.sh`, `lab-install.sh`, `lab-remove.sh`) are bash and not shellchecked yet |
+| POSIX `sh` for hvm's installer (`scripts/install-hvm.sh`), the shim and the rc block hvm writes for POSIX shells, each shellchecked in the tests; git hooks and what they call too (01.3.1, 01.3.2): the commit-message check `scripts/commit-msg.sh` and the privacy check `scripts/privacy-check.sh`; and the gate runner `scripts/gate.sh` (01.3.5); and CI's re-check `scripts/recheck-commits.sh` and skip check `scripts/ci-skips.sh` (01.7.1). The other shells get code of their own: the tests run each shell's rc block in that shell (skipped when it is missing), shellcheck the bash completion, and syntax-check the bash and zsh completions | In force. The fish, elvish and PowerShell completions are checked as text only. The plugin's own scripts (`scripts/install.sh`, `lab-install.sh`, `lab-remove.sh`) are bash and not shellchecked yet |
 | Code that Hermes loads adds no dependency to Hermes' own environment: the standard library only | In force |
 
 ## Style: functional
@@ -45,7 +45,7 @@ rules), with `ports.py` and `adapters/` for everything outside. In force.
 | A test for the happy path and for each named failure case of the story | In force |
 | Tests never touch the real home: hvm's tests run under an isolated home, and a tripwire fails the run if anything in the real home changes | In force |
 | Timing tests compare against an interleaved baseline (median difference), never an absolute wall time | In force |
-| Shell behaviour is tested in every shell hvm supports. `HVM_REQUIRE_ALL_SHELLS=1` makes the shim contract tests fail instead of skip when dash, bash, zsh or busybox is missing; a missing fish, elvish or pwsh only skips, so CI also fails on unexpected skips | In force; required in CI from 01.7.1 |
+| Shell behaviour is tested in every shell hvm supports. `HVM_REQUIRE_ALL_SHELLS=1` makes the shim contract tests fail instead of skip when dash, bash, zsh or busybox is missing; a missing fish, elvish or pwsh only skips, so CI also fails on unexpected skips | In force; required in CI (01.7.1) |
 | Coverage at least 80 %, checked by the gate | Target, 01.3.4 (Python) and 01.4.4 (TypeScript); 95 % measured on 2026-12-05 |
 | Test cases shared between a Python reference and its Rust port live in data files both test suites read | Target, 02.3.1 (D-015) |
 
@@ -58,9 +58,9 @@ rules), with `ports.py` and `adapters/` for everything outside. In force.
 | TypeScript: `tsc` strict with `noUncheckedIndexedAccess`; vitest; esbuild | In force |
 | TypeScript: ESLint and Prettier | Target, 01.4.2 |
 | Rust: pinned toolchain, rustfmt, clippy (pedantic; `unwrap` denied), `cargo test`, coverage, `cargo audit` | Target, 01.6.1 |
-| One script name per check, used by hooks, CI and documents alike | In force for the package scripts and the documents (01.3.5); hooks (01.3.3, 01.3.4) and CI (01.7.1) use the names when they come |
+| One script name per check, used by hooks, CI and documents alike | In force for the package scripts and the documents (01.3.5), and in CI, which calls the gate by its name and its own checks by their commands (01.7.1, R-070); hooks (01.3.3, 01.3.4) use the names when they come |
 | Husky: fast checks on commit, the full gate on push | Target, 01.3.3 and 01.3.4 |
-| CI runs the push gate for every language, plus dependency audits | Target, 01.7.1 |
+| CI runs the push gate for every language, plus dependency audits | In force (01.7.1): on every push and pull request; Rust joins through the gate (01.6.1) |
 
 ## Searching before writing
 
@@ -79,5 +79,5 @@ source file and line of the version they were read from. In force.
 | Rule | Status |
 |---|---|
 | Conventional Commits, one topic each; attribution trailers kept | In force |
-| The story id as the scope (`feat(02.3.1): …`; several: `docs(01.1.3,01.1.5): …`), or `pm` for bookkeeping, with documents only (`*.md`); checked by the commit-msg hook (R-058) | In force (01.3.1, 01.3.2) |
-| The GitHub no-reply address as the author e-mail; the lines a commit adds hold no home path, private e-mail address, key or token, and no raw byte-order mark or bidi control character, which code builds from an escape (LL-08); checked by the pre-commit and pre-merge-commit hooks (R-060) | In force (01.3.2); the push scan stays (`docs/pm/checklists.md`) |
+| The story id as the scope (`feat(02.3.1): …`; several: `docs(01.1.3,01.1.5): …`), or `pm` for bookkeeping, with documents only (`*.md`); checked by the commit-msg hook (R-058), and by CI on each commit that `main` lacks (R-064) | In force (01.3.1, 01.3.2, 01.7.1) |
+| The GitHub no-reply address as the author e-mail; the lines a commit adds hold no home path, private e-mail address, key or token, and no raw byte-order mark or bidi control character, which code builds from an escape (LL-08); checked by the pre-commit and pre-merge-commit hooks (R-060), and by CI on each commit that `main` lacks, with the committer e-mail and the message (R-064) | In force (01.3.2, 01.7.1); the push scan stays (`docs/pm/checklists.md`) |

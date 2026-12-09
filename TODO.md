@@ -9,9 +9,10 @@ up, and independent Ready work goes on meanwhile.
 
 ## Now
 
-01.7.1, CI runs the push gate for every language, plus dependency audits (in progress, D-028): the workflow is on
-GitHub, and its first runs show what is still missing. 01.4.5 is Done: vitest 4.1.12, and `pnpm audit` finds no
-known vulnerability (D-029); its review refined 01.4.4, 01.4.2 and 01.7.2 (R-066).
+01.7.1, CI runs the push gate for every language, plus dependency audits (in progress, D-028): CI has passed on
+every push since run 4, the fresh review's findings are fixed or recorded (R-069, R-070), and the evidence is under
+the story. It waits for Q-029, the evidence that a known vulnerable Python dependency fails CI; then it is Done, and
+01.5.1 comes next.
 
 ## Next: EPIC-01, in order
 
@@ -46,8 +47,9 @@ Answered on 2026-12-07: Q-021, Q-022 and Q-023 (D-012 to D-014); Q-004 (D-015); 
 no sprints); Q-015, Q-020 and Q-024 (D-017 to D-019); Q-019 (D-020).
 Answered on 2026-12-08: Q-028 (D-024); Q-018 and Q-017 (D-025, D-026).
 
-1. **For the rest of EPIC-01:** Q-016 (functional style in Rust and Python, 01.6.2) · Q-027 (where security problems
-   are reported, 01.7.2) · Q-026 (how code reaches `main`; by EPIC-01's acceptance).
+1. **For the rest of EPIC-01:** Q-029 (how to show the Python audit failing, 01.7.1) · Q-016 (functional style in
+   Rust and Python, 01.6.2) · Q-027 (where security problems are reported, 01.7.2) · Q-026 (how code reaches `main`;
+   by EPIC-01's acceptance).
 2. **For the epics after it:** Q-005 · Q-006 · Q-007 · Q-008 · Q-009 · Q-010 · Q-011 · Q-012 · Q-025 (a sandbox
    on the new machine, when 03.4.1 or 03.9.1 is planned).
 3. **For hvm, last (D-015):** Q-001 (freeze the Python R1) · Q-002 (the shim) · Q-003 (hvm's name).
