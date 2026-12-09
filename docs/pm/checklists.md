@@ -187,7 +187,10 @@ skip.
 2. Tests never write to a live Hermes home. Lab and trial runs write nothing there beyond the results the plugin
    keeps in its own data folder (`plugin-data/version-usage/`): not its sessions, statistics, memory, skills, or
    another plugin's data. hvm's tests (on `hvm-r1`) run under an isolated home with the real-home tripwire, which reads
-   the live checkout's state with git, read-only; the plugin's tests use temporary folders.
+   the live checkout's state with git, read-only; the plugin's tests use temporary folders. Those folders follow
+   `TMPDIR`: a session whose `TMPDIR` lies inside a Hermes home points it elsewhere before any test runs (for example
+   a folder under `~/.cache`), and not inside the repository either, where hvm's throwaway git repositories would
+   find this one (D-032).
 3. Never run hvm, its shim, its installer or `hvm setup` against a real home. Never run Hermes' `setup-hermes.sh`.
 4. Installing the plugin into a live Hermes (it writes the plugin folder, and its config through
    `hermes plugins enable`), restarting the gateway or the dashboard, running the Version lab's install or remove
