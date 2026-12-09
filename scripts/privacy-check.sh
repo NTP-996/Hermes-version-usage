@@ -26,10 +26,16 @@ elif [ "$#" -ne 0 ]; then
   usage
 fi
 
-rule='The rule: the lines a commit adds hold no home path but /home/user, /home/u and /home/someone (a home under a variable, in a sandbox or under <version>, <v>, <trial> or <root> is none); no e-mail address but GitHub no-reply ones, noreply@anthropic.com, noreply@github.com, git@github.com and those of the example domains; no private key, and no key or token (a made-up value says FAKE or EXAMPLE); no raw byte-order mark or bidi control character (build it from an escape). The author e-mail is a GitHub no-reply address; so is the committer e-mail of a stored commit, or else noreply@github.com (GitHub as committer).'
+rule='The rule: the lines a commit adds hold no home path but /home/user, /home/u and /home/someone (a home under a variable, in a sandbox or under <version>, <v>, <trial> or <root> is none); no e-mail address but GitHub no-reply ones, noreply@anthropic.com, noreply@github.com, git@github.com and those of the example domains; no private key, and no key or token (a made-up value says FAKE or EXAMPLE); no raw byte-order mark or bidi control character (build it from an escape). The author e-mail is a GitHub no-reply address as GitHub writes one, [<id>+]<login>@users.noreply.github.com; so is the committer e-mail of a stored commit, or else noreply@github.com (GitHub as committer).'
 
 say() {
   printf '%s\n' "$1" | tr -d '\000-\010\013-\037\177' >&2
+}
+
+# no_reply <e-mail>: whether it is a no-reply address as GitHub writes one, [<id>+]<login>@users.noreply.github.com,
+# and not an address that only ends like one, which would carry another address with it.
+no_reply() {
+  printf '%s' "$1" | awk 'END { exit !(NR == 1 && /^([0-9]+\+)?[A-Za-z0-9-]+(\[bot\])?@users\.noreply\.github\.com$/) }'
 }
 
 refused=''
@@ -47,23 +53,17 @@ else
 fi
 email=${author#*<}
 email=${email%%>*}
-case $email in
-  *@users.noreply.github.com) ;;
-  *)
-    say "the author e-mail <$email>$of is not a GitHub no-reply address (...@users.noreply.github.com)"
-    refused=yes
-    ;;
-esac
+if ! no_reply "$email"; then
+  say "the author e-mail <$email>$of is not a GitHub no-reply address ([<id>+]<login>@users.noreply.github.com)"
+  refused=yes
+fi
 if [ -n "$commit" ]; then
   email=${committer#*<}
   email=${email%%>*}
-  case $email in
-    *@users.noreply.github.com | noreply@github.com) ;;
-    *)
-      say "the committer e-mail <$email>$of is not a GitHub no-reply address (...@users.noreply.github.com)"
-      refused=yes
-      ;;
-  esac
+  if ! no_reply "$email" && [ "$email" != noreply@github.com ]; then
+    say "the committer e-mail <$email>$of is not a GitHub no-reply address ([<id>+]<login>@users.noreply.github.com)"
+    refused=yes
+  fi
 fi
 
 # What a commit adds, whatever the user's diff settings, with no context: added <from> [<to>] gives the lines that

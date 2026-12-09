@@ -25,6 +25,18 @@ SHELLCHECK = shutil.which(
 )
 AT = "@"
 NO_REPLY = "12345+someone" + AT + "users.noreply.github.com"
+# What GitHub writes: [<id>+]<login>@users.noreply.github.com, a bot's login ending in [bot].
+GENUINE_NO_REPLY = [
+    NO_REPLY,
+    "someone" + AT + "users.noreply.github.com",
+    "12345+some-one" + AT + "users.noreply.github.com",
+    "41898282+github-actions[bot]" + AT + "users.noreply.github.com",
+]
+# Addresses that only end like one, and carry another address with them.
+FORGED_NO_REPLY = [
+    "someone" + AT + "example.net" + AT + "users.noreply.github.com",
+    "someone" + AT + "example.net 1+someone" + AT + "users.noreply.github.com",
+]
 HOME = "/" + "home/"
 USERS = "/" + "Users/"
 MAIL = "first.last" + AT + "corp-mail.org"
@@ -490,6 +502,27 @@ def test_an_author_e_mail_that_is_not_a_no_reply_address_is_refused(repo: Path) 
     assert result.stderr.splitlines()[-1].startswith(RULE)
 
 
+@pytest.mark.parametrize("email", FORGED_NO_REPLY, ids=["address-at-domain", "address-then-one"])
+def test_an_author_e_mail_that_only_ends_like_a_no_reply_address_is_refused(
+    repo: Path, email: str
+) -> None:
+    stage(repo, "notes.md", "a clean line\n")
+
+    result = check(repo, author=email)
+
+    assert result.returncode == 1
+    assert f"the author e-mail <{email}> is not a GitHub no-reply address" in result.stderr
+
+
+@pytest.mark.parametrize("email", GENUINE_NO_REPLY, ids=["id-and-login", "login", "hyphen", "bot"])
+def test_each_form_of_no_reply_address_that_github_writes_passes(repo: Path, email: str) -> None:
+    stage(repo, "notes.md", "a clean line\n")
+
+    result = check(repo, author=email)
+
+    assert result.returncode == 0, result.stderr
+
+
 def test_a_refusal_prints_no_control_characters(repo: Path) -> None:
     stage(repo, "notes.md", "a clean line\n")
 
@@ -589,6 +622,22 @@ def test_a_stored_commit_needs_no_reply_e_mails(
         )
     else:
         assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.parametrize("who", ["author", "committer"])
+def test_a_stored_commit_whose_e_mail_only_ends_like_a_no_reply_address_is_refused(
+    repo: Path, who: str
+) -> None:
+    forged = FORGED_NO_REPLY[0]
+    sha = commit_staged(repo, "docs(01.7.1): who made it", **{who: forged})
+    short = git(repo, "rev-parse", "--short", sha).stdout.strip()
+
+    result = check_commit(repo, sha)
+
+    assert result.returncode == 1
+    assert f"the {who} e-mail <{forged}> of commit {short} is not a GitHub no-reply" in (
+        result.stderr
+    )
 
 
 def test_a_stored_merge_leaves_its_lines_to_the_commits_it_merges(repo: Path) -> None:
