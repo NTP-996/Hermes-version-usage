@@ -58,8 +58,12 @@ case $header in
     ;;
   'Revert "'* | 'Reapply "'*)
     if [ -n "$commit" ]; then
-      printf '%s\n' "$message" | grep -Eq '^This reverts commit [0-9a-f]{40,}(\.|, reversing)?$' && exit 0
-      refuse "\"$header\" reads as a revert, but its body names no reverted commit"
+      # The commit the body names must be in the revert's own history: a made-up id names none (R-064).
+      for reverted in $(printf '%s\n' "$message" | grep -E '^This reverts commit [0-9a-f]{40,}(\.|, reversing)?$' |
+        cut -d ' ' -f 4 | tr -d '.,'); do
+        git merge-base --is-ancestor "$reverted" "$commit" 2>/dev/null && exit 0
+      done
+      refuse "\"$header\" reads as a revert, but its body names no commit of its history"
     fi
     in_progress REVERT_HEAD && exit 0
     refuse "\"$header\" reads as a revert, but no revert is in progress"

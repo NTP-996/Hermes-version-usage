@@ -258,7 +258,27 @@ def test_a_stored_revert_passes_only_when_its_body_names_the_reverted_commit(rep
 
     assert check_commit(repo, revert).returncode == 0
     assert refused.returncode == 1
-    assert "reads as a revert, but its body names no reverted commit" in refused.stderr
+    assert "reads as a revert, but its body names no commit of its history" in refused.stderr
+
+
+@pytest.mark.parametrize("named", ["made-up", "elsewhere"])
+def test_a_stored_revert_passes_only_when_the_commit_it_names_is_in_its_history(
+    repo: Path, named: str
+) -> None:
+    """R-064 passes a revert whose body names the reverted commit. An id that is no commit of the
+    revert's own history names none, and would let any change in under git's revert message."""
+    commit(repo, "build(01.3.1): the first commit")
+    git(repo, "checkout", "-q", "-b", "side")
+    elsewhere = commit(repo, "docs(01.3.1): on the side", "side.md")
+    git(repo, "checkout", "-q", "-")
+    reverted = "0" * 40 if named == "made-up" else elsewhere
+    message = f'Revert "docs(01.3.1): on the side"\n\nThis reverts commit {reverted}.'
+    fake = commit(repo, message, "code.py")
+
+    refused = check_commit(repo, fake)
+
+    assert refused.returncode == 1
+    assert "reads as a revert, but its body names no commit of its history" in refused.stderr
 
 
 def test_a_stored_revert_of_a_merge_passes(repo: Path) -> None:
