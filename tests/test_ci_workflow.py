@@ -159,6 +159,16 @@ def test_each_check_keeps_its_log_under_its_step_id(name: str, key: str) -> None
     assert f'2>&1 | tee "$RUNNER_TEMP/ci-{key}.log"\n' in logged
 
 
+def test_a_failed_check_fails_its_step_although_its_output_goes_through_tee() -> None:
+    """`tee` succeeds, so only `pipefail` passes a check's failure on to its step. GitHub runs a
+    step with `bash --noprofile --norc -eo pipefail` when its shell is named `bash`, and with
+    `bash -e` when no shell is named: a failed gate or audit would then pass."""
+    jobs = text().split("\njobs:\n", 1)[1]
+
+    assert "\ndefaults:\n  run:\n    shell: bash\n" in text()
+    assert not re.search(r"(?m)^ +shell:", jobs), "a job or a step names a shell of its own"
+
+
 def test_a_failure_shows_the_end_of_the_failed_checks_log_where_anyone_can_read_it() -> None:
     """The log of a public repository's run needs a sign-in; its annotations do not (R-067)."""
     shown = step("On a failure")
