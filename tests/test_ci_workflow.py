@@ -171,6 +171,48 @@ def test_a_failed_check_fails_its_step_although_its_output_goes_through_tee() ->
     assert not re.search(r"(?m)^ +shell:", jobs), "a job or a step names a shell of its own"
 
 
+OVERRIDES = [
+    "continue-on-error",  # a failed step or job would pass
+    "|| true",
+    "|| :",
+    "set +",  # set +e, set +o pipefail
+    "--ignore",  # pnpm audit --ignore…, pip-audit --ignore-vuln
+    "--audit-level",
+    "--prod",  # pnpm audit would leave out the dev dependencies
+    "--no-dev",  # uv export would leave out the dev dependencies
+    "--no-group",
+    "--only-",
+    "--no-default-groups",
+    "FORCE_COLOR",  # colour, which once hid a skip from the skip check
+    "PY_COLORS",
+    "PYTEST_ADDOPTS",
+]
+
+
+@pytest.mark.parametrize("override", OVERRIDES)
+def test_no_line_lets_a_failed_check_pass(override: str) -> None:
+    """The tests above hold the lines they name; a line that overrides one must not stand at all."""
+    assert override not in text()
+
+
+def test_only_the_last_step_runs_on_a_condition() -> None:
+    assert re.findall(r"(?m)^ +if: .*$", text()) == ["        if: failure()"]
+
+
+def test_the_recheck_comes_right_after_the_checkout() -> None:
+    """No step before it could move main's remote-tracking branch, and with it the range."""
+    names = re.findall(r"(?m)^      - name: (.+)$", text())
+
+    assert names[:2] == [
+        "Check out the whole history, for the re-checks",
+        "Re-check the commits that main does not hold yet",
+    ]
+
+
+def test_no_audit_setting_in_package_json_ignores_a_vulnerability() -> None:
+    assert "auditConfig" not in (REPO / "package.json").read_text(encoding="utf-8")
+
+
 def test_a_failure_shows_the_end_of_the_failed_checks_log_where_anyone_can_read_it() -> None:
     """The log of a public repository's run needs a sign-in; its annotations do not (R-067)."""
     shown = step("On a failure")
