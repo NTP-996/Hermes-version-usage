@@ -785,9 +785,9 @@ its reference is set up on something small.
 
 ### 01.7.1 CI runs the push gate for every language, plus dependency audits
 
-**Points** 5 · **Status** In progress (2026-12-08; every criterion has its evidence below but one failure case,
-which waits for Q-029) · **Depends on** 01.3.5 (Done), Q-023, 01.3.6 (Done), 01.3.7 (Done) · **Traces to** LL-06;
-RK-07; D-028; R-064; R-067 to R-070; plan: `docs/superpowers/plans/2026-12-08-01.7.1-ci.md`
+**Points** 5 · **Status** Done (2026-12-10; the 16 commits from `813133d` to `e500a17`, and the evidence in
+`6845af1`) · **Depends on** 01.3.5 (Done), Q-023, 01.3.6 (Done), 01.3.7 (Done) · **Traces to** LL-06; RK-07; D-028;
+D-031; R-064; R-067 to R-070; plan: `docs/superpowers/plans/2026-12-08-01.7.1-ci.md`
 
 As the owner, I want CI to run the same gate as the push hook, with every shell installed, and to audit the
 dependencies, so that a green check on GitHub means the same as a green push here.
@@ -826,8 +826,9 @@ dependencies, so that a green check on GitHub means the same as a green push her
   there; run 3 shows the PowerShell cases running.
 - Criterion 3: `pnpm audit`, and `pip-audit` 2.10.1 over the exported lock, run on every push and found no known
   vulnerability in runs 4 to 9. `pnpm audit`, at the pinned pnpm, exited 1 on vitest 3.2.4's six vulnerabilities
-  (01.4.5), and a failed audit fails its step as any check does (criterion 1). Not shown yet: `pip-audit` failing as
-  CI calls it (Q-029).
+  (01.4.5), and a failed audit fails its step as any check does (criterion 1). CI's exact Python audit, run here
+  (D-031; `audit-python-*.log`): on the project's exported lock it exits 0 ("No known vulnerabilities found"), and on
+  requests 2.19.1, pinned with its hash, it exits 1 with 10 known vulnerabilities, PYSEC-2018-28 among them.
 - Criterion 4: `scripts/recheck-commits.sh` re-checks the message of each commit that `main` does not hold yet, from
   `412f143` on (`commit-msg.sh --commit`), on a push and a pull request alike (`a0486fc`); a stored revert passes only
   when it names a commit of its history (`b999745`). Tests: `tests/test_recheck_commits.py` and
@@ -842,7 +843,8 @@ dependencies, so that a green check on GitHub means the same as a green push her
   (`test_the_readme_shows_the_ci_status_of_the_working_branch`).
 - Fresh review (Definition of Done, item 6), by two fresh agents, one on the criteria and one on ways around the
   checks: 20 findings, none high, 4 medium. Six were fixed test-first (`052db8b`, `a0486fc`, `083ae83`, `b999745`,
-  `8863327`, `e500a17`), the rest recorded with their reasons (R-069, R-070), and CRIT-1 waits for Q-029.
+  `8863327`, `e500a17`), CRIT-1 was answered by the run of D-031, and the rest are recorded with their reasons
+  (R-069, R-070).
 - Gate on `e500a17`: `pnpm run gate:push` passed (pytest 2,976 passed and 6 skipped, as fish, elvish and pwsh are not
   installed here; vitest 46 passed). Coverage 95 %, unchanged: the story changes no file that coverage measures.
 
