@@ -36,13 +36,16 @@ def test_fish():
 """
 
 
-def run(root: Path, *args: str, python: Path | None = None) -> subprocess.CompletedProcess[str]:
+def run(
+    root: Path, *args: str, python: Path | None = None, extra: dict[str, str] | None = None
+) -> subprocess.CompletedProcess[str]:
     """Run the skip check from `root`, as CI does, with this environment's Python first on PATH."""
     first = python or Path(sys.executable).parent
     env = {
         "PATH": os.pathsep.join((str(first), "/usr/bin", "/bin")),
         "HOME": str(root),
         "PYTHONDONTWRITEBYTECODE": "1",
+        **(extra or {}),
     }
     return subprocess.run(
         ["sh", str(SKIPS), *args],
@@ -72,6 +75,21 @@ def test_a_skip_that_the_list_lacks_fails_the_run_and_is_named(suite: Path) -> N
         "a test was skipped that tests/expected-skips.txt does not list:\n"
         "tests/test_suite.py: no fish here\n"
     )
+
+
+@pytest.mark.parametrize(
+    "colour",
+    [{"FORCE_COLOR": "1"}, {"PY_COLORS": "1"}, {"PYTEST_ADDOPTS": "--color=yes"}],
+    ids=["FORCE_COLOR", "PY_COLORS", "PYTEST_ADDOPTS"],
+)
+def test_a_skip_that_the_list_lacks_fails_the_run_also_where_pytest_would_colour_it(
+    suite: Path, colour: dict[str, str]
+) -> None:
+    """A coloured line starts with an escape code, not with SKIPPED, and would pass unseen."""
+    result = run(suite, extra=colour)
+
+    assert result.returncode == 1
+    assert result.stderr.endswith("\ntests/test_suite.py: no fish here\n")
 
 
 def test_a_skip_on_the_list_passes(suite: Path) -> None:

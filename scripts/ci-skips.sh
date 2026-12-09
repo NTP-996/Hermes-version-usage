@@ -15,7 +15,8 @@ if [ ! -r "$list" ]; then
   exit 2
 fi
 
-output=$(python -m pytest -q -p no:cacheprovider -rs "$@" 2>&1)
+# --color=no comes last, after PYTEST_ADDOPTS and the arguments: a coloured line does not start with SKIPPED.
+output=$(python -m pytest -q -p no:cacheprovider -rs "$@" --color=no 2>&1)
 status=$?
 printf '%s\n' "$output"
 [ "$status" -eq 0 ] || exit "$status"
