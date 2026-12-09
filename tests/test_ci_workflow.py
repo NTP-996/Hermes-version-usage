@@ -124,13 +124,14 @@ def test_both_audits_fail_on_a_known_vulnerability() -> None:
     )
 
 
-def test_the_commits_that_the_target_lacks_are_rechecked() -> None:
+def test_the_commits_that_main_lacks_are_rechecked_on_a_push_and_a_pull_request_alike() -> None:
+    """R-064: the commits that main does not hold yet, so main's own commits are never re-checked,
+    whatever branch a pull request targets. Main's remote-tracking branch by its full name: a
+    branch or a tag named origin/main cannot stand in for it."""
     recheck = step("Re-check the commits")
 
-    assert (
-        "BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha"
-        " || 'origin/main' }}\n" in recheck
-    )
+    assert "          BASE: refs/remotes/origin/main\n" in recheck
+    assert "base.sha" not in recheck
     assert (
         "HEAD_COMMIT: ${{ github.event_name == 'pull_request'"
         " && github.event.pull_request.head.sha || github.sha }}\n" in recheck

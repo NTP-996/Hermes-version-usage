@@ -1,5 +1,5 @@
 # CI (story 01.7.1): on every push and pull request, the push gate with every shell installed, the dependency
-# audits, and the re-checks of the commits that the target does not hold yet (R-064). Every action is pinned to a
+# audits, and the re-checks of the commits that main does not hold yet (R-064). Every action is pinned to a
 # full commit, its release in the comment, and every tool to a version. Each check keeps its log under its step id,
 # and a failure shows the end of the failed check's log as an annotation, which needs no sign-in to read (R-067).
 name: CI
@@ -34,10 +34,10 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Re-check the commits that the target does not hold yet
+      - name: Re-check the commits that main does not hold yet
         id: recheck
         env:
-          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || 'origin/main' }}
+          BASE: refs/remotes/origin/main
           HEAD_COMMIT: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
         run: sh scripts/recheck-commits.sh "$BASE" "$HEAD_COMMIT" 2>&1 | tee "$RUNNER_TEMP/ci-recheck.log"
 
