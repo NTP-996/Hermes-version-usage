@@ -63,12 +63,12 @@ def track(root: Path, *paths: str) -> None:
     git(root, "commit", "--quiet", "-m", "add files")
 
 
-def check(root: Path) -> subprocess.CompletedProcess[str]:
-    """Run the check from `root`."""
+def check(root: Path, extra: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
+    """Run the check from `root`, with `extra` added to its environment."""
     return subprocess.run(
         ["sh", str(CHECK)],
         cwd=root,
-        env=environment(root),
+        env=environment(root) | (extra or {}),
         capture_output=True,
         text=True,
         check=False,
@@ -121,6 +121,24 @@ def test_every_tracked_javascript_file_is_named(repo: Path) -> None:
     assert result.returncode == 1
     assert "no-js: a.js is" in result.stderr
     assert "no-js: src/b.mjs is" in result.stderr
+
+
+@pytest.mark.parametrize(
+    "variable",
+    [
+        "GIT_LITERAL_PATHSPECS",
+        "GIT_NOGLOB_PATHSPECS",
+        "GIT_GLOB_PATHSPECS",
+        "GIT_ICASE_PATHSPECS",
+    ],
+)
+def test_the_check_holds_whatever_gits_pathspec_variables_say(repo: Path, variable: str) -> None:
+    track(repo, "src/app.js")
+
+    result = check(repo, extra={variable: "1"})
+
+    assert result.returncode == 1, result.stderr
+    assert "no-js: src/app.js is" in result.stderr
 
 
 def test_a_staged_file_counts_before_it_is_committed(repo: Path) -> None:

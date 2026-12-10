@@ -5,6 +5,8 @@
 # `pnpm run no-js` does.
 set -u
 
+# Git's pathspec variables would change what the patterns below mean (as in scripts/commit-msg.sh).
+unset GIT_LITERAL_PATHSPECS GIT_GLOB_PATHSPECS GIT_NOGLOB_PATHSPECS GIT_ICASE_PATHSPECS
 if ! files=$(git ls-files -- ':(icase)*.js' ':(icase)*.mjs' ':(icase)*.cjs' ':(icase)*.jsx'); then
   printf '%s\n' "no-js: git cannot list the tracked files" >&2
   exit 2
