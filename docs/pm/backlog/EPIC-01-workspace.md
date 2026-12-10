@@ -579,7 +579,8 @@ As the owner, I want the build script written in TypeScript and a check that no 
 that "TypeScript, not JavaScript" holds for the whole repository.
 
 - Given `scripts/build.mjs`, when the story is done, then it is a TypeScript file run by a TypeScript runner, and
-  `pnpm run build` produces the same `dashboard/dist/` files as before.
+  `pnpm run build` produces the same `dashboard/dist/` files as before; files that differ only in the banner's first
+  line, which names the script that wrote them, are the same (D-037).
 - Given an esbuild warning, when `pnpm run build` runs, then the build fails and shows the warning. Today a
   warning passes: for example an unresolvable CSS `@import` at the end of a file is dropped from the bundle
   (01.3.5's review, R-054).
