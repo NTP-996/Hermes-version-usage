@@ -63,6 +63,29 @@ def test_the_build_writes_the_bundle_and_the_style_and_names_its_script(copy: Pa
     assert style.startswith(BANNER + "\n")
 
 
+@pytest.mark.parametrize(
+    ("source", "added", "warning"),
+    [
+        ("src/style.css", '\n@import "missing.css";\n', '"@import" rules must come first'),
+        ("src/index.tsx", "\nexport const twice = { a: 1, a: 2 };\n", 'Duplicate key "a"'),
+    ],
+    ids=["style", "bundle"],
+)
+def test_a_warning_fails_the_build_and_is_shown(
+    copy: Path, source: str, added: str, warning: str
+) -> None:
+    # Two warnings esbuild builds through: an @import after other rules, which it drops from the
+    # bundle (R-054), and a key given twice.
+    file = copy / source
+    file.write_text(file.read_text(encoding="utf-8") + added, encoding="utf-8")
+
+    result = build(copy)
+
+    assert result.returncode == 1, result.stderr
+    assert warning in result.stderr
+    assert "build: 1 warning; a warning fails the build" in result.stderr
+
+
 def test_typescript_checks_the_build_script(copy: Path) -> None:
     script = build_script(copy)
     planted = 'const planted: number = "not a number";\nconsole.log(planted);\n'

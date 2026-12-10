@@ -57,7 +57,7 @@ pnpm run lint                           # ruff check .
 pnpm run format:check                   # ruff format --check, on hvm and tests/hvm_tests
 pnpm run typecheck                      # mypy, then tsc
 pnpm run test                           # pytest (2,976 passed, 6 skipped: fish, elvish, pwsh not installed), vitest
-pnpm run build                          # the esbuild bundle
+pnpm run build                          # the esbuild bundle; a warning fails it
 ```
 
 `pnpm run gate:commit` runs lint, format:check and typecheck (01.3.3 narrows it to the staged files). Two more
