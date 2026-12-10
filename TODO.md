@@ -9,8 +9,9 @@ up, and independent Ready work goes on meanwhile.
 
 ## Now
 
-01.4.1, the build script in TypeScript and the check that no JavaScript file is tracked (Ready). D-036 changed its
-third criterion: the check exempts only a file that a Hermes plugin host requires, and today there is none.
+01.4.1, the build script in TypeScript and the check that no JavaScript file is tracked (in progress since
+2026-12-10; plan: `docs/superpowers/plans/2026-12-10-01.4.1-build-ts.md`). D-036 changed its third criterion: the
+check exempts only a file that a Hermes plugin host requires, and today there is none.
 01.5.1 is Done: ADR-002 is accepted (D-035). Python stays where only Python can run or call, everything else is
 Rust, and Python calls Rust by running a separately installed program; the fresh review's findings are taken up
 (R-072), and Q-031 was answered by D-034.

@@ -572,8 +572,8 @@ fail CI is pushed.
 
 ### 01.4.1 The build script in TypeScript, and no JavaScript tracked
 
-**Points** 1 · **Status** Ready · **Depends on** Q-017 (answered: D-026) · **Traces to** D-009 ("use ts not js"),
-D-026, D-036
+**Points** 1 · **Status** In progress (2026-12-10) · **Depends on** Q-017 (answered: D-026) · **Traces to** D-009
+("use ts not js"), D-026, D-036; plan: `docs/superpowers/plans/2026-12-10-01.4.1-build-ts.md`
 
 As the owner, I want the build script written in TypeScript and a check that no JavaScript file is tracked, so
 that "TypeScript, not JavaScript" holds for the whole repository.
