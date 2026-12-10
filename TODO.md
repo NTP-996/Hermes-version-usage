@@ -10,7 +10,8 @@ up, and independent Ready work goes on meanwhile.
 ## Now
 
 01.5.1, the decision record on what stays Python and how that Python calls Rust (in progress since 2026-12-10):
-ADR-002 is proposed; next its fresh review, then the owner's acceptance, which is the story's third criterion.
+ADR-002 is proposed and revised after its fresh review; it waits for the owner: Q-031, then the acceptance, which is
+the story's third criterion.
 01.7.1 is Done: CI runs the push gate with every shell, both audits and the re-check of the commits `main` lacks, on
 every push and pull request; its fresh review's findings are fixed or recorded (R-069, R-070), and Q-029 was
 answered by D-031.
@@ -49,10 +50,12 @@ no sprints); Q-015, Q-020 and Q-024 (D-017 to D-019); Q-019 (D-020).
 Answered on 2026-12-08: Q-028 (D-024); Q-018 and Q-017 (D-025, D-026).
 Answered on 2026-12-10: Q-029 (D-031).
 
-1. **For the rest of EPIC-01:** Q-016 (functional style in Rust and Python, 01.6.2) · Q-027 (where security problems
-   are reported, 01.7.2) · Q-026 (how code reaches `main`; by EPIC-01's acceptance).
+1. **For the rest of EPIC-01:** Q-031 (two verdicts in 01.5.1's record; now, with the record's acceptance) ·
+   Q-016 (functional style in Rust and Python, 01.6.2) · Q-027 (where security problems are reported, 01.7.2) ·
+   Q-026 (how code reaches `main`; by EPIC-01's acceptance).
 2. **For the epics after it:** Q-005 · Q-006 · Q-007 · Q-008 · Q-009 · Q-010 · Q-011 · Q-012 · Q-025 (a sandbox
-   on the new machine, when 03.4.1 or 03.9.1 is planned).
+   on the new machine, when 03.4.1 or 03.9.1 is planned) · Q-030 (the panel's host, now that Hermes deprecates the
+   web dashboard's UI surface; before the first story that builds or changes a panel).
 3. **For hvm, last (D-015):** Q-001 (freeze the Python R1) · Q-002 (the shim) · Q-003 (hvm's name).
 
 ## Paused
