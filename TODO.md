@@ -9,16 +9,15 @@ up, and independent Ready work goes on meanwhile.
 
 ## Now
 
-01.5.1, the decision record on what stays Python and how that Python calls Rust (in progress since 2026-12-10):
-ADR-002 is proposed and revised after its fresh review; it waits for the owner: Q-031, then the acceptance, which is
-the story's third criterion.
-01.7.1 is Done: CI runs the push gate with every shell, both audits and the re-check of the commits `main` lacks, on
-every push and pull request; its fresh review's findings are fixed or recorded (R-069, R-070), and Q-029 was
-answered by D-031.
+01.4.1, the build script in TypeScript and the check that no JavaScript file is tracked (Ready). D-036 changed its
+third criterion: the check exempts only a file that a Hermes plugin host requires, and today there is none.
+01.5.1 is Done: ADR-002 is accepted (D-035). Python stays where only Python can run or call, everything else is
+Rust, and Python calls Rust by running a separately installed program; the fresh review's findings are taken up
+(R-072), and Q-031 was answered by D-034.
 
 ## Next: EPIC-01, in order
 
-01.4.1 · 01.4.2 · 01.4.3 · 01.4.4 · 01.3.3 · 01.3.4 · 01.2.3 · 01.2.4 · 01.6.4 ·
+01.4.2 · 01.4.3 · 01.4.4 · 01.3.3 · 01.3.4 · 01.2.3 · 01.2.4 · 01.6.4 ·
 01.6.2 · 01.5.2 · 01.6.1 · 01.7.3 · 01.7.2 · 01.7.4 · 01.7.5
 
 **Read-only work that can run alongside, if the owner wants it:** 03.1.1 (finish the Compare design review) and

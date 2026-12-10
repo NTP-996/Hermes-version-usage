@@ -1,7 +1,6 @@
 # ADR-002: What stays Python, and how that Python calls Rust
 
-Status: Proposed (2026-12-10; revised the same day after its fresh review), for the owner's acceptance (story
-01.5.1, third criterion)
+Status: Accepted (2026-12-10, D-035), after its fresh review (R-072)
 Story: 01.5.1
 
 ## Context
@@ -177,8 +176,8 @@ story completes it (so `which`, in 02.3.2, takes the parts of `procs.py`, `index
 runs on; `pin`, in 02.3.3, the parts of `listing.py` and `hooks.py`; and `list`, in 02.3.4, the part of `hooks.py`).
 02.1.2, which decides the crates, may move a module to another story of feature 02.3 without changing its verdict.
 hvm's Python build stays the reference while it is ported (Q-001 decides whether it is first accepted or frozen as
-the specification), and 02.4.2 removes it once the Rust build is accepted. Two verdicts are not among the three
-phrases of the story's first criterion: the owner decides them in Q-031.
+the specification), and 02.4.2 removes it once the Rust build is accepted. Two verdicts were added to the three
+phrases of the story's first criterion by the owner (D-034).
 
 | Python | Verdict | Why |
 |---|---|---|
@@ -200,11 +199,11 @@ phrases of the story's first criterion: the owner decides them in Q-031.
 | `hvm/core/hooks.py` | moves to Rust in 02.3.9 | The user hooks for the version index |
 | `hvm/resources/hvm-main.py` | stays until 02.4.2 | The launcher an installed Python hvm runs; a Rust binary starts itself |
 | The Python inside `scripts/install-hvm.sh` (the version probe, line 54, and `replace`, line 113) | stays until 02.4.2 | It finds a Python for the Python build and moves files with it; the installer of the Rust build (02.3.9) is POSIX sh, as the coding standards ask, and needs no Python |
-| `tests/test_aggregate.py`, `test_gitinfo.py`, `test_run_env.py`, `test_store.py`, `test_timeline.py` | stays: Hermes loads the code they test (Q-031) | They import that code, which only Python can do |
+| `tests/test_aggregate.py`, `test_gitinfo.py`, `test_run_env.py`, `test_store.py`, `test_timeline.py` | stays: Hermes loads the code they test (D-034) | They import that code, which only Python can do |
 | `tests/test_lab.py`, `test_lab_remove.py`, `test_lab_runner.py`, `test_plugin_api_lab.py` | stays until 05.3.3 | They test the lab and go with it |
 | `tests/test_ci_skips.py`, `test_ci_workflow.py`, `test_commit_msg.py`, `test_package_scripts.py`, `test_privacy_check.py`, `test_recheck_commits.py` | moves to Rust in 02.10.1 | They run the workspace's POSIX sh scripts and read the CI workflow and `package.json` as black boxes; nothing in them needs Python. They move with hvm's tests, in one move of the Python tests that remain, once hvm's port has set up the tools for tests in Rust; D-025 named hvm's tests only, so this widens 02.10.1 |
 | `tests/hvm_tests/` (43 files: `unit/` 24, `integration/` 15, `shim/` 2, `conftest.py`, `__init__.py`) | moves to Rust in 02.10.1, last (D-025) | Until then they stay Python and judge the Rust build as a black box, once 02.2.4 makes them run against any executable |
-| `spikes/` (54 files in 5 spike folders) | stays: evidence (R-023; Q-031) | Throwaway code kept as the record of what each spike showed: never linted, run by the gate, shipped or built on |
+| `spikes/` (54 files in 5 spike folders) | stays: evidence (R-023; D-034) | Throwaway code kept as the record of what each spike showed: never linted, run by the gate, shipped or built on |
 
 Not in the table, because it is a tool rather than code of this repository: ruff, mypy and pytest, and the commands
 that run them (`package.json`, `scripts/ci-skips.sh`, the CI workflow). They stay while there is Python to check, and
@@ -219,7 +218,7 @@ the Python ones join the six above in 02.10.1.
 - Harder: each Rust part needs a program that is built, attested, installed and found (01.6.4), a command line kept
   stable under a contract version, and a plugin that copes with the program missing or out of date; the Python
   inside Hermes needs its one-second test.
-- Stories and documents it changes, once accepted:
+- Stories and documents it changed on acceptance (D-035):
   - 01.5.2: the Python environment serves the plugin's Python and the Python tests; the Version lab's Python until
     05.3.3; hvm's Python build until 02.4.2.
   - 01.6.4: weighs rule 17's three routes for one program per Rust part; its criterion's "no compiled binaries in a

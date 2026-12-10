@@ -44,7 +44,7 @@ refinement. The order is in `TODO.md`.
 
 | Id | Story | Value | Size | Depends on |
 |---|---|---|---|---|
-| 03.3.1 | Decide where the trial engine lives: Rust behind the detached-runner boundary the design already has, shared with hvm R2, or Python | One engine for Compare and hvm | ~2 | Q-009, 01.5.1 |
+| 03.3.1 | Decide where the trial engine lives: Rust behind the detached-runner boundary the design already has, shared with hvm R2, or Python; the rest of Compare follows ADR-002, and a Python answer is recorded there as an exception | One engine for Compare and hvm | ~2 | Q-009, 01.5.1 (Done) |
 | 03.3.2 | Write the C1 implementation plan | Build from a plan that matches the hardened design | ~3 | 03.1, 03.2, 03.3.1, 01.6.4, 01.7.3 |
 
 ## Feature 03.4: The remaining spikes (each needs the owner's go-ahead)

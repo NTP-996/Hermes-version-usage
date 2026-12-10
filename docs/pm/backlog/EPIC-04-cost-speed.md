@@ -17,8 +17,8 @@ refinement. The order is in `TODO.md`.
 
 | Id | Story | Value | Size | Depends on |
 |---|---|---|---|---|
-| 04.1.1 | Review the M1 plan with the owner, after the layout (01.7.3) and the Python boundary (01.5.1) are decided | The plan matches the workspace | ~2 | Q-010, 01.5.1, 01.7.3 |
-| 04.1.2 | Re-plan the parts that run outside Hermes in Rust; drop what EPIC-01 already did | | ~3 | 04.1.1, 01.6.2 |
+| 04.1.1 | Review the M1 plan with the owner, after the layout (01.7.3) and the Python boundary (01.5.1: ADR-002) are decided | The plan matches the workspace | ~2 | Q-010, 01.5.1 (Done), 01.7.3 |
+| 04.1.2 | Re-plan the parts that run outside Hermes in Rust; drop what EPIC-01 already did. The collector, its hooks and its routes stay Python, and its statistics too while they pass ADR-002's one-second test | | ~3 | 04.1.1, 01.6.2 |
 
 ## Feature 04.2: M1, measurement
 

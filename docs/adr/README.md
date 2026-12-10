@@ -9,7 +9,7 @@ owner's decisions and the calls made for the owner are logged in `docs/pm/change
 | ADR | Title | Status |
 |---|---|---|
 | [ADR-001](ADR-001-workspace-standards.md) | Workspace standards: languages, style, tooling, process | Accepted in part (see the record) |
-| [ADR-002](ADR-002-python-and-rust.md) | What stays Python, and how that Python calls Rust (story 01.5.1) | Proposed |
+| [ADR-002](ADR-002-python-and-rust.md) | What stays Python, and how that Python calls Rust (story 01.5.1) | Accepted (D-035) |
 
 Decision records the backlog will produce (their numbers are given when they are written):
 

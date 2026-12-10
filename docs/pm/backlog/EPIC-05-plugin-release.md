@@ -56,7 +56,7 @@ stay in `.local/`.
 |---|---|---|---|---|
 | 05.3.1 | Save the lab's past results to a file the user keeps | Nothing measured is lost | ~1 | 03.6 |
 | 05.3.2 | Decide which lab prompts become Compare starter prompts (review findings C6 and B1 say two of the three cannot work as they are) | | ~1 | 03.1.1 |
-| 05.3.3 | Remove the lab: its card, routes, runner, scripts (`lab-install.sh`, `lab-remove.sh`), `HERMES_LAB`, and the hard-coded model `local/qwen2.5-3b-64k` | One way to compare | ~3 | 03.6.6 |
+| 05.3.3 | Remove the lab: its card, routes, runner, scripts (`lab-install.sh`, `lab-remove.sh`), `HERMES_LAB`, and the hard-coded model `local/qwen2.5-3b-64k`; with them the lab's Python: `lab.py`, the fixtures and the lab's tests. `run_env.py` and its test stay (ADR-002) | One way to compare | ~3 | 03.6.6 |
 
 Until then the lab is kept as it is: not ported, restyled or linted under the new rules. Its scripts' header
 comments say the live install is not touched; in fact `lab-install.sh` fetches tags into the live checkout and
@@ -75,5 +75,5 @@ the lab installs does not bring them back. This summary is what the repository k
 |---|---|---|---|---|
 | 05.4.1 | Add the licence the owner chooses | Others may use it | ~1 | Q-011 |
 | 05.4.2 | Keep or change the plugin's name; a change moves its data folder, so it comes with a migration | | ~2 | Q-012 |
-| 05.4.3 | Meet the catalog's rules: a truthful `requires_hermes` floor and declared capabilities; disclose what the plugin reads (Hermes' session records, the git history of the Hermes checkout), which processes it starts (git, the lab runner) and which Hermes internals it imports; no compiled binaries in the plugin; the built bundle committed or a sub-folder install | The listing is accepted | ~3 | 01.6.4, 01.7.3 |
+| 05.4.3 | Meet the catalog's rules: a truthful `requires_hermes` floor and declared capabilities; disclose what the plugin reads (Hermes' session records, the git history of the Hermes checkout), which processes it starts (git, the lab runner, each Rust program: ADR-002) and which Hermes internals it imports; compiled files only as 01.6.4 chooses (rule 17); the built bundle committed (D-036) or a sub-folder install | The listing is accepted | ~3 | 01.6.4, 01.7.3 |
 | 05.4.4 | Submit the listing (the owner sends it) | | ~1 | 05.4.1 to 05.4.3 |

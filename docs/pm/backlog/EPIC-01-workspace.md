@@ -682,16 +682,17 @@ and its parts.
 
 ### 01.5.1 Decision record: what stays Python, and how that Python calls Rust
 
-**Points** 3 · **Status** In progress (2026-12-10: ADR-002 proposed, revised after its fresh review; waits for
-Q-031 and the owner's acceptance) · **Depends on** Q-018 (answered: D-025) ·
-**Traces to** D-009 ("rust instead of python unless it neccesary"); catalog rule 17 (ADR-001); D-025
+**Points** 3 · **Status** Done (2026-12-10; `c9d8869`, `406f9b9`, `65660db`, `2ad6ba8` and the commit that closes
+it) · **Depends on** Q-018 (answered: D-025) · **Traces to** D-009 ("rust instead of python unless it neccesary");
+catalog rule 17 (ADR-001); D-025; D-034; D-035; R-072; the record: `docs/adr/ADR-002-python-and-rust.md`
 
 As the owner, I want a decision record that lists every Python module, says whether it stays Python or moves to
 Rust, and how the remaining Python calls Rust, so that every later plan builds on one answer.
 
 - Given each Python module, when the record is written, then it says "stays: Hermes loads it", "stays until
-  <story>", or "moves to Rust in <story>"; the tests stay in Python while they judge a port, and move to Rust
-  last, in 02.10.1 (D-025).
+  <story>", or "moves to Rust in <story>", or, for a test of code that Hermes loads and for spike code, "stays:
+  Hermes loads the code they test" and "stays: evidence (R-023)" (D-034); the tests stay in Python while they judge
+  a port, and move to Rust last, in 02.10.1 (D-025).
 - Given the ways Python can call Rust (a separately installed program over a stable command line with JSON; an
   extension module), when they are compared, then the record checks each against the catalog's rule on compiled
   binaries and against how the plugin is installed.
@@ -699,10 +700,43 @@ Rust, and how the remaining Python calls Rust, so that every later plan builds o
 
 **First failing test:** no accepted decision record on this subject exists in `docs/adr/` today.
 
+**Evidence** (2026-12-10; logs in the git-ignored `.local/gate-logs/2026-12-10/01.5.1/`, the review in
+`.local/reviews/2026-12-10/01.5.1/`, copies of the Hermes sources the record cites in `.local/sources/2026-12-10/`):
+
+- First failing test: before the record, `docs/adr/` held ADR-001 and its README only, and the check (a record
+  whose `Story:` is 01.5.1 and whose `Status:` is Accepted) exited 1 (`first-failing-check.log`); after D-035 it
+  finds ADR-002, accepted, and exits 0 (`first-check-after.log`).
+- Criterion 1: ADR-002's table gives each of the 164 tracked Python files exactly one verdict (52 of the product,
+  58 of tests, 54 of spike evidence): a script that expands the table's file names finds none missing, none named
+  twice and none untracked (`adr-table-check-*.log`). By file: "stays: Hermes loads it" 8, "stays until 05.3.3" 8,
+  "stays until 02.4.2" 1, "moves to Rust in" 02.3.1 to 02.3.9 39, "moves to Rust in 02.10.1" 49 (hvm's 43 tests
+  last, D-025), and D-034's two verdicts 5 and 54 (`adr-verdict-counts.log`); the Python inside
+  `scripts/install-hvm.sh` has one too. The failure case, a module that none of the three phrases fits, happened
+  for 59 files: the session first made it a call (R-071), withdrew it as a change to a started story's criteria, and
+  asked the owner (Q-031, D-034).
+- Criterion 2: the record compares a separately installed program over a command line with JSON, an extension
+  module and a resident service, each against rule 17 and against both installs, today's `scripts/install.sh` and
+  `hermes plugins install` from the catalog, from Hermes' catalog rules, catalog gate, developer guide and package
+  manager at v1.0.0 (the rules also at v0.23.6). The failure case happened: the first version read rule 17 as "no
+  compiled binaries in a plugin", and the fresh review showed that the catalog's gate admits an attested file in the
+  checkout (SKEP-1); `406f9b9` corrected the comparison, which now gives the rule's three routes.
+- Criterion 3: the owner accepted ADR-002 (D-035) and answered Q-031 (D-034). Told that a desktop plugin is one
+  JavaScript file, the owner also let a JavaScript file that a Hermes plugin host requires be tracked (D-036).
+- Fresh review (Definition of Done, item 6), by two fresh agents, one on the criteria and one skeptical of every
+  fact, and a verifier that wrote neither: 27 findings, 1 high, 12 medium and 14 low; the verifier confirmed 21 and
+  6 in part, refuted none outright, and added four points. All were taken up (`406f9b9`, `65660db`; R-072). The
+  review also found that Hermes v1.0.0 deprecates the web dashboard's UI surface (Q-030).
+- Documents it changed (Definition of Done, item 8): ADR-001, `docs/coding-standards.md` (its Python row is now in
+  force), `CLAUDE.md`, `docs/adr/README.md`, and the stories ADR-002 lists: 01.5.2 (now Ready), 01.6.4, 01.7.3,
+  02.2.4, 02.3.3, 02.3.4, 02.10.1, 03.3.1, 04.1.1, 04.1.2, 05.3.3 and 05.4.3.
+- Gate on the closing tree: `pnpm run gate:push` passed (pytest 2,976 passed and 6 skipped, as fish, elvish and pwsh
+  are not installed here; vitest 46 passed). CI passed on each pushed commit of the story (runs 13 to 16). Coverage
+  is unchanged: the story changes no file that coverage measures.
+
 ### 01.5.2 A Miniconda environment replaces uv and `.venv`
 
-**Points** 3 · **Status** Ready after 01.5.1 · **Depends on** 01.3.5 (Done), 01.5.1, Q-023 ·
-**Traces to** D-009 ("I want miniconda instead of venv")
+**Points** 3 · **Status** Ready · **Depends on** 01.3.5 (Done), 01.5.1 (Done), Q-023 ·
+**Traces to** D-009 ("I want miniconda instead of venv"); ADR-002 (what the environment serves)
 
 As the owner, I want the Python tools to come from a Miniconda environment defined in the repository, so that
 Python work follows my standard.
@@ -753,16 +787,18 @@ run by the same script names as the other languages, so that Rust work starts te
 
 ### 01.6.4 Decision record: how binaries are built and reach a user's machine
 
-**Points** 3 · **Status** Ready · **Depends on** none · **Traces to** catalog rules 13 and 17 (Hermes'
-`plugin-catalog/README.md`)
+**Points** 3 · **Status** Ready · **Depends on** none · **Traces to** catalog rules 3, 13 and 17 (Hermes'
+`plugin-catalog/README.md`); ADR-002 (D-035)
 
 As the owner, I want a decision on how Rust programs are built, published and installed next to the plugin, so
 that the plugin can be listed and users can trust what they run.
 
-- Given the catalog's rules (no compiled binaries in a plugin; a native part built by the plugin repository's own
-  public GitHub Actions with a build attestation; anything fetched at set-up pinned by checksum and disclosed),
-  when the options are compared (release assets built and attested by this repository's CI; building from source
-  on the user's machine), then the record says which, for which platforms, and how the plugin finds the program.
+- Given the catalog's rules (rule 17: a compiled file in the plugin only when this repository's public GitHub
+  Actions built it and attested it from the pinned commit, listed under `attested_binaries`; a binary fetched at
+  set-up only from the official source, pinned by checksum and disclosed; rule 3 on downloads), when the options
+  for one program per Rust part are compared (an attested file in the checkout; release assets built and attested
+  by this repository's CI and fetched at set-up; building from source on the user's machine), then the record says
+  which, for which platforms, and how the plugin finds the program.
 - Given the record, when the owner accepts it, then it is a decision in the change log.
 
 **First failing test:** no accepted decision record on this subject exists in `docs/adr/` today.
@@ -871,13 +907,14 @@ CHANGELOG and a SECURITY file, so that I can contribute and report problems the 
 
 ### 01.7.3 The target repository layout: decide, then move
 
-**Points** 3 · **Status** New · **Depends on** 01.5.1, 01.6.4 · **Traces to** M1 plan Task 1 (a plugin root that
-git can install); catalog `subdir` installs
+**Points** 3 · **Status** New · **Depends on** 01.5.1 (Done), 01.6.4 · **Traces to** M1 plan Task 1 (a plugin root
+that git can install); catalog `subdir` installs; ADR-002
 
 As a developer, I want the repository laid out so that Hermes can install the plugin from it directly and Rust and
 TypeScript have their places, so that releases need no copying step.
 
-- Given the options, when the owner accepts a layout, then it is a decision record.
+- Given the options, when the owner accepts a layout, then it is a decision record. It says where the crates live,
+  and no compiled file sits in the plugin's checkout unless it is attested and listed (rule 17, ADR-002).
 - Given the move, when it is done with `git mv`, then every gate passes and the install script installs the plugin
   as before.
 

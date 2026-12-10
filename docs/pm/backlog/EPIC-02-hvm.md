@@ -37,7 +37,7 @@ round's calls (R-001 to R-008, R-033, R-034); where they differ, the code, the t
 | 02.2.1 | Re-check the 23 review fixes against the acceptance criteria in `docs/handoff/2026-12-05/hvm-r1/brief-*.md` (the cut-off job can be run again: `workflows/hvm-r1-reverify.md`) | The reference can be trusted | ~3 | none; read-only |
 | 02.2.2 | Fix what the re-check finds, and the known open points: `hvm/config.py:173` calls `Path.is_dir()` on a user path (the pattern of F3); the unverified comment at `_CHECKED_SHELLS` (`hvm/usecases/setup.py:63-65`); the open items of `docs/handoff/2026-12-05/hvm-r1/build-reports.md`: the fish, elvish and PowerShell code never ran in a real shell (CI runs it from 01.7.1: on 2026-12-08 the PATH block's test passed in fish and elvish and failed in PowerShell, which puts its own folder in front of PATH when it starts; the test now expects hvm's bin in front of the PATH the shell starts with, D-030); the drift wording in `live.py` `_move` and `core/doctor.py`; a reinstall leaves a moment with no `current` link and never prunes old `libexec` copies; `doctor` fails its `live` check when `~/.local/bin/hermes` is missing | No known defect in the reference | ~2 | 02.2.1 |
 | 02.2.3 | Bring the hvm design, the R1 plan and the README in line with what was built and fixed | The documents are the specification | ~2 | 02.2.1 |
-| 02.2.4 | Make the integration tests run against any executable: today they call `main()` in the test process through a helper (see `Hvm` in `tests/hvm_tests/integration/test_drift_cli.py`), and the integration files import hvm's internals (for example `render_shim`, `render_cache`, `hvm.usecases.setup` and the ports) | One suite judges both builds | ~3 | 01.3.5, Q-018 |
+| 02.2.4 | Make the integration tests run against any executable: today they call `main()` in the test process through a helper (see `Hvm` in `tests/hvm_tests/integration/test_drift_cli.py`), and the integration files import hvm's internals (for example `render_shim`, `render_cache`, `hvm.usecases.setup` and the ports). Settle too how the unit tests' cases judge the Rust build: 21 of the 24 files in `tests/hvm_tests/unit/` import hvm's internals, which 02.4.2 removes (ADR-002), for example as the shared case files of 02.3.1 | One suite judges both builds | ~3 | 01.3.5, Q-018 |
 | 02.2.5 | Map every review finding to a named test case | A fixed finding cannot come back unnoticed | ~1 | 02.2.1, 02.2.4 |
 
 ## Feature 02.3: R1 in Rust
@@ -46,8 +46,8 @@ round's calls (R-001 to R-008, R-033, R-034); where they differ, the code, the t
 |---|---|---|---|---|
 | 02.3.1 | Core crate: versions, pin files with `extends`, resolution. Versions come first, as the slice that sets up how the port proves it matches its reference: test cases in a data file that both the Python and the Rust tests read (formerly 01.6.3, dropped from EPIC-01 by D-015) | The first behaviour in Rust | ~5, split | 01.6.1, 02.1.2 |
 | 02.3.2 | `which` and the shim, with the shim's time budget measured against an interleaved baseline (R1's budget: 5 ms; a tighter target for Rust is a decision for 02.1.2) | The first suite file green; `hermes` resolves without Python | ~5 | 02.3.1 |
-| 02.3.3 | `pin` and `unpin` | | ~3 | 02.3.1 |
-| 02.3.4 | `list` (installed, current, available from the version index) | | ~3 | 02.3.1 |
+| 02.3.3 | `pin` and `unpin` | | ~3 | 02.3.1, 02.3.2 (ADR-002: they run on `context.py` and `live.py`) |
+| 02.3.4 | `list` (installed, current, available from the version index) | | ~3 | 02.3.1, 02.3.2 (ADR-002) |
 | 02.3.5 | `run --live` and `run --hermes X` | | ~3 | 02.3.2 |
 | 02.3.6 | `setup` and `setup --undo` (rc files byte for byte, every shell) | | ~5 | 02.3.2 |
 | 02.3.7 | `doctor` and drift detection (`live.json`) | | ~3 | 02.3.6 |
@@ -115,6 +115,6 @@ build as a black box: they are the port's specification (D-025).
 
 | Id | Story | Value | Size | Depends on |
 |---|---|---|---|---|
-| 02.10.1 | Move hvm's tests from Python (pytest) to Rust (D-025) | Rust instead of Python for the tests too, as ADR-001 asks | ~5, split | everything else in the backlog |
+| 02.10.1 | Move hvm's tests from Python (pytest) to Rust (D-025), and with them the Python tests of the workspace's scripts and CI workflow (ADR-002) | Rust instead of Python for the tests too, as ADR-001 asks | ~5, split | everything else in the backlog |
 
 hvm sends nothing anywhere: no telemetry (charter, section 3).

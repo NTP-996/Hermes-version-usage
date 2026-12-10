@@ -31,10 +31,10 @@ these steps before any code is written or changed (01.2.1).
 ## Standards
 
 The owner's directives of 2026-12-05 override the owner's global standards (ADR-001): Rust where Python is not
-necessary; Python only where Hermes loads code into its own process; TypeScript, not JavaScript, but for a file a
-Hermes plugin host requires (D-036); a functional style; test-first, enforced by Husky; Miniconda instead of venv;
-the WBS, epic → feature → user story (D-016). Rules and their status: `docs/coding-standards.md`. Until the story
-that changes a tool is Done, today's tool stays in force:
+necessary; Python only where ADR-002 places it (inside Hermes' processes, and thin adapters to Hermes' Python API);
+TypeScript, not JavaScript, but for a file a Hermes plugin host requires (D-036); a functional style; test-first,
+enforced by Husky; Miniconda instead of venv; the WBS, epic → feature → user story (D-016). Rules and their status:
+`docs/coding-standards.md`. Until the story that changes a tool is Done, today's tool stays in force:
 
 | Area | Runs today | Target, and its story |
 |---|---|---|

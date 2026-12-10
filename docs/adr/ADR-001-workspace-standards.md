@@ -23,8 +23,10 @@ The four references, and what this project takes from each:
 
 What Hermes requires: the dashboard imports the plugin's `plugin_api.py` into its own process, and the gateway
 imports the plugin's `__init__.py`; hooks that observe model calls (Cost & speed) and the guard plugin (Compare)
-run inside Hermes too. These must be Python. Hermes' plugin catalog does not accept compiled binaries inside a
-plugin (`plugin-catalog/README.md` in Hermes' source, rule 17), so Rust code ships as a separately built program.
+run inside Hermes too. These must be Python. Hermes' plugin catalog takes a compiled file inside a plugin only when
+the plugin repository's own public GitHub Actions built it and attested it from the pinned commit
+(`plugin-catalog/README.md` in Hermes' source, rule 17; ADR-002 lists the rule's routes). Rust code ships as
+separately installed programs that the plugin's Python runs (ADR-002).
 
 ## Decision
 
@@ -34,7 +36,7 @@ global standards → the tools' defaults.
 
 | Topic | Global standard | This project | Now |
 |---|---|---|---|
-| Languages | Node/TypeScript, Python, Go and Rust, all with the same layering | Rust where Python is not necessary. Python only for code Hermes loads into its own process, and for the tests while they judge a port as a black box (D-025), until 02.10.1 moves them to Rust last. TypeScript for the dashboard UI. No Go | Directive; the boundary is decided in 01.5.1 |
+| Languages | Node/TypeScript, Python, Go and Rust, all with the same layering | Rust where Python is not necessary. Python only where ADR-002 places it: inside a Hermes process, in thin adapters that call Hermes' Python API, and in the tests of that code; the other tests stay Python while they judge a port as a black box (D-025), until 02.10.1 moves them to Rust last. TypeScript for the dashboard UI. No Go | Directive; the boundary: ADR-002 (D-035) |
 | JavaScript | TypeScript in strict mode for front ends | No JavaScript file, generated or not (D-026); a script that a tool requires in JavaScript is kept as text in a Markdown document. The one exception is a file that a Hermes plugin host requires, such as the desktop plugin SDK's `desktop/plugin.js` (D-036) | Target, 01.4.1 |
 | Paradigm | SOLID; examples with classes and interfaces | Functional: pure functions, immutable data, results as values instead of exceptions, side effects at the edges. SOLID applies to modules and functions: one job each, dependencies passed in | In force for TypeScript (R-029); Rust and Python: Q-016 |
 | Architecture | MVC: controllers, services, models, repositories | The same layering under the names each part already uses: thin API route handlers (controllers) call pure logic (services) over a store (repository); hvm (on `hvm-r1`) has a pure core, ports, adapters, use cases and a command line | In force |
@@ -60,5 +62,5 @@ global standards → the tools' defaults.
   in place, the story that brings it (R-022). Until a story is Done, the tools that run today stay in force.
 - EPIC-01 carries the work: Husky first over today's tools, then TypeScript-only and its functional lint,
   Miniconda, the Rust workspace, CI, and the documents brought in line with what was built (01.7.5).
-- New product code waits for the decisions it depends on: what stays Python (01.5.1), the Rust crates and layers
-  (01.6.2), how binaries ship (01.6.4), and the hvm port (02.1).
+- New product code waits for the decisions it depends on: what stays Python (01.5.1: ADR-002), the Rust crates and
+  layers (01.6.2), how binaries ship (01.6.4), and the hvm port (02.1).
