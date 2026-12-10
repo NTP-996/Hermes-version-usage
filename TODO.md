@@ -9,7 +9,8 @@ up, and independent Ready work goes on meanwhile.
 
 ## Now
 
-01.5.1, the decision record on what stays Python and how that Python calls Rust (Ready; the owner accepts it).
+01.5.1, the decision record on what stays Python and how that Python calls Rust (in progress since 2026-12-10):
+ADR-002 is proposed; next its fresh review, then the owner's acceptance, which is the story's third criterion.
 01.7.1 is Done: CI runs the push gate with every shell, both audits and the re-check of the commits `main` lacks, on
 every push and pull request; its fresh review's findings are fixed or recorded (R-069, R-070), and Q-029 was
 answered by D-031.

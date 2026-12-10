@@ -681,8 +681,8 @@ and its parts.
 
 ### 01.5.1 Decision record: what stays Python, and how that Python calls Rust
 
-**Points** 3 · **Status** Ready · **Depends on** Q-018 (answered: D-025) · **Traces to** D-009 ("rust instead of
-python unless it neccesary"); catalog rule 17 (ADR-001); D-025
+**Points** 3 · **Status** In progress (2026-12-10: ADR-002 proposed) · **Depends on** Q-018 (answered: D-025) ·
+**Traces to** D-009 ("rust instead of python unless it neccesary"); catalog rule 17 (ADR-001); D-025
 
 As the owner, I want a decision record that lists every Python module, says whether it stays Python or moves to
 Rust, and how the remaining Python calls Rust, so that every later plan builds on one answer.

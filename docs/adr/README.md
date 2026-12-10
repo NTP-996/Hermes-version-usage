@@ -9,13 +9,13 @@ owner's decisions and the calls made for the owner are logged in `docs/pm/change
 | ADR | Title | Status |
 |---|---|---|
 | [ADR-001](ADR-001-workspace-standards.md) | Workspace standards: languages, style, tooling, process | Accepted in part (see the record) |
+| [ADR-002](ADR-002-python-and-rust.md) | What stays Python, and how that Python calls Rust (story 01.5.1) | Proposed |
 
 Decision records the backlog will produce (their numbers are given when they are written):
 
 | Story | Decision |
 |---|---|
 | 01.1.3 | The trunk: how and when a branch reaches `main` |
-| 01.5.1 | What stays Python, and how that Python calls Rust |
 | 01.6.2 | Crates and layers, and the functional rules for Rust |
 | 01.6.4 | How binaries are built and reach a user's machine |
 | 01.7.3 | The target repository layout |
