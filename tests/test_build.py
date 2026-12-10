@@ -86,6 +86,30 @@ def test_a_warning_fails_the_build_and_is_shown(
     assert "build: 1 warning; a warning fails the build" in result.stderr
 
 
+@pytest.mark.parametrize(
+    ("source", "added", "error"),
+    [
+        (
+            "src/style.css",
+            '\n.missing { background: url("missing.png"); }\n',
+            'Could not resolve "missing.png"',
+        ),
+        ("src/index.tsx", '\nimport "./missing";\n', 'Could not resolve "./missing"'),
+    ],
+    ids=["style", "bundle"],
+)
+def test_an_error_fails_the_build_and_is_shown(
+    copy: Path, source: str, added: str, error: str
+) -> None:
+    file = copy / source
+    file.write_text(file.read_text(encoding="utf-8") + added, encoding="utf-8")
+
+    result = build(copy)
+
+    assert result.returncode == 1, result.stderr
+    assert error in result.stderr
+
+
 def test_typescript_checks_the_build_script(copy: Path) -> None:
     script = build_script(copy)
     planted = 'const planted: number = "not a number";\nconsole.log(planted);\n'

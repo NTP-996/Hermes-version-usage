@@ -101,8 +101,23 @@ def test_a_repository_that_tracks_no_javascript_passes(repo: Path) -> None:
         "src/App.jsx",
         "dashboard/dist/index.js",
         "OLD.JS",
+        "BUILD.MJS",
+        "lib/Config.CJS",
+        "src/App.JSX",
+        "mixed/Case.Js",
     ],
-    ids=["js", "mjs", "cjs", "jsx", "generated", "capitals"],
+    ids=[
+        "js",
+        "mjs",
+        "cjs",
+        "jsx",
+        "generated",
+        "js-capitals",
+        "mjs-capitals",
+        "cjs-capitals",
+        "jsx-capitals",
+        "mixed-case",
+    ],
 )
 def test_a_tracked_javascript_file_fails_the_check_and_is_named(repo: Path, path: str) -> None:
     track(repo, path)
@@ -166,6 +181,22 @@ def test_a_file_a_plugin_host_requires_fails_until_a_story_names_it(repo: Path) 
 
     assert result.returncode == 1
     assert "no-js: desktop/plugin.js is" in result.stderr
+
+
+@pytest.mark.parametrize(
+    "folder",
+    ["spikes/s0", "docs", "tests", "hvm/tests", ".github/workflows", "node_modules/pkg", ".local"],
+)
+def test_no_folder_is_exempt_not_even_an_ignored_one(repo: Path, folder: str) -> None:
+    write(repo, ".gitignore", "node_modules/\n.local/\n")
+    path = f"{folder}/x.js"
+    write(repo, path)
+    git(repo, "add", "--force", ".gitignore", path)
+
+    result = check(repo)
+
+    assert result.returncode == 1
+    assert f"no-js: {path} is" in result.stderr
 
 
 def test_javascript_kept_as_text_in_a_markdown_document_is_no_file(repo: Path) -> None:
