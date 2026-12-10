@@ -573,7 +573,7 @@ fail CI is pushed.
 ### 01.4.1 The build script in TypeScript, and no JavaScript tracked
 
 **Points** 1 · **Status** Ready · **Depends on** Q-017 (answered: D-026) · **Traces to** D-009 ("use ts not js"),
-D-026
+D-026, D-036
 
 As the owner, I want the build script written in TypeScript and a check that no JavaScript file is tracked, so
 that "TypeScript, not JavaScript" holds for the whole repository.
@@ -584,7 +584,8 @@ that "TypeScript, not JavaScript" holds for the whole repository.
   warning passes: for example an unresolvable CSS `@import` at the end of a file is dropped from the bundle
   (01.3.5's review, R-054).
 - Given a tracked `.js`, `.mjs`, `.cjs` or `.jsx` file, generated or not, when the gate runs, then it fails and
-  names the file; there are no exemptions (D-026). Workflow scripts kept as text in Markdown documents are no files.
+  names the file. The only exemption is a file that a Hermes plugin host requires (D-036), which the story that adds
+  it names in the check; today there is none. Workflow scripts kept as text in Markdown documents are no files.
 
 **First failing test:** the no-JavaScript check fails today on `scripts/build.mjs`.
 

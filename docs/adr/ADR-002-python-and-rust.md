@@ -61,15 +61,15 @@ Story: 01.5.1
 - **How the plugin is installed.** Today `scripts/install.sh` builds the panel, copies `dashboard/`, the README,
   `plugin/plugin.yaml` and `plugin/__init__.py` into `$HERMES_HOME/plugins/version-usage/`, enables the plugin and
   asks the dashboard to rescan; it builds nothing else. From the catalog, `hermes plugins install` checks out the
-  pinned commit (rule 2); the panel's bundle is built and never committed (D-026), and how a catalog install gets it
-  is 05.4.3's. Hermes' package manager resolves what a plugin declares into Hermes' own shared environment, with the
-  user's consent, as a new generation of it that takes a restart to load: the plugin's Python dependencies, but no
-  direct-URL requirements, and the plugin's own project when its `pyproject.toml` declares a build system, which
-  the package manager builds from a copy of the checkout. It does not rewrite the plugin's folder, and
-  `hermes update` prepares the enabled plugins again for its new generation. A plugin that runs its own interpreter
-  declares `python_runtime: external` (Hermes' developer guide, `website/docs/developer-guide/plugins/index.md` at
-  v1.0.0, lines 807-808, 863-893, 904, 1722-1737 and 3169; `pm/plugin_declarations.py`, line 188, and
-  `pm/workspace.py`, lines 801-815, at v1.0.0).
+  pinned commit (rule 2); the panel's bundle is built and not committed (D-026), unless a catalog install needs it
+  and 05.4.3 commits it, as D-036 allows for a file that a plugin host requires. Hermes' package manager resolves
+  what a plugin declares into Hermes' own shared environment, with the user's consent, as a new generation of it
+  that takes a restart to load: the plugin's Python dependencies, but no direct-URL requirements, and the plugin's
+  own project when its `pyproject.toml` declares a build system, which the package manager builds from a copy of the
+  checkout. It does not rewrite the plugin's folder, and `hermes update` prepares the enabled plugins again for its
+  new generation. A plugin that runs its own interpreter declares `python_runtime: external` (Hermes' developer
+  guide, `website/docs/developer-guide/plugins/index.md` at v1.0.0, lines 807-808, 863-893, 904, 1722-1737 and
+  3169; `pm/plugin_declarations.py`, line 188, and `pm/workspace.py`, lines 801-815, at v1.0.0).
 - **Left to other records:** how a Rust program is built, published and installed, by which of rule 17's routes,
   for which platforms, and how the plugin finds it (01.6.4); where the crates live (01.7.3); the crates and the
   functional rules for Rust (01.6.2); hvm's port, its shim and its JSON (02.1.2, Q-001, Q-002); whether hvm moves to

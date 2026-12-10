@@ -31,16 +31,17 @@ these steps before any code is written or changed (01.2.1).
 ## Standards
 
 The owner's directives of 2026-12-05 override the owner's global standards (ADR-001): Rust where Python is not
-necessary; Python only where Hermes loads code into its own process; TypeScript, not JavaScript; a functional style;
-test-first, enforced by Husky; Miniconda instead of venv; the WBS, epic → feature → user story (D-016). Rules and
-their status: `docs/coding-standards.md`. Until the story that changes a tool is Done, today's tool stays in force:
+necessary; Python only where Hermes loads code into its own process; TypeScript, not JavaScript, but for a file a
+Hermes plugin host requires (D-036); a functional style; test-first, enforced by Husky; Miniconda instead of venv;
+the WBS, epic → feature → user story (D-016). Rules and their status: `docs/coding-standards.md`. Until the story
+that changes a tool is Done, today's tool stays in force:
 
 | Area | Runs today | Target, and its story |
 |---|---|---|
 | Python environment | uv (`.venv`) | Miniconda (01.5.2) |
 | Git hooks | Husky: the commit-message check (01.3.1), the privacy check (01.3.2) | fast checks on commit (01.3.3), the full gate on push (01.3.4) |
 | TypeScript checks | `tsc` strict, vitest | plus ESLint with functional rules and Prettier (01.4.2) |
-| JavaScript | `scripts/build.mjs` | none tracked (01.4.1) |
+| JavaScript | `scripts/build.mjs` | none tracked but a file a Hermes plugin host requires (01.4.1, D-036) |
 | Rust | none | a Cargo workspace in the gate (01.6.1) |
 | CI | GitHub Actions on every push and pull request: the push gate with every shell, the audits, the re-check of the commits `main` lacks (01.7.1) | Rust through the gate (01.6.1) |
 | Coverage | measured (95 %), not enforced | a floor of 80 % (01.3.4, 01.4.4) |
