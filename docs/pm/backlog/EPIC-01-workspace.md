@@ -572,8 +572,9 @@ fail CI is pushed.
 
 ### 01.4.1 The build script in TypeScript, and no JavaScript tracked
 
-**Points** 1 · **Status** In progress (2026-12-10) · **Depends on** Q-017 (answered: D-026) · **Traces to** D-009
-("use ts not js"), D-026, D-036; plan: `docs/superpowers/plans/2026-12-10-01.4.1-build-ts.md`
+**Points** 1 · **Status** Done (2026-12-10; `b0562d2`, `bb04fcc`, `53af163`, `54b80ca`, `41407ce`, `3e34122`,
+`c2c4b73`, `38a6ba6` and the commit that closes it) · **Depends on** Q-017 (answered: D-026) · **Traces to** D-009
+("use ts not js"), D-026, D-036, D-037, R-074; plan: `docs/superpowers/plans/2026-12-10-01.4.1-build-ts.md`
 
 As the owner, I want the build script written in TypeScript and a check that no JavaScript file is tracked, so
 that "TypeScript, not JavaScript" holds for the whole repository.
@@ -590,6 +591,41 @@ that "TypeScript, not JavaScript" holds for the whole repository.
 
 **First failing test:** the no-JavaScript check fails today on `scripts/build.mjs`.
 
+**Evidence** (2026-12-10; logs in the git-ignored `.local/gate-logs/2026-12-10/01.4.1/`, the review in
+`.local/reviews/2026-12-10/01.4.1/`):
+
+- First failing test: the new check, run on the tree before the build script changed, named `scripts/build.mjs` and
+  exited 1 (`first-failing-test.log`); since `bb04fcc` it exits 0, and the push gate runs it first.
+- Criterion 1: `scripts/build.ts` keeps the esbuild options of `scripts/build.mjs` and runs as `node
+  scripts/build.ts`, by Node's own type stripping (Node 22.18.0, the Volta pin; no new package); `tsc` checks it
+  with `src/`, and a type error planted in it fails `typecheck:ts` (`tests/test_build.py`). Both files of
+  `dashboard/dist/` come out byte for byte as `scripts/build.mjs` wrote them but for the banner line, which names
+  the new script (`build-before.log`, `build-after*.log`); that meets the criterion (D-037). The session first made
+  that reading a call (R-073); the review sent it to the owner (Q-032).
+- Criterion 2: a warning in the style (a late `@import`, R-054) or in the bundle (a key given twice) fails the
+  build with exit status 1, after esbuild has shown it, and the build says why (`tests/test_build.py`; seen failing
+  before the change, `red-warning.log`); an esbuild error fails it too. Planted faults, each caught: four in the
+  count of warnings, the exit status and the message (`mutation-build-warnings.log`), and two that swallow an error
+  (`mutation-guards.log`).
+- Criterion 3: `scripts/no-js.sh`, `pnpm run no-js`, first in `gate:push`, fails on a tracked `.js`, `.mjs`, `.cjs`
+  or `.jsx` file, in any letter case, committed or staged, generated or not, in any folder, ignored or not, and names
+  each; git's pathspec variables cannot turn it off. Untracked files, JavaScript inside a Markdown document and names
+  that only look like JavaScript pass. `desktop/plugin.js` fails too: no story has named a plugin host's file yet
+  (D-036). 30 tests in `tests/test_no_js.py`: the first 15 seen failing before the check existed (`red-no-js.log`),
+  the pathspec cases before their fix (`red-pathspec-variables.log`), and the rest held by nine planted faults,
+  each caught (`mutation-guards.log`).
+- Fresh review (Definition of Done, item 6), by two fresh agents, one on the criteria and one planting faults and
+  trying bypasses, and a verifier that wrote neither: 12 findings and a nit, none high and 3 medium; the verifier
+  confirmed 11 and 1 in part and refuted none. Taken up in `41407ce`, `3e34122`, `c2c4b73`, `38a6ba6` and the
+  closing commit; CRIT-3, CRIT-4 and BYP-1 are recorded with the reasons they are not (R-074).
+- Documents it changed (Definition of Done, item 8): `CLAUDE.md`; the README (the checks, the layout, Node 22.18 or
+  later); ADR-001 and `docs/coding-standards.md` (the JavaScript rule in force, TypeScript for the build script,
+  `scripts/no-js.sh` with the other POSIX sh scripts); the test count in `docs/pm/checklists.md`; the script's name
+  in the paused M1 plan; and the stories 01.4.2 (R-076) and 01.7.2 (R-075).
+- Gate on the closing tree: `pnpm run gate:push` passed (pytest 3,013 passed and 6 skipped, as fish, elvish and pwsh
+  are not installed here; vitest 46 passed). CI passed on each push of the story (runs 18 to 21). Coverage
+  is unchanged: the new code is a shell script and a build script, which coverage does not measure.
+
 ### 01.4.2 ESLint with strict TypeScript and functional rules, and Prettier
 
 **Points** 3 · **Status** Ready · **Depends on** 01.3.5 (Done), Q-023 · **Traces to** D-009 ("Functional
@@ -598,9 +634,9 @@ programming"); `docs/coding-standards.md`; R-066
 As the owner, I want lint rules that check strict TypeScript and the functional style, and one formatter, so that
 the style is enforced by tools, not by memory.
 
-- Given `src/`, when `pnpm run lint` runs, then the strict type-aware rules and the functional rules apply: no
-  classes, no `let`, no mutation of parameters, no `throw`, `readonly` data, complexity at most 10, functions under
-  50 lines, nesting at most 3.
+- Given `src/` and `scripts/build.ts` (R-076), when `pnpm run lint` runs, then the strict type-aware rules and the
+  functional rules apply: no classes, no `let`, no mutation of parameters, no `throw`, `readonly` data, complexity at
+  most 10, functions under 50 lines, nesting at most 3.
 - Given today's code, when the rules are switched on, then it passes, or each existing breach is listed as a
   temporary exception owned by 01.4.3.
 - Given `pnpm run format:check`, when a file is not formatted, then it fails.
@@ -900,8 +936,9 @@ CHANGELOG and a SECURITY file, so that I can contribute and report problems the 
 - Given CONTRIBUTING, when read, then it explains the process in short and points to `docs/pm/`.
 - Given CHANGELOG, when read, then it starts with today's state (the panel and the Version lab).
 - Given SECURITY, when read, then it says how to report a problem and what the plugin reads on a user's machine.
-- Given `engines` in `package.json`, then it admits only the Node versions that the tools support: `^22.12.0 ||
-  >=24` for vitest 4 and vite 7, where `>=22` admits Node 23 today (R-066).
+- Given `engines` in `package.json`, then it admits only the Node versions that the tools support: `^22.18.0 ||
+  >=24`, for vitest 4 and vite 7 (R-066) and for Node's own type stripping, which runs `scripts/build.ts` from
+  22.18.0 on (R-075); `>=22` admits Node 23, and Node 22 before 22.18.0, today.
 
 **First failing test:** `git ls-files` lists none of `.editorconfig`, `.gitattributes`, `CONTRIBUTING.md`,
 `CHANGELOG.md` and `SECURITY.md` today. (The LICENSE waits for Q-011.)

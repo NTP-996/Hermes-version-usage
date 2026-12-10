@@ -9,17 +9,16 @@ up, and independent Ready work goes on meanwhile.
 
 ## Now
 
-01.4.1, the build script in TypeScript and the check that no JavaScript file is tracked (in progress since
-2026-12-10; plan: `docs/superpowers/plans/2026-12-10-01.4.1-build-ts.md`). D-036 changed its third criterion: the
-check exempts only a file that a Hermes plugin host requires, and today there is none.
-01.5.1 is Done: ADR-002 is accepted (D-035). Python stays where only Python can run or call, everything else is
-Rust, and Python calls Rust by running a separately installed program; the fresh review's findings are taken up
-(R-072), and Q-031 was answered by D-034.
+01.4.2, ESLint with strict TypeScript and functional rules, and Prettier (Ready; R-076 adds `scripts/build.ts` to
+its first criterion).
+01.4.1 is Done: the build script is TypeScript (`scripts/build.ts`, run by Node itself), a warning or an error fails
+the build, and the push gate's `no-js` check fails on any tracked JavaScript file; the fresh review's findings are
+taken up or recorded (R-074), and Q-032 was answered by D-037.
 
 ## Next: EPIC-01, in order
 
-01.4.2 · 01.4.3 · 01.4.4 · 01.3.3 · 01.3.4 · 01.2.3 · 01.2.4 · 01.6.4 ·
-01.6.2 · 01.5.2 · 01.6.1 · 01.7.3 · 01.7.2 · 01.7.4 · 01.7.5
+01.4.3 · 01.4.4 · 01.3.3 · 01.3.4 · 01.2.3 · 01.2.4 · 01.6.4 · 01.6.2 ·
+01.5.2 · 01.6.1 · 01.7.3 · 01.7.2 · 01.7.4 · 01.7.5
 
 **Read-only work that can run alongside, if the owner wants it:** 03.1.1 (finish the Compare design review) and
 03.2.1 (finish the Hermes facts) need the owner's yes to download Hermes' source, and their workflows split into runs
@@ -48,7 +47,7 @@ recommendations: `docs/pm/change-log.md`.
 Answered on 2026-12-07: Q-021, Q-022 and Q-023 (D-012 to D-014); Q-004 (D-015); Q-013 and Q-014 (D-016: no charter,
 no sprints); Q-015, Q-020 and Q-024 (D-017 to D-019); Q-019 (D-020).
 Answered on 2026-12-08: Q-028 (D-024); Q-018 and Q-017 (D-025, D-026).
-Answered on 2026-12-10: Q-029 (D-031); Q-031 (D-034).
+Answered on 2026-12-10: Q-029 (D-031); Q-031 (D-034); Q-032 (D-037).
 
 1. **For the rest of EPIC-01:** Q-016 (functional style in Rust and Python, 01.6.2) · Q-027 (where security problems
    are reported, 01.7.2) · Q-026 (how code reaches `main`; by EPIC-01's acceptance).

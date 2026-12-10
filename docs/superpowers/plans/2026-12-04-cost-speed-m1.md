@@ -215,7 +215,7 @@ CREATE TABLE rollup_daily (day TEXT NOT NULL, profile TEXT NOT NULL, stamp TEXT 
 - Modify:
   - `pyproject.toml`: pytest `pythonpath = ["plugin/dashboard", "."]`; mypy `mypy_path = ["plugin/dashboard",
     "."]` and `files = ["plugin", "hvm", "tests"]`.
-  - `scripts/build.mjs`: outfiles under `plugin/dashboard/dist/`.
+  - `scripts/build.ts`: outfiles under `plugin/dashboard/dist/`.
   - `scripts/install.sh`: call `stage-plugin.sh "$DEST"`, then enable and rescan as today.
   - `.gitignore`: drop `dashboard/dist/`, because the bundle is committed from now on.
   - `plugin/plugin.yaml`: add `requires_hermes: ">=0.23.4"`.

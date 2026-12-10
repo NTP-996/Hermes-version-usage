@@ -142,7 +142,7 @@ worktree records, but the fetched tags stay. Hermes' installer is never run, whi
 
 ## Install
 
-Requirements: a working Hermes with its dashboard, Node 22 + pnpm (pinned via Volta), `rsync`.
+Requirements: a working Hermes with its dashboard, Node 22.18 or later + pnpm (pinned via Volta), `rsync`.
 
 ```bash
 export VOLTA_FEATURE_PNPM=1      # with Volta: only then is pnpm the pinned version (scripts/install.sh too)
@@ -163,7 +163,7 @@ Then open `http://127.0.0.1:9119/analytics`. The plugin lives outside the Hermes
 
 ## Develop
 
-Requirements: Node 22 + pnpm (pinned via Volta), Python 3.12+ with [uv](https://docs.astral.sh/uv/).
+Requirements: Node 22.18 or later + pnpm (pinned via Volta), Python 3.12+ with [uv](https://docs.astral.sh/uv/).
 
 ```bash
 export VOLTA_FEATURE_PNPM=1                       # with Volta: only then is pnpm the pinned version
