@@ -102,7 +102,7 @@ routes (above).
 | Installed from the catalog (`hermes plugins install`) | The checkout is the plugin; the program arrives by one of rule 17's routes (01.6.4) | A declared dependency (a wheel, or a source package that needs a Rust toolchain on the user's machine), or the plugin's own project, which the package manager builds from the checkout with a Rust toolchain; it loads after a restart | As A |
 | A fault in the Rust code | Ends that program; the route reports an error | A panic becomes a Python exception; an abort or a memory fault ends the dashboard or the gateway that imported the module | Ends the service; every feature that needs it waits for its restart |
 | A new version of the Rust part | The next call runs it | Loaded when the dashboard or the gateway restarts | A restart of the service |
-| The Python that Hermes runs | Does not matter | Built for one Python ABI, or for one version and later with the stable ABI. The package manager prepares it again for each new environment generation, `hermes update` included; placed any other way, it can meet a Python it was not built for after an update | Does not matter |
+| The Python that Hermes runs | Does not matter | Built for one Python ABI, or for one version and later with the stable ABI. The package manager prepares it again for each new environment generation, `hermes update` included; placed any other way, or after hvm switches to a Hermes version whose environment it was not prepared in, it can meet a Python it was not built for | Does not matter |
 | Cost of a call | A process start (milliseconds for a native program) and parsing its JSON | A function call | A local request, and a socket to manage and protect |
 | Tests | The tests judge the command line people run, as a black box, as hvm's suite will judge its port (D-025) | The Rust core with `cargo test`; the module's Python surface only from Python, in the same process | As A, plus the service's lifecycle |
 
@@ -174,11 +174,11 @@ evidence; the table gives each a verdict. In a cell, a bare file name is in the 
 it, and a folder ending in `/` means every file under it. A module of hvm moves in the story of feature 02.3 whose
 scope names its job; when an earlier story needs part of it, that story ports the part it needs and the module's own
 story completes it (so `which`, in 02.3.2, takes the parts of `procs.py`, `index.py`, `shells.py` and `drift.py` it
-runs on, and `list`, in 02.3.4, the part of `hooks.py`). 02.1.2, which decides the crates, may move a module to
-another story of feature 02.3 without changing its verdict. hvm's Python build stays the reference while it is
-ported (Q-001 decides whether it is first accepted or frozen as the specification), and 02.4.2 removes it once the
-Rust build is accepted. Two verdicts are not among the three phrases of the story's first criterion: the owner
-decides them in Q-031.
+runs on; `pin`, in 02.3.3, the parts of `listing.py` and `hooks.py`; and `list`, in 02.3.4, the part of `hooks.py`).
+02.1.2, which decides the crates, may move a module to another story of feature 02.3 without changing its verdict.
+hvm's Python build stays the reference while it is ported (Q-001 decides whether it is first accepted or frozen as
+the specification), and 02.4.2 removes it once the Rust build is accepted. Two verdicts are not among the three
+phrases of the story's first criterion: the owner decides them in Q-031.
 
 | Python | Verdict | Why |
 |---|---|---|
@@ -223,13 +223,19 @@ the Python ones join the six above in 02.10.1.
   - 01.5.2: the Python environment serves the plugin's Python and the Python tests; the Version lab's Python until
     05.3.3; hvm's Python build until 02.4.2.
   - 01.6.4: weighs rule 17's three routes for one program per Rust part; its criterion's "no compiled binaries in a
-    plugin" is the reading that leaves out the attested file in the checkout. A download at set-up of the plugin's
-    own program may count as self-updating code under rule 3 unless a catalog maintainer allows it.
+    plugin" is the reading that leaves out the attested file in the checkout. That route has costs to weigh: the
+    gate checks the attestation against the pinned commit itself (`--source-digest`), and Hermes' README does not
+    list `attested_binaries` in its entry schema. A download at set-up of the plugin's own program may count as
+    self-updating code under rule 3 unless a catalog maintainer allows it; the gate's automatic check for rule 3
+    reads only JavaScript and TypeScript files (`scripts/ci/catalog_validate_pinned_entries.py` at v1.0.0, lines 78
+    and 229), so a reviewer judges any other downloader.
   - 01.7.3: decides where the crates live; no compiled file sits in the plugin's checkout unless it is attested and
     listed (rule 17).
   - 02.2.4: also the unit tests: 21 of the 24 files in `tests/hvm_tests/unit/` import hvm's internals, which 02.4.2
     removes, so 02.2.4 settles how their cases judge the Rust build, for example as the shared case files of
     02.3.1.
+  - 02.3.3 and 02.3.4: they also depend on 02.3.2, since `pin`, `unpin` and `list` run on `hvm/context.py` and
+    `hvm/usecases/live.py` (`hvm/usecases/pin.py:23,31`; `unpin.py:15,20`; `listing.py:20,36`).
   - 02.10.1: also moves the six tests of the workspace's scripts and CI workflow, and the Python tests of the
     workspace's scripts written before Rust is in the gate.
   - 03.3.1: Q-009 places the trial engine; the rest of Compare follows this rule.
