@@ -53,7 +53,9 @@ export function Controls(props: ControlsProps): React.ReactElement {
         Compare with
         <select
           value={selection.compareWith ?? ""}
-          onChange={(e) => props.onSelect({ ...selection, compareWith: e.target.value || null })}
+          onChange={(e) => {
+            props.onSelect({ ...selection, compareWith: e.target.value || null });
+          }}
         >
           <option value="">Nothing</option>
           {versions
@@ -67,7 +69,12 @@ export function Controls(props: ControlsProps): React.ReactElement {
       </label>
       <label className="vu-field">
         Model
-        <select value={props.model} onChange={(e) => props.onModel(e.target.value)}>
+        <select
+          value={props.model}
+          onChange={(e) => {
+            props.onModel(e.target.value);
+          }}
+        >
           <option value="">All models</option>
           {summary.models.map((m) => (
             <option key={m} value={m}>

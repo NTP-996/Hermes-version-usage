@@ -58,7 +58,9 @@ function LabTables({ lab, busy, onRun }: { lab: LabState; busy: boolean; onRun: 
                     type="button"
                     className="vu-button"
                     disabled={!v.installed || busy}
-                    onClick={() => onRun(v.version)}
+                    onClick={() => {
+                      onRun(v.version);
+                    }}
                   >
                     {v.runs ? "Run again" : "Run tests"}
                   </button>
@@ -119,7 +121,9 @@ export function makeLabSection(sdk: HermesPluginSdk): React.ComponentType {
           setLab(parseLab(raw));
           setError(null);
         })
-        .catch((e: unknown) => setError(errorText(e)));
+        .catch((e: unknown) => {
+          setError(errorText(e));
+        });
     }, []);
 
     React.useEffect(load, [load]);
@@ -127,7 +131,9 @@ export function makeLabSection(sdk: HermesPluginSdk): React.ComponentType {
     React.useEffect(() => {
       if (running === null) return undefined;
       const timer = window.setInterval(load, POLL_MS);
-      return () => window.clearInterval(timer);
+      return () => {
+        window.clearInterval(timer);
+      };
     }, [running, load]);
 
     const run = (version: string) => {
@@ -135,8 +141,12 @@ export function makeLabSection(sdk: HermesPluginSdk): React.ComponentType {
       sdk
         .fetchJSON(`${LAB_URL}/run?version=${encodeURIComponent(version)}`, { method: "POST" })
         .then(load)
-        .catch((e: unknown) => setError(errorText(e)))
-        .finally(() => setStarting(false));
+        .catch((e: unknown) => {
+          setError(errorText(e));
+        })
+        .finally(() => {
+          setStarting(false);
+        });
     };
 
     return (

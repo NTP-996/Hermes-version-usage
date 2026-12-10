@@ -30,7 +30,12 @@ def gate_checks(name: str) -> list[str]:
 @pytest.mark.parametrize(
     ("name", "command"),
     [
-        ("lint", "uv run ruff check ."),
+        ("lint:py", "uv run ruff check ."),
+        (
+            "lint:ts",
+            "eslint --flag unstable_native_nodejs_ts_config --max-warnings=0"
+            " src scripts eslint.config.ts",
+        ),
         ("format:check", "uv run ruff format --check hvm tests/hvm_tests"),
         ("typecheck:py", "uv run mypy"),
         ("typecheck:ts", "tsc --noEmit -p ."),
@@ -76,7 +81,8 @@ def test_the_typescript_tests_refuse_a_test_left_focused(
     assert ("Unexpected .only modifier" in output) == bool(only), output
 
 
-def test_typecheck_and_test_each_run_the_python_and_the_typescript_half() -> None:
+def test_lint_typecheck_and_test_each_run_the_python_and_the_typescript_half() -> None:
+    assert SCRIPTS["lint"] == "pnpm run lint:py && pnpm run lint:ts"
     assert SCRIPTS["typecheck"] == "pnpm run typecheck:py && pnpm run typecheck:ts"
     assert SCRIPTS["test"] == "pnpm run test:py && pnpm run test:ts"
 
@@ -102,6 +108,8 @@ def test_the_scripts_are_the_named_checks_and_nothing_else() -> None:
     assert set(SCRIPTS) == {
         "no-js",
         "lint",
+        "lint:py",
+        "lint:ts",
         "format:check",
         "typecheck",
         "typecheck:py",

@@ -55,9 +55,15 @@ describe("parseLab", () => {
 
   it("rejects comparison numbers that are not numbers", () => {
     const raw = payload();
-    raw.comparisons[0]!.versions["v0.23.4"] = { ...stats(2, 2891), runs: "two" } as never;
+    const broken = {
+      ...raw,
+      comparisons: raw.comparisons.map((c) => ({
+        ...c,
+        versions: { ...c.versions, "v0.23.4": { ...stats(2, 2891), runs: "two" } },
+      })),
+    };
 
-    expect(() => parseLab(raw)).toThrow(/runs/);
+    expect(() => parseLab(broken)).toThrow(/runs/);
   });
 });
 

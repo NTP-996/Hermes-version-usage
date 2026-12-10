@@ -12,7 +12,9 @@
     "node": ">=22"
   },
   "scripts": {
-    "lint": "uv run ruff check .",
+    "lint": "pnpm run lint:py && pnpm run lint:ts",
+    "lint:py": "uv run ruff check .",
+    "lint:ts": "eslint --flag unstable_native_nodejs_ts_config --max-warnings=0 src scripts eslint.config.ts",
     "format:check": "uv run ruff format --check hvm tests/hvm_tests",
     "typecheck": "pnpm run typecheck:py && pnpm run typecheck:ts",
     "typecheck:py": "uv run mypy",
@@ -27,10 +29,19 @@
     "prepare": "husky"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
     "@types/react": "19.1.8",
     "esbuild": "0.25.5",
+    "eslint": "10.16.0",
+    "eslint-plugin-functional": "10.0.1",
     "husky": "9.1.7",
     "typescript": "5.8.3",
+    "typescript-eslint": "8.75.0",
     "vitest": "4.1.12"
+  },
+  "pnpm": {
+    "overrides": {
+      "eslint-plugin-functional>deepmerge-ts": "8.0.2"
+    }
   }
 }
