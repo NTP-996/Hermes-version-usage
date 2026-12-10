@@ -9,7 +9,7 @@ declare const process: { exitCode: number | undefined };
 
 const banner = "/* hermes-version-usage dashboard plugin, built from src/ by scripts/build.ts; do not edit */";
 
-const bundle: BuildOptions = {
+const bundle: Readonly<BuildOptions> = {
   entryPoints: ["src/index.tsx"],
   bundle: true,
   format: "iife",
@@ -22,7 +22,7 @@ const bundle: BuildOptions = {
   logLevel: "info",
 };
 
-const style: BuildOptions = {
+const style: Readonly<BuildOptions> = {
   entryPoints: ["src/style.css"],
   bundle: true,
   outfile: "dashboard/dist/style.css",
