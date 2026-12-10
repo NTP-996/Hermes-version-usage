@@ -36,7 +36,8 @@ def gate_checks(name: str) -> list[str]:
         ("typecheck:ts", "tsc --noEmit -p ."),
         ("test:py", "uv run pytest -q -p no:cacheprovider"),
         ("test:ts", "vitest run --allowOnly=false"),
-        ("build", "node scripts/build.mjs"),
+        ("build", "node scripts/build.ts"),
+        ("no-js", "sh scripts/no-js.sh"),
     ],
 )
 def test_each_check_has_one_name_that_calls_todays_tool(name: str, command: str) -> None:
@@ -85,13 +86,21 @@ def test_the_commit_gate_runs_lint_the_format_check_and_typecheck() -> None:
 
 
 def test_the_push_gate_runs_every_check_and_leaves_all_shells_to_ci() -> None:
-    assert gate_checks("gate:push") == ["lint", "format:check", "typecheck", "test", "build"]
+    assert gate_checks("gate:push") == [
+        "no-js",
+        "lint",
+        "format:check",
+        "typecheck",
+        "test",
+        "build",
+    ]
     assert not any("HVM_REQUIRE_ALL_SHELLS" in command for command in SCRIPTS.values())
 
 
 def test_the_scripts_are_the_named_checks_and_nothing_else() -> None:
     # A new name, or a second name for the same checks, needs this test changed first.
     assert set(SCRIPTS) == {
+        "no-js",
         "lint",
         "format:check",
         "typecheck",

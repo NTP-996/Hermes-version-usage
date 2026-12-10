@@ -41,7 +41,7 @@ enforced by Husky; Miniconda instead of venv; the WBS, epic → feature → user
 | Python environment | uv (`.venv`) | Miniconda (01.5.2) |
 | Git hooks | Husky: the commit-message check (01.3.1), the privacy check (01.3.2) | fast checks on commit (01.3.3), the full gate on push (01.3.4) |
 | TypeScript checks | `tsc` strict, vitest | plus ESLint with functional rules and Prettier (01.4.2) |
-| JavaScript | `scripts/build.mjs` | none tracked but a file a Hermes plugin host requires (01.4.1, D-036) |
+| JavaScript | none tracked: the push gate's `no-js` check fails on one (01.4.1) | unchanged; a file a Hermes plugin host requires may be tracked once a story adds it (D-036) |
 | Rust | none | a Cargo workspace in the gate (01.6.1) |
 | CI | GitHub Actions on every push and pull request: the push gate with every shell, the audits, the re-check of the commits `main` lacks (01.7.1) | Rust through the gate (01.6.1) |
 | Coverage | measured (95 %), not enforced | a floor of 80 % (01.3.4, 01.4.4) |
@@ -52,6 +52,7 @@ enforced by Husky; Miniconda instead of venv; the WBS, epic → feature → user
 export VOLTA_FEATURE_PNPM=1             # in every shell that runs pnpm: Volta then runs the pinned pnpm (R-042)
 pnpm install --frozen-lockfile && uv sync --frozen
 pnpm run gate:push                      # the gate: the checks below, in order; it names the first that fails
+pnpm run no-js                          # no JavaScript file is tracked (D-026, D-036)
 pnpm run lint                           # ruff check .
 pnpm run format:check                   # ruff format --check, on hvm and tests/hvm_tests
 pnpm run typecheck                      # mypy, then tsc
@@ -59,8 +60,8 @@ pnpm run test                           # pytest (2,976 passed, 6 skipped: fish,
 pnpm run build                          # the esbuild bundle
 ```
 
-`pnpm run gate:commit` runs the first three checks (01.3.3 narrows it to the staged files). Two more commands,
-not gates:
+`pnpm run gate:commit` runs lint, format:check and typecheck (01.3.3 narrows it to the staged files). Two more
+commands, not gates:
 
 ```bash
 uv run pytest -q -p no:cacheprovider -rs   # lists every skipped test and why
@@ -136,7 +137,7 @@ criteria of a story that has started, or the usage rules below (refining a story
 
 ## Layout
 
-`src/` the dashboard UI (TypeScript and React), bundled by `scripts/build.mjs` into `dashboard/dist/` ·
+`src/` the dashboard UI (TypeScript and React), bundled by `scripts/build.ts` into `dashboard/dist/` ·
 `dashboard/plugin_api.py` the API routes the dashboard loads · `dashboard/version_usage/` the pure logic ·
 `dashboard/lab_runner.py` and `lab/` the Version lab · `plugin/` the `plugin.yaml` and a `register(ctx)` that does
 nothing, which the gateway imports · `hvm/` the version manager (R1, Python) and `tests/hvm_tests/` ·

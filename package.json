@@ -20,9 +20,10 @@
     "test": "pnpm run test:py && pnpm run test:ts",
     "test:py": "uv run pytest -q -p no:cacheprovider",
     "test:ts": "vitest run --allowOnly=false",
-    "build": "node scripts/build.mjs",
+    "build": "node scripts/build.ts",
+    "no-js": "sh scripts/no-js.sh",
     "gate:commit": "sh scripts/gate.sh gate:commit lint format:check typecheck",
-    "gate:push": "sh scripts/gate.sh gate:push lint format:check typecheck test build",
+    "gate:push": "sh scripts/gate.sh gate:push no-js lint format:check typecheck test build",
     "prepare": "husky"
   },
   "devDependencies": {
