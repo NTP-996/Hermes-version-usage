@@ -9,8 +9,9 @@ up, and independent Ready work goes on meanwhile.
 
 ## Now
 
-01.4.2, ESLint with strict TypeScript and functional rules, and Prettier (Ready; R-076 adds `scripts/build.ts` to
-its first criterion).
+01.4.2, ESLint with strict TypeScript and functional rules, and Prettier (in progress since 2026-12-10; plan:
+`docs/superpowers/plans/2026-12-10-01.4.2-eslint-prettier.md`; R-076 adds `scripts/build.ts` to its first
+criterion).
 01.4.1 is Done: the build script is TypeScript (`scripts/build.ts`, run by Node itself), a warning or an error fails
 the build, and the push gate's `no-js` check fails on any tracked JavaScript file; the fresh review's findings are
 taken up or recorded (R-074), and Q-032 was answered by D-037.

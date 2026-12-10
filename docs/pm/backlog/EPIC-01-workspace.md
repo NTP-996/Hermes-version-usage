@@ -628,8 +628,9 @@ that "TypeScript, not JavaScript" holds for the whole repository.
 
 ### 01.4.2 ESLint with strict TypeScript and functional rules, and Prettier
 
-**Points** 3 · **Status** Ready · **Depends on** 01.3.5 (Done), Q-023 · **Traces to** D-009 ("Functional
-programming"); `docs/coding-standards.md`; R-066
+**Points** 3 · **Status** In progress (2026-12-10) · **Depends on** 01.3.5 (Done), Q-023 · **Traces to** D-009
+("Functional programming"); `docs/coding-standards.md`; R-066; plan:
+`docs/superpowers/plans/2026-12-10-01.4.2-eslint-prettier.md`
 
 As the owner, I want lint rules that check strict TypeScript and the functional style, and one formatter, so that
 the style is enforced by tools, not by memory.
