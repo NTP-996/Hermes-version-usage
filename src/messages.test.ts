@@ -1,20 +1,17 @@
 /**
  * What a malformed response makes the panels say (story 01.4.3): the message names the first fault in the order the
- * checks run, as on the day the validators threw. Recorded against that code, these must hold for its results too.
+ * checks run. Recorded on the day the validators threw (`aa35997`), the messages hold for their results.
  */
 
 import { expect, it } from "vitest";
 
 import { parseLab } from "./lab";
 import { parseSummary } from "./summary";
+import type { Result } from "./validate";
+import { loaded } from "./VersionPanel";
 
-function messageOf(parse: () => unknown): string {
-  try {
-    parse();
-    return "no error";
-  } catch (error) {
-    return error instanceof Error ? error.message : String(error);
-  }
+function messageOf(result: Result<unknown>): string {
+  return result.ok ? "no error" : result.error;
 }
 
 const METRICS = { tokens_per_session: null, tokens_per_call: null, cost_per_session: null };
@@ -145,8 +142,8 @@ it.each([
     summary({ earlier_install_label: null }),
     "unexpected response: response.earlier_install_label is not a string",
   ],
-])("the summary with %s says: %s", (_case, raw, message) => {
-  expect(messageOf(() => parseSummary(raw))).toBe(message);
+])("the summary with %s", (_case, raw, message) => {
+  expect(messageOf(parseSummary(raw))).toBe(message);
 });
 
 it.each([
@@ -183,6 +180,19 @@ it.each([
     lab({ runs_per_prompt: "two" }),
     "unexpected response: response.runs_per_prompt is not a number",
   ],
-])("the lab with %s says: %s", (_case, raw, message) => {
-  expect(messageOf(() => parseLab(raw))).toBe(message);
+])("the lab with %s", (_case, raw, message) => {
+  expect(messageOf(parseLab(raw))).toBe(message);
+});
+
+it("the version panel shows the data of a valid response", () => {
+  const shown = loaded(summary());
+
+  expect(shown.status).toBe("ready");
+});
+
+it("the version panel shows the message of a malformed response", () => {
+  expect(loaded(summary({ versions: [row({ sessions: "two" })] }))).toEqual({
+    status: "error",
+    message: "unexpected response: versions[0].sessions is not a number",
+  });
 });

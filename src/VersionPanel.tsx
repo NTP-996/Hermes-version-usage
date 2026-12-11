@@ -10,10 +10,16 @@ import type { SourceFilter } from "./views";
 
 const SUMMARY_URL = "/api/plugins/version-usage/summary";
 
-type LoadState =
+export type LoadState =
   | { status: "loading"; previous: Summary | null }
   | { status: "error"; message: string }
   | { status: "ready"; summary: Summary };
+
+/** What the panel shows once a response arrives: its data, or the message that names its first fault. */
+export function loaded(raw: unknown): LoadState {
+  const parsed = parseSummary(raw);
+  return parsed.ok ? { status: "ready", summary: parsed.value } : { status: "error", message: parsed.error };
+}
 
 export function makeVersionPanel(sdk: HermesPluginSdk): React.ComponentType {
   const { Card, CardContent } = sdk.components;
@@ -32,9 +38,9 @@ export function makeVersionPanel(sdk: HermesPluginSdk): React.ComponentType {
         .fetchJSON(`${SUMMARY_URL}?${query}`)
         .then((raw) => {
           if (cancelled) return;
-          const summary = parseSummary(raw);
-          setLoad({ status: "ready", summary });
-          setSelection((prev) => reconcileSelection(prev, summary));
+          const shown = loaded(raw);
+          setLoad(shown);
+          if (shown.status === "ready") setSelection((prev) => reconcileSelection(prev, shown.summary));
         })
         .catch((error: unknown) => {
           if (!cancelled) setLoad({ status: "error", message: error instanceof Error ? error.message : String(error) });

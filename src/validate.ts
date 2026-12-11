@@ -1,51 +1,77 @@
-/** Runtime checks for API responses: never trust a payload's shape, report the offending path. */
+/**
+ * Runtime checks for API responses: never trust a payload's shape. Each check returns a result, a value or a message
+ * that names the offending path; the first fault, in the order the checks run, is the one reported.
+ */
 
-export type Obj = Record<string, unknown>;
+export type Obj = Readonly<Record<string, unknown>>;
 
-export class ResponseError extends Error {
-  constructor(path: string, expected: string) {
-    super(`unexpected response: ${path} is not ${expected}`);
-    this.name = "ResponseError";
-  }
+export type Result<T> = { readonly ok: true; readonly value: T } | { readonly ok: false; readonly error: string };
+
+type Results<T> = { readonly [K in keyof T]: Result<T[K]> };
+
+type Failure = Extract<Result<never>, { readonly ok: false }>;
+
+const failed = (result: Result<unknown>): result is Failure => !result.ok;
+
+export function ok<T>(value: T): Result<T> {
+  return { ok: true, value };
 }
 
-export function obj(value: unknown, path: string): Obj {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
-    throw new ResponseError(path, "an object");
-  }
-  return value as Obj;
+export function fault(path: string, expected: string): Result<never> {
+  return { ok: false, error: `unexpected response: ${path} is not ${expected}` };
 }
 
-export function num(o: Obj, key: string, path: string): number {
+/** The values of a record of results, or the first error in the record's order. */
+export function record<T extends object>(results: Results<T>): Result<T> {
+  const entries = Object.entries(results) as readonly (readonly [string, Result<unknown>])[];
+  const failure = entries.map(([, result]) => result).find(failed);
+  if (failure !== undefined) return failure;
+  return ok(Object.fromEntries(entries.flatMap(([key, result]) => (result.ok ? [[key, result.value]] : []))) as T);
+}
+
+/** The next check on a value that passed, or the error of the one that did not. */
+export function andThen<T, U>(result: Result<T>, next: (value: T) => Result<U>): Result<U> {
+  return result.ok ? next(result.value) : result;
+}
+
+/** Each item parsed, or the first error in the items' order. */
+export function each<I, T>(items: readonly I[], parse: (item: I, index: number) => Result<T>): Result<T[]> {
+  const results = items.map(parse);
+  const failure = results.find(failed);
+  if (failure !== undefined) return failure;
+  return ok(results.flatMap((result) => (result.ok ? [result.value] : [])));
+}
+
+export function obj(value: unknown, path: string): Result<Obj> {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return fault(path, "an object");
+  return ok(value as Obj);
+}
+
+export function num(o: Obj, key: string, path: string): Result<number> {
   const value = o[key];
-  if (typeof value !== "number" || !Number.isFinite(value)) {
-    throw new ResponseError(`${path}.${key}`, "a number");
-  }
-  return value;
+  if (typeof value !== "number" || !Number.isFinite(value)) return fault(`${path}.${key}`, "a number");
+  return ok(value);
 }
 
-export function numOrNull(o: Obj, key: string, path: string): number | null {
-  return o[key] === null ? null : num(o, key, path);
+export function numOrNull(o: Obj, key: string, path: string): Result<number | null> {
+  return o[key] === null ? ok(null) : num(o, key, path);
 }
 
-export function str(o: Obj, key: string, path: string): string {
+export function str(o: Obj, key: string, path: string): Result<string> {
   const value = o[key];
-  if (typeof value !== "string") throw new ResponseError(`${path}.${key}`, "a string");
-  return value;
+  return typeof value === "string" ? ok(value) : fault(`${path}.${key}`, "a string");
 }
 
-export function strOrNull(o: Obj, key: string, path: string): string | null {
-  return o[key] === null ? null : str(o, key, path);
+export function strOrNull(o: Obj, key: string, path: string): Result<string | null> {
+  return o[key] === null ? ok(null) : str(o, key, path);
 }
 
-export function bool(o: Obj, key: string, path: string): boolean {
+export function bool(o: Obj, key: string, path: string): Result<boolean> {
   const value = o[key];
-  if (typeof value !== "boolean") throw new ResponseError(`${path}.${key}`, "a boolean");
-  return value;
+  return typeof value === "boolean" ? ok(value) : fault(`${path}.${key}`, "a boolean");
 }
 
-export function list(o: Obj, key: string, path: string): unknown[] {
+export function list(o: Obj, key: string, path: string): Result<readonly unknown[]> {
   const value = o[key];
-  if (!Array.isArray(value)) throw new ResponseError(`${path}.${key}`, "a list");
-  return value;
+  return Array.isArray(value) ? ok(value) : fault(`${path}.${key}`, "a list");
 }

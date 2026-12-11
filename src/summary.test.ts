@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { assert, describe, expect, it } from "vitest";
 
 import { defaultSelection, hasOneRecordedVersion, parseSummary, reconcileSelection } from "./summary";
+import type { Summary } from "./summary";
 
 function row(version: string, sessions: number, overrides: Record<string, unknown> = {}) {
   return {
@@ -38,11 +39,18 @@ function payload(versions: unknown[], current = "v0.24.0") {
   };
 }
 
+/** The summary of a valid response; a test fails with the message if the response is not valid. */
+function summaryOf(raw: unknown): Summary {
+  const parsed = parseSummary(raw);
+  assert(parsed.ok, parsed.ok ? "" : parsed.error);
+  return parsed.value;
+}
+
 describe("parseSummary", () => {
   it("accepts the API response as-is", () => {
     const raw = payload([row("v0.24.0", 3), row("v0.23.4", 9)]);
 
-    const parsed = parseSummary(raw);
+    const parsed = summaryOf(raw);
 
     expect(parsed.current_version).toBe("v0.24.0");
     expect(parsed.versions.map((v) => [v.version, v.sessions])).toEqual([
@@ -53,21 +61,27 @@ describe("parseSummary", () => {
   });
 
   it("rejects a response without a version list", () => {
-    expect(() => parseSummary({ ...payload([]), versions: "nope" })).toThrow(/versions/);
+    expect(parseSummary({ ...payload([]), versions: "nope" })).toEqual({
+      ok: false,
+      error: "unexpected response: response.versions is not a list",
+    });
   });
 
   it("rejects a version row whose numbers are not numbers", () => {
-    expect(() => parseSummary(payload([row("v1", 2, { sessions: "two" })]))).toThrow(/sessions/);
+    expect(parseSummary(payload([row("v1", 2, { sessions: "two" })]))).toEqual({
+      ok: false,
+      error: "unexpected response: versions[0].sessions is not a number",
+    });
   });
 
   it("rejects anything that is not an object", () => {
-    expect(() => parseSummary(null)).toThrow(/response/);
+    expect(parseSummary(null)).toEqual({ ok: false, error: "unexpected response: response is not an object" });
   });
 });
 
 describe("defaultSelection", () => {
   it("shows the running version compared with the newest older version that has sessions", () => {
-    const summary = parseSummary(
+    const summary = summaryOf(
       payload([row("v0.24.0", 0), row("v0.23.9", 0), row("v0.23.4", 7), row("earlier install", 2)]),
     );
 
@@ -75,14 +89,14 @@ describe("defaultSelection", () => {
   });
 
   it("has nothing to compare with when there is a single version", () => {
-    const summary = parseSummary(payload([row("v0.24.0", 4)]));
+    const summary = summaryOf(payload([row("v0.24.0", 4)]));
 
     expect(defaultSelection(summary)).toEqual({ version: "v0.24.0", compareWith: null });
   });
 });
 
 describe("reconcileSelection", () => {
-  const summary = parseSummary(payload([row("v0.24.0", 3), row("v0.23.9", 4), row("v0.23.4", 7)]));
+  const summary = summaryOf(payload([row("v0.24.0", 3), row("v0.23.9", 4), row("v0.23.4", 7)]));
 
   it("keeps the user's picks while both versions are still listed", () => {
     expect(reconcileSelection({ version: "v0.23.9", compareWith: "v0.23.4" }, summary)).toEqual({
@@ -112,10 +126,10 @@ describe("reconcileSelection", () => {
 
 describe("hasOneRecordedVersion", () => {
   it("is true when only the earlier install accompanies the running version", () => {
-    expect(hasOneRecordedVersion(parseSummary(payload([row("v0.24.0", 4), row("earlier install", 2)])))).toBe(true);
+    expect(hasOneRecordedVersion(summaryOf(payload([row("v0.24.0", 4), row("earlier install", 2)])))).toBe(true);
   });
 
   it("is false once a second recorded version exists", () => {
-    expect(hasOneRecordedVersion(parseSummary(payload([row("v0.24.0", 4), row("v0.23.4", 2)])))).toBe(false);
+    expect(hasOneRecordedVersion(summaryOf(payload([row("v0.24.0", 4), row("v0.23.4", 2)])))).toBe(false);
   });
 });

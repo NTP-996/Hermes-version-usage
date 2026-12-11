@@ -118,8 +118,13 @@ export function makeLabSection(sdk: HermesPluginSdk): React.ComponentType {
       sdk
         .fetchJSON(LAB_URL)
         .then((raw) => {
-          setLab(parseLab(raw));
-          setError(null);
+          const parsed = parseLab(raw);
+          if (parsed.ok) {
+            setLab(parsed.value);
+            setError(null);
+          } else {
+            setError(parsed.error);
+          }
         })
         .catch((e: unknown) => {
           setError(errorText(e));

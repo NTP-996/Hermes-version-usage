@@ -1,7 +1,8 @@
 /** The /summary API response: types, runtime validation and default picker selection. */
 
 import type { Trend } from "./format";
-import { ResponseError, bool, list, num, numOrNull, obj, str } from "./validate";
+import { andThen, bool, each, fault, list, num, numOrNull, obj, ok, record, str } from "./validate";
+import type { Obj, Result } from "./validate";
 
 export type Metric = "tokens_per_session" | "tokens_per_call" | "cost_per_session";
 
@@ -49,23 +50,42 @@ export interface Selection {
   compareWith: string | null;
 }
 
-function trendOrNull(value: unknown, path: string): Trend | null {
-  if (value === null || value === "up" || value === "down" || value === "flat") return value;
-  throw new ResponseError(path, "a trend");
+function trendOrNull(value: unknown, path: string): Result<Trend | null> {
+  if (value === null || value === "up" || value === "down" || value === "flat") return ok(value);
+  return fault(path, "a trend");
 }
 
-function parseRow(raw: unknown, path: string): VersionRow {
-  const o = obj(raw, path);
-  const change = obj(o.change_pct, `${path}.change_pct`);
-  const flags = obj(o.flags, `${path}.flags`);
-  const lowSample = bool(o, "low_sample", path);
-  const changePct = {} as Record<Metric, number | null>;
-  const flagged = {} as Record<Metric, Trend | null>;
-  for (const metric of METRICS) {
-    changePct[metric] = numOrNull(change, metric, `${path}.change_pct`);
-    flagged[metric] = trendOrNull(flags[metric], `${path}.flags.${metric}`);
-  }
-  return {
+/** Each metric's change, then its flag, in the order of the metrics. */
+function metricsOf(change: Obj, flags: Obj, path: string): Result<Pick<VersionRow, "change_pct" | "flags">> {
+  const checked = each(METRICS, (metric) =>
+    record({
+      metric: ok(metric),
+      change: numOrNull(change, metric, `${path}.change_pct`),
+      flag: trendOrNull(flags[metric], `${path}.flags.${metric}`),
+    }),
+  );
+  return andThen(checked, (rows) =>
+    ok({
+      change_pct: Object.fromEntries(rows.map(({ metric, change: pct }) => [metric, pct])) as VersionRow["change_pct"],
+      flags: Object.fromEntries(rows.map(({ metric, flag }) => [metric, flag])) as VersionRow["flags"],
+    }),
+  );
+}
+
+/** A row's changes, flags and sample size first, then its figures, as the panel has always checked them. */
+function parseRow(raw: unknown, path: string): Result<VersionRow> {
+  const row = obj(raw, path);
+  if (!row.ok) return row;
+  const change = obj(row.value.change_pct, `${path}.change_pct`);
+  if (!change.ok) return change;
+  const flags = obj(row.value.flags, `${path}.flags`);
+  if (!flags.ok) return flags;
+  const lowSample = bool(row.value, "low_sample", path);
+  if (!lowSample.ok) return lowSample;
+  const metrics = metricsOf(change.value, flags.value, path);
+  if (!metrics.ok) return metrics;
+  const o = row.value;
+  return record({
     version: str(o, "version", path),
     since: numOrNull(o, "since", path),
     sessions: num(o, "sessions", path),
@@ -80,33 +100,39 @@ function parseRow(raw: unknown, path: string): VersionRow {
     tokens_per_call: numOrNull(o, "tokens_per_call", path),
     cost_per_session: numOrNull(o, "cost_per_session", path),
     cache_read_per_session: numOrNull(o, "cache_read_per_session", path),
-    change_pct: changePct,
-    flags: flagged,
+    change_pct: ok(metrics.value.change_pct),
+    flags: ok(metrics.value.flags),
     low_sample: lowSample,
-  };
+  });
 }
 
-/** Validate the API response instead of trusting its shape; throws with the offending path. */
-export function parseSummary(raw: unknown): Summary {
-  const o = obj(raw, "response");
-  const metrics = list(o, "compared_metrics", "response").filter((m): m is Metric => METRICS.includes(m as Metric));
-  return {
+function parseEntry(raw: unknown, path: string): Result<TimelineEntry> {
+  return andThen(obj(raw, path), (e) =>
+    record({ label: str(e, "label", path), commit: str(e, "commit", path), since: num(e, "since", path) }),
+  );
+}
+
+/** Validate the API response instead of trusting its shape: the summary, or a message naming the first fault. */
+export function parseSummary(raw: unknown): Result<Summary> {
+  const response = obj(raw, "response");
+  if (!response.ok) return response;
+  const o = response.value;
+  const metrics = list(o, "compared_metrics", "response");
+  if (!metrics.ok) return metrics;
+  return record({
+    compared_metrics: ok(metrics.value.filter((m): m is Metric => METRICS.includes(m as Metric))),
     current_version: str(o, "current_version", "response"),
-    versions: list(o, "versions", "response").map((row, i) => parseRow(row, `versions[${i}]`)),
-    models: list(o, "models", "response").filter((m): m is string => typeof m === "string"),
-    timeline: list(o, "timeline", "response").map((entry, i) => {
-      const e = obj(entry, `timeline[${i}]`);
-      return {
-        label: str(e, "label", `timeline[${i}]`),
-        commit: str(e, "commit", `timeline[${i}]`),
-        since: num(e, "since", `timeline[${i}]`),
-      };
-    }),
-    compared_metrics: metrics,
+    versions: andThen(list(o, "versions", "response"), (rows) => each(rows, (r, i) => parseRow(r, `versions[${i}]`))),
+    models: andThen(list(o, "models", "response"), (models) =>
+      ok(models.filter((m): m is string => typeof m === "string")),
+    ),
+    timeline: andThen(list(o, "timeline", "response"), (entries) =>
+      each(entries, (entry, i) => parseEntry(entry, `timeline[${i}]`)),
+    ),
     flag_threshold_pct: num(o, "flag_threshold_pct", "response"),
     min_sessions_for_trend: num(o, "min_sessions_for_trend", "response"),
     earlier_install_label: str(o, "earlier_install_label", "response"),
-  };
+  });
 }
 
 /** The running version, compared with the newest older version that has sessions. */

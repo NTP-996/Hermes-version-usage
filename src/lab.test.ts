@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { assert, describe, expect, it } from "vitest";
 
 import { jobLabel, parseLab, runningVersion } from "./lab";
+import type { LabState } from "./lab";
 
 function stats(runs: number, tokens: number | null, change: number | null = null) {
   return {
@@ -39,9 +40,16 @@ function payload(jobs: Record<string, unknown> = {}) {
   };
 }
 
+/** The state of a valid response; a test fails with the message if the response is not valid. */
+function labOf(raw: unknown): LabState {
+  const parsed = parseLab(raw);
+  assert(parsed.ok, parsed.ok ? "" : parsed.error);
+  return parsed.value;
+}
+
 describe("parseLab", () => {
   it("accepts the API response as-is", () => {
-    const lab = parseLab(payload({ "v0.23.5": job("v0.23.5", "running") }));
+    const lab = labOf(payload({ "v0.23.5": job("v0.23.5", "running") }));
 
     expect(lab.versions.map((v) => [v.version, v.job?.state ?? null])).toEqual([
       ["v0.23.4", null],
@@ -53,7 +61,10 @@ describe("parseLab", () => {
   });
 
   it("rejects a job in a state the panel does not know", () => {
-    expect(() => parseLab(payload({ "v0.23.4": job("v0.23.4", "exploded") }))).toThrow(/state/);
+    expect(parseLab(payload({ "v0.23.4": job("v0.23.4", "exploded") }))).toEqual({
+      ok: false,
+      error: "unexpected response: versions[0].job.state is not a known job state",
+    });
   });
 
   it("rejects comparison numbers that are not numbers", () => {
@@ -66,17 +77,20 @@ describe("parseLab", () => {
       })),
     };
 
-    expect(() => parseLab(broken)).toThrow(/runs/);
+    expect(parseLab(broken)).toEqual({
+      ok: false,
+      error: "unexpected response: comparisons[0].versions.v0.23.4.runs is not a number",
+    });
   });
 });
 
 describe("runningVersion", () => {
   it("names the version whose test run is going on", () => {
-    expect(runningVersion(parseLab(payload({ "v0.23.6": job("v0.23.6", "running") })))).toBe("v0.23.6");
+    expect(runningVersion(labOf(payload({ "v0.23.6": job("v0.23.6", "running") })))).toBe("v0.23.6");
   });
 
   it("is null when no run is going on", () => {
-    expect(runningVersion(parseLab(payload({ "v0.23.6": job("v0.23.6", "finished", 6) })))).toBeNull();
+    expect(runningVersion(labOf(payload({ "v0.23.6": job("v0.23.6", "finished", 6) })))).toBeNull();
   });
 });
 
