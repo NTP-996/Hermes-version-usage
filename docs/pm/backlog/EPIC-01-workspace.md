@@ -628,9 +628,9 @@ that "TypeScript, not JavaScript" holds for the whole repository.
 
 ### 01.4.2 ESLint with strict TypeScript and functional rules, and Prettier
 
-**Points** 3 · **Status** In progress (2026-12-10) · **Depends on** 01.3.5 (Done), Q-023 · **Traces to** D-009
-("Functional programming"); `docs/coding-standards.md`; R-066; plan:
-`docs/superpowers/plans/2026-12-10-01.4.2-eslint-prettier.md`
+**Points** 3 · **Status** Done (2026-12-11; `066eed8`, `3a468fb`, `8bf7da4`, `f892d33`) · **Depends on** 01.3.5
+(Done), Q-023 · **Traces to** D-009 ("Functional programming"); `docs/coding-standards.md`; R-066; R-076; R-078;
+D-038; plan: `docs/superpowers/plans/2026-12-10-01.4.2-eslint-prettier.md`
 
 As the owner, I want lint rules that check strict TypeScript and the functional style, and one formatter, so that
 the style is enforced by tools, not by memory.
@@ -646,9 +646,42 @@ the style is enforced by tools, not by memory.
 
 **First failing test:** `pnpm run lint` does not lint `src/` (after 01.3.5 it runs ruff only).
 
+**Evidence** (2026-12-10 and 2026-12-11; logs in the git-ignored `.local/gate-logs/2026-12-10/01.4.2/` and
+`.local/gate-logs/2026-12-11/01.4.2/`, the review in `.local/reviews/2026-12-11/01.4.2/`):
+
+- First failing test: `tests/test_lint_ts.py`, written first, failed with 5 failures and 23 errors while `lint` ran
+  ruff only; it passes since `066eed8`.
+- Criterion 1: `lint` runs `lint:py` (ruff), then `lint:ts`: ESLint 10.16.0 with typescript-eslint 8.75.0's
+  `strictTypeChecked` and, from eslint-plugin-functional 10.0.1 and the core, no classes, no `let`, no mutation of
+  parameters or data, no `throw`, read-only types and parameters, complexity at most 10, functions under 50 lines,
+  nesting at most 3, over every TypeScript file of `src/` and `scripts/` and `eslint.config.ts`; a warning fails it.
+  One planted breach per rule fails, in `src/` and in `scripts/`, and functions at each limit pass (`f892d33`).
+- Criterion 2: today's code broke the rules 90 times. The breaches that needed no change of behaviour were fixed;
+  the other 61 are listed in `eslint-suppressions.json`, owned by 01.4.3 (refined by R-077). ESLint fails on a breach
+  beyond a listed count and on a listed one that no longer occurs; tests keep the list from growing and from naming
+  a missing file, and an inline comment switches no rule off (`f892d33`).
+- Criterion 3: `format:check` runs ruff format, then Prettier 3.10.2 at a width of 120 over `src/`, `scripts/` and
+  `eslint.config.ts`; an unformatted file in `src/` or `scripts/` fails and is named, a statement of 120 characters
+  passes and one of 121 fails. Prettier changed 18 lines in five files; the bundle changed in line breaks only, and
+  minified with esbuild the bundles from before and after are byte for byte the same (`3a468fb`).
+- Criterion 4: a focused test fails lint as `it.only`, `test.only`, `describe.only`, `.only.each`, `it["only"]`,
+  ``it[`only`]`` and destructured, also inside `describe.skip` and in an `.mts` file; a key held in a variable, and
+  reflection, are not caught (R-078).
+- Downloads: ESLint, typescript-eslint, eslint-plugin-functional and Prettier at exact versions (the table
+  "Downloads", D-014); a pnpm override gives the plugin deepmerge-ts 8.0.2, past a high vulnerability of 7.x, and
+  `pnpm audit` finds no known vulnerability. Six lines of `pnpm-lock.yaml` that the pre-push scan flagged name the
+  public package `@keyv/serialize`, pushed under D-038.
+- Gates and CI: `pnpm run gate:push` passed (pytest 3,066 passed, 6 skipped; vitest 46 passed), and CI passed on
+  every pushed commit of the story, with every shell installed and both audits.
+- Mutation: of 16 mutants of the configuration after the review, 16 fail a test, among them
+  `functional/immutable-data` switched off with its listed entries gone, as 01.4.3 will leave the list.
+- Fresh review (Definition of Done, item 6), checked by a skeptic: 8 findings, 3 medium, all confirmed and all taken
+  up in `f892d33` (R-078): the template rule's options, the TypeScript extensions lint skipped, inline comments, the
+  list's growth and stale entries, three spellings of a focused test, the tests' hold on the limits, and a count.
+
 ### 01.4.3 Results as values instead of the error class in `src/`
 
-**Points** 3 · **Status** Ready after 01.4.2 · **Depends on** 01.4.2 · **Traces to** `docs/coding-standards.md`;
+**Points** 3 · **Status** Ready · **Depends on** 01.4.2 (Done) · **Traces to** `docs/coding-standards.md`;
 R-077
 
 As a developer, I want `ResponseError` and its `throw`s replaced by results returned as values, the one `let`

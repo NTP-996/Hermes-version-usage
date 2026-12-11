@@ -56,7 +56,7 @@ rules), with `ports.py` and `adapters/` for everything outside. In force.
 | Python: ruff (rules E, F, I, B, UP, SIM, RUF; line length 100) and mypy in strict mode | In force |
 | Python environment: uv | In force until 01.5.2 replaces it with Miniconda |
 | TypeScript: `tsc` strict with `noUncheckedIndexedAccess`; vitest; esbuild | In force |
-| TypeScript: ESLint (typescript-eslint's strict type-aware rules, `eslint-plugin-functional`, the size limits; warnings fail; a focused test fails) and Prettier (width 120) | In force (01.4.2) |
+| TypeScript: ESLint (typescript-eslint's strict type-aware rules, `eslint-plugin-functional`, the size limits; warnings fail; a focused test fails; an inline comment switches no rule off) and Prettier (width 120) | In force (01.4.2) |
 | Rust: pinned toolchain, rustfmt, clippy (pedantic; `unwrap` denied), `cargo test`, coverage, `cargo audit` | Target, 01.6.1 |
 | One script name per check, used by hooks, CI and documents alike | In force for the package scripts and the documents (01.3.5), and in CI, which calls the gate by its name and its own checks by their commands (01.7.1, R-070); hooks (01.3.3, 01.3.4) use the names when they come |
 | Husky: fast checks on commit, the full gate on push | Target, 01.3.3 and 01.3.4 |

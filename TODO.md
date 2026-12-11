@@ -9,16 +9,15 @@ up, and independent Ready work goes on meanwhile.
 
 ## Now
 
-01.4.2, ESLint with strict TypeScript and functional rules, and Prettier (in progress since 2026-12-10; plan:
-`docs/superpowers/plans/2026-12-10-01.4.2-eslint-prettier.md`; R-076 adds `scripts/build.ts` to its first
-criterion).
-01.4.1 is Done: the build script is TypeScript (`scripts/build.ts`, run by Node itself), a warning or an error fails
-the build, and the push gate's `no-js` check fails on any tracked JavaScript file; the fresh review's findings are
-taken up or recorded (R-074), and Q-032 was answered by D-037.
+01.4.3, results as values instead of the error class in `src/` (Ready; R-077 refined it: it empties and removes
+`eslint-suppressions.json`, 61 breaches in 8 files).
+01.4.2 is Done: `lint` checks the TypeScript with ESLint's strict type-aware rules, the functional rules and the
+size limits, and refuses a focused test; `format:check` checks it with Prettier; the fresh review's 8 findings are
+taken up (R-078).
 
 ## Next: EPIC-01, in order
 
-01.4.3 · 01.4.4 · 01.3.3 · 01.3.4 · 01.2.3 · 01.2.4 · 01.6.4 · 01.6.2 ·
+01.4.4 · 01.3.3 · 01.3.4 · 01.2.3 · 01.2.4 · 01.6.4 · 01.6.2 ·
 01.5.2 · 01.6.1 · 01.7.3 · 01.7.2 · 01.7.4 · 01.7.5
 
 **Read-only work that can run alongside, if the owner wants it:** 03.1.1 (finish the Compare design review) and

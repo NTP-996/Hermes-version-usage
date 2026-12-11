@@ -56,7 +56,7 @@ pnpm run no-js                          # no JavaScript file is tracked (D-026, 
 pnpm run lint                           # ruff check ., then ESLint on src/, scripts/ and eslint.config.ts
 pnpm run format:check                   # ruff format --check on hvm and tests/hvm_tests, then prettier --check
 pnpm run typecheck                      # mypy, then tsc
-pnpm run test                           # pytest (3,044 passed, 6 skipped: fish, elvish, pwsh not installed), vitest
+pnpm run test                           # pytest (3,066 passed, 6 skipped: fish, elvish, pwsh not installed), vitest
 pnpm run build                          # the esbuild bundle; a warning fails it
 ```
 
