@@ -2,11 +2,13 @@
 # Re-checks the commits that a target does not hold yet (story 01.7.1, R-064): the message of each commit made since
 # the commit-msg hook began passes scripts/commit-msg.sh, and each commit made since the privacy check began passes
 # scripts/privacy-check.sh, both read as the commit is stored. A check applies to every commit but those that its
-# first commit descends from (R-068). CI runs it from the root of the working tree, and so will the push hook
-# (01.3.4):
+# first commit descends from (R-068). CI runs it from the root of the working tree, and so does the push hook
+# (01.3.4, R-088):
 #   sh scripts/recheck-commits.sh [--messages-from <commit>] [--privacy-from <commit>] <base> [<head>]
-# It re-checks the commits of <base>..<head> (HEAD by default), oldest first, and names each check that refuses one.
-# It exits 1 when a check refuses a commit, and 2 when it cannot re-check every commit.
+#   sh scripts/recheck-commits.sh [--messages-from <commit>] [--privacy-from <commit>] --remote <remote> <head>
+# It re-checks the commits of <base>..<head> (HEAD by default), or those of <head> that no branch of <remote> holds as
+# this clone knows its branches, oldest first, and names each check that refuses one. It exits 1 when a check
+# refuses a commit, and 2 when it cannot re-check every commit.
 set -u
 LC_ALL=C # bytes, not characters: a line that is not UTF-8 is still read
 export LC_ALL
@@ -15,7 +17,7 @@ export GIT_NO_REPLACE_OBJECTS
 
 usage() {
   printf 'usage: sh scripts/recheck-commits.sh %s\n' \
-    "[--messages-from <commit>] [--privacy-from <commit>] <base> [<head>]" >&2
+    "[--messages-from <commit>] [--privacy-from <commit>] (<base> [<head>] | --remote <remote> <head>)" >&2
   exit 2
 }
 
@@ -26,6 +28,7 @@ say() {
 # The first commits of the commit-msg hook (01.3.1) and of the privacy check (01.3.2) in this repository.
 messages_from=412f143d7ee10e580b602143091f0bc613257500
 privacy_from=7b63af1b4cf21163f0b1f26368e696142023dbed
+remote=
 while [ "$#" -gt 0 ]; do
   case $1 in
     --messages-from)
@@ -38,14 +41,25 @@ while [ "$#" -gt 0 ]; do
       privacy_from=$2
       shift 2
       ;;
+    --remote)
+      [ "$#" -ge 2 ] && [ -n "$2" ] || usage
+      remote=$2
+      shift 2
+      ;;
     -*) usage ;;
     *) break ;;
   esac
 done
-[ "$#" -eq 1 ] || [ "$#" -eq 2 ] || usage
-range="$1..${2:-HEAD}"
-base=$(git rev-parse -q --verify "$1^{commit}") || usage
-head=$(git rev-parse -q --verify "${2:-HEAD}^{commit}") || usage
+if [ -n "$remote" ]; then
+  [ "$#" -eq 1 ] || usage
+  range="$1 not on $remote"
+  head=$(git rev-parse -q --verify "$1^{commit}") || usage
+else
+  [ "$#" -eq 1 ] || [ "$#" -eq 2 ] || usage
+  range="$1..${2:-HEAD}"
+  base=$(git rev-parse -q --verify "$1^{commit}") || usage
+  head=$(git rev-parse -q --verify "${2:-HEAD}^{commit}") || usage
+fi
 for start in "$messages_from" "$privacy_from"; do
   git rev-parse -q --verify "$start^{commit}" >/dev/null || {
     say "the commit $start is not in this clone: fetch the whole history (fetch-depth: 0)"
@@ -90,7 +104,12 @@ check() {
   return 1
 }
 
-commits=$(git rev-list --reverse "$base..$head") || exit 2
+# The commits to re-check: those of the range, or those of <head> that no branch of <remote> holds.
+if [ -n "$remote" ]; then
+  commits=$(git rev-list --reverse "$head" --not "--remotes=$remote") || exit 2
+else
+  commits=$(git rev-list --reverse "$base..$head") || exit 2
+fi
 total=0
 messages=0
 privacy=0

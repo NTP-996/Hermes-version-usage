@@ -199,6 +199,60 @@ def test_the_head_given_ends_the_range(repo: Path) -> None:
     assert f"re-checked 3 commits of main..{clean}:" in result.stdout
 
 
+def remote(repo: Path, tmp_path: Path) -> None:
+    """A bare remote, origin, that holds the branch checked out."""
+    assert git(repo, "init", "-q", "--bare", str(tmp_path / "origin.git")).returncode == 0
+    assert git(repo, "remote", "add", "origin", str(tmp_path / "origin.git")).returncode == 0
+    assert git(repo, "push", "-q", "origin", "HEAD").returncode == 0
+
+
+def test_with_a_remote_the_commits_that_none_of_its_branches_holds_are_rechecked(
+    repo: Path, tmp_path: Path
+) -> None:
+    # The push hook (01.3.4, R-088): the commits a push sends.
+    since = starts(repo)
+    remote(repo, tmp_path)
+    commit(repo, "feat(01.3.4): a clean change", "notes.md")
+    bad = commit(repo, "fix stuff")
+
+    result = recheck(repo, *since, "--remote", "origin", "HEAD")
+
+    assert result.returncode == 1
+    assert f"{short(repo, bad)} fix stuff: the message check refuses it" in result.stderr
+    assert result.stdout == (
+        f"re-checked 2 commits of HEAD not on origin: the message of 2 (from "
+        f"{short(repo, since[1])} on), the privacy of 2 (from {short(repo, since[3])} on); "
+        "1 refused\n"
+    )
+
+
+def test_with_a_remote_that_holds_every_commit_nothing_is_rechecked(
+    repo: Path, tmp_path: Path
+) -> None:
+    since = starts(repo)
+    remote(repo, tmp_path)
+
+    result = recheck(repo, *since, "--remote", "origin", "HEAD")
+
+    assert result.returncode == 0, result.stderr
+    assert result.stdout == "no commits of HEAD not on origin to re-check\n"
+
+
+def test_with_a_remote_that_this_clone_knows_no_branch_of_every_commit_counts(
+    repo: Path,
+) -> None:
+    # A push to a URL names no remote of this clone: every commit since the checks began counts.
+    since = starts(repo)
+    commit(repo, "feat(01.3.4): a clean change", "notes.md")
+
+    result = recheck(repo, *since, "--remote", "https://example.org/repo.git", "HEAD")
+
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.startswith(
+        "re-checked 4 commits of HEAD not on https://example.org/repo.git: the message of 3 "
+    )
+
+
 def test_a_check_that_cannot_run_stops_the_recheck(repo: Path, tmp_path: Path) -> None:
     scripts = tmp_path / "scripts"  # the re-check runs the checks beside it: here, two stand-ins
     scripts.mkdir()
@@ -245,8 +299,11 @@ def test_a_start_that_this_clone_lacks_stops_the_recheck(repo: Path) -> None:
         ["main", "no-such-commit"],
         ["main", "HEAD", "more"],
         ["--messages-from"],
+        ["--remote", "origin", "main", "HEAD"],
+        ["--remote", "origin"],
+        ["--remote"],
     ],
-    ids=["nothing", "base", "head", "three", "option"],
+    ids=["nothing", "base", "head", "three", "option", "remote-two", "remote-none", "remote"],
 )
 def test_a_wrong_call_is_a_usage_error(repo: Path, args: list[str]) -> None:
     result = (
