@@ -11,9 +11,6 @@ from pathlib import Path
 
 import pytest
 
-# It starts programs: the commit hook leaves it to the push gate (D-040).
-pytestmark = pytest.mark.slow
-
 REPO = Path(__file__).resolve().parents[1]
 CHECK = REPO / "scripts" / "commit-msg.sh"
 HOOK = REPO / ".husky" / "commit-msg"
@@ -89,6 +86,7 @@ def check(
     return git(repo, "-c", run_check, "check", str(message_file), locale=locale, extra=extra)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("kind", TYPES)
 def test_every_conventional_type_with_a_story_id_is_accepted(repo: Path, kind: str) -> None:
     result = check(repo, f"{kind}(01.3.1): change something\n")
@@ -96,6 +94,7 @@ def test_every_conventional_type_with_a_story_id_is_accepted(repo: Path, kind: s
     assert result.returncode == 0, result.stderr
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     "message",
     [
@@ -121,6 +120,7 @@ def test_a_conventional_commit_with_a_story_id_or_pm_is_accepted(repo: Path, mes
     assert result.returncode == 0, result.stderr
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("message", "reason"),
     [
@@ -162,6 +162,7 @@ def stage(repo: Path, *names: str) -> None:
     assert git(repo, "add", *names).returncode == 0
 
 
+@pytest.mark.slow
 def test_a_pm_commit_that_stages_anything_but_documents_is_refused_with_the_file(
     repo: Path,
 ) -> None:
@@ -174,6 +175,7 @@ def test_a_pm_commit_that_stages_anything_but_documents_is_refused_with_the_file
     assert result.stderr.splitlines()[-1].startswith("The rule: a commit message starts with")
 
 
+@pytest.mark.slow
 def test_a_pm_commit_of_documents_and_a_story_commit_of_code_are_accepted(repo: Path) -> None:
     stage(repo, "notes.md", "docs/pm/change-log.md")
     pm = check(repo, "docs(pm): record a call\n")
@@ -184,6 +186,7 @@ def test_a_pm_commit_of_documents_and_a_story_commit_of_code_are_accepted(repo: 
     assert story.returncode == 0, story.stderr
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("variable", ["GIT_LITERAL_PATHSPECS", "GIT_NOGLOB_PATHSPECS"])
 def test_the_pm_rule_holds_whatever_gits_pathspec_variables_say(repo: Path, variable: str) -> None:
     stage(repo, "notes.md")
@@ -196,6 +199,7 @@ def test_the_pm_rule_holds_whatever_gits_pathspec_variables_say(repo: Path, vari
     assert '"scripts/tool.sh" is not one' in code.stderr
 
 
+@pytest.mark.slow
 def test_a_pm_commit_that_renames_code_into_a_document_is_refused(repo: Path) -> None:
     stage(repo, "tool.sh")
     assert git(repo, "commit", "-q", "-m", "build(01.3.2): a tool").returncode == 0
@@ -222,6 +226,7 @@ def check_commit(repo: Path, commit_id: str) -> subprocess.CompletedProcess[str]
     return git(repo, "-c", run_check, "check", "--commit", commit_id)
 
 
+@pytest.mark.slow
 def test_a_stored_commit_is_checked_by_its_own_message(repo: Path) -> None:
     good = commit(repo, "feat(01.3.1): a stored change")
     bad = commit(repo, "fix stuff")
@@ -233,6 +238,7 @@ def test_a_stored_commit_is_checked_by_its_own_message(repo: Path) -> None:
     assert '"fix stuff" is not "type(scope): subject"' in refused.stderr
 
 
+@pytest.mark.slow
 def test_a_stored_merge_passes_only_when_the_commit_has_two_parents(repo: Path) -> None:
     commit(repo, "build(01.3.1): the first commit")
     git(repo, "checkout", "-q", "-b", "side")
@@ -250,6 +256,7 @@ def test_a_stored_merge_passes_only_when_the_commit_has_two_parents(repo: Path) 
     assert "reads as a merge, but the commit has fewer than two parents" in refused.stderr
 
 
+@pytest.mark.slow
 def test_a_stored_revert_passes_only_when_its_body_names_the_reverted_commit(repo: Path) -> None:
     commit(repo, "build(01.3.1): the first commit")
     commit(repo, "docs(01.3.1): a change", "notes.md")
@@ -264,6 +271,7 @@ def test_a_stored_revert_passes_only_when_its_body_names_the_reverted_commit(rep
     assert "reads as a revert, but its body names no commit of its history" in refused.stderr
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("named", ["made-up", "elsewhere"])
 def test_a_stored_revert_passes_only_when_the_commit_it_names_is_in_its_history(
     repo: Path, named: str
@@ -284,6 +292,7 @@ def test_a_stored_revert_passes_only_when_the_commit_it_names_is_in_its_history(
     assert "reads as a revert, but its body names no commit of its history" in refused.stderr
 
 
+@pytest.mark.slow
 def test_a_stored_revert_of_a_merge_passes(repo: Path) -> None:
     commit(repo, "build(01.3.1): the first commit")
     git(repo, "checkout", "-q", "-b", "side")
@@ -296,6 +305,7 @@ def test_a_stored_revert_of_a_merge_passes(repo: Path) -> None:
     assert check_commit(repo, revert).returncode == 0
 
 
+@pytest.mark.slow
 def test_a_stored_message_is_read_as_git_stored_it(repo: Path) -> None:
     message = "# fix stuff\n\nfeat(01.3.1): a valid line further down\n"
     made = git(repo, "commit", "-q", "--allow-empty", "--cleanup=verbatim", "-m", message)
@@ -307,6 +317,7 @@ def test_a_stored_message_is_read_as_git_stored_it(repo: Path) -> None:
     assert '"# fix stuff" is not "type(scope): subject"' in refused.stderr
 
 
+@pytest.mark.slow
 def test_a_stored_commit_is_read_as_stored_whatever_replaces_it_here(repo: Path) -> None:
     commit(repo, "build(01.3.1): the first commit")
     stored = commit(repo, "fix stuff")
@@ -320,6 +331,7 @@ def test_a_stored_commit_is_read_as_stored_whatever_replaces_it_here(repo: Path)
     assert '"fix stuff" is not "type(scope): subject"' in refused.stderr
 
 
+@pytest.mark.slow
 def test_a_stored_pm_commit_is_judged_by_its_own_files(repo: Path) -> None:
     code = commit(repo, "docs(pm): a call that brought a tool", "tool.sh")  # the root commit
     documents = commit(repo, "docs(pm): a call", "notes.md")
@@ -332,6 +344,7 @@ def test_a_stored_pm_commit_is_judged_by_its_own_files(repo: Path) -> None:
     assert check_commit(repo, documents).returncode == 0
 
 
+@pytest.mark.slow
 def test_a_stored_pm_merge_is_judged_by_the_files_it_brings(repo: Path) -> None:
     commit(repo, "build(01.3.1): the first commit")
     git(repo, "checkout", "-q", "-b", "side")
@@ -347,6 +360,7 @@ def test_a_stored_pm_merge_is_judged_by_the_files_it_brings(repo: Path) -> None:
     assert '"tool.sh" is not one' in refused.stderr
 
 
+@pytest.mark.slow
 def test_a_commit_that_does_not_exist_is_a_usage_error(repo: Path) -> None:
     result = check_commit(repo, "0" * 40)
 
@@ -354,6 +368,7 @@ def test_a_commit_that_does_not_exist_is_a_usage_error(repo: Path) -> None:
     assert result.stderr.startswith("usage: sh scripts/commit-msg.sh")
 
 
+@pytest.mark.slow
 def test_a_first_line_with_bytes_that_are_not_utf8_is_still_checked(repo: Path) -> None:
     # In a UTF-8 locale, grep takes such a file for binary and leaves the line out.
     message = b"fix stuff \xe9\n\nfeat(01.3.1): a valid line further down\n"
@@ -363,6 +378,7 @@ def test_a_first_line_with_bytes_that_are_not_utf8_is_still_checked(repo: Path) 
     assert 'is not "type(scope): subject"' in result.stderr
 
 
+@pytest.mark.slow
 def test_a_refusal_prints_no_control_characters(repo: Path) -> None:
     result = check(repo, "fix \x1b[2J stuff\n")
 
@@ -370,6 +386,7 @@ def test_a_refusal_prints_no_control_characters(repo: Path) -> None:
     assert "\x1b" not in result.stderr
 
 
+@pytest.mark.slow
 def test_the_check_without_a_message_file_is_refused() -> None:
     result = subprocess.run(
         ["sh", str(CHECK)], cwd=REPO, capture_output=True, text=True, check=False
@@ -397,6 +414,7 @@ def hooked(repo: Path, tmp_path: Path) -> Path:
     return repo
 
 
+@pytest.mark.slow
 def test_the_hook_refuses_fix_stuff_and_takes_a_story_commit(hooked: Path) -> None:
     refused = git(hooked, "commit", "--allow-empty", "-m", "fix stuff")
     message = f"feat(02.3.1): resolve pins\n\nPins resolve through extends.\n\n{TRAILERS}"
@@ -408,6 +426,7 @@ def test_the_hook_refuses_fix_stuff_and_takes_a_story_commit(hooked: Path) -> No
     assert git(hooked, "log", "-1", "--format=%B").stdout.strip() == message.strip()
 
 
+@pytest.mark.slow
 def test_the_hook_takes_gits_own_messages_for_a_merge_and_a_revert(hooked: Path) -> None:
     git(hooked, "checkout", "-q", "-b", "side")
     git(hooked, "commit", "-q", "--allow-empty", "-m", "feat(01.3.1): on the side")
@@ -426,6 +445,7 @@ def test_the_hook_takes_gits_own_messages_for_a_merge_and_a_revert(hooked: Path)
     assert git(hooked, "log", "-1", "--format=%s").stdout.startswith('Revert "')
 
 
+@pytest.mark.slow
 def test_the_hook_judges_a_pm_commit_by_the_files_it_takes(hooked: Path) -> None:
     stage(hooked, "tool.sh", "notes.md")
 
@@ -445,6 +465,7 @@ def test_pnpm_install_runs_husky_through_prepare() -> None:
     assert HOOK.read_text(encoding="utf-8") == 'sh scripts/commit-msg.sh "$1"\n'
 
 
+@pytest.mark.slow
 def test_husky_sets_the_hooks_path_and_writes_its_wrappers(repo: Path) -> None:
     assert HUSKY.exists(), "Husky comes with the dev dependencies: run pnpm install"
     env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
@@ -458,6 +479,7 @@ def test_husky_sets_the_hooks_path_and_writes_its_wrappers(repo: Path) -> None:
     assert (repo / ".husky" / "_" / "commit-msg").exists()
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("script", [CHECK, HOOK], ids=["check", "hook"])
 def test_the_check_and_the_hook_pass_shellcheck(script: Path) -> None:
     assert SHELLCHECK is not None, "shellcheck comes with the dev dependencies: run uv sync"

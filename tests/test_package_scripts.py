@@ -11,9 +11,6 @@ from pathlib import Path
 
 import pytest
 
-# It starts programs: the commit hook leaves it to the push gate (D-040).
-pytestmark = pytest.mark.slow
-
 REPO = Path(__file__).resolve().parents[1]
 SCRIPTS: dict[str, str] = json.loads((REPO / "package.json").read_text(encoding="utf-8"))["scripts"]
 GATE = REPO / "scripts" / "gate.sh"
@@ -67,6 +64,7 @@ it("a test that a focused one would hide", () => {
 """
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(("only", "status"), [(".only", 1), ("", 0)], ids=["focused", "unfocused"])
 def test_the_typescript_tests_refuse_a_test_left_focused(
     tmp_path: Path, only: str, status: int
@@ -172,6 +170,7 @@ def run_gate(env: dict[str, str], *args: str) -> subprocess.CompletedProcess[str
     )
 
 
+@pytest.mark.slow
 def test_the_gate_stops_at_the_first_failing_check_and_names_it(tmp_path: Path) -> None:
     env, ran = fake_pnpm(tmp_path, failing="typecheck")
 
@@ -182,6 +181,7 @@ def test_the_gate_stops_at_the_first_failing_check_and_names_it(tmp_path: Path) 
     assert [line[0] for line in ran_lines(ran)] == ["lint", "typecheck"]
 
 
+@pytest.mark.slow
 def test_the_gate_passes_when_every_check_passes(tmp_path: Path) -> None:
     env, ran = fake_pnpm(tmp_path, failing="none")
 
@@ -192,6 +192,7 @@ def test_the_gate_passes_when_every_check_passes(tmp_path: Path) -> None:
     assert [line[0] for line in ran_lines(ran)] == ["lint", "format:check"]
 
 
+@pytest.mark.slow
 def test_the_gate_turns_if_present_off_so_a_missing_check_cannot_pass(tmp_path: Path) -> None:
     env, ran = fake_pnpm(tmp_path, failing="none")
 
@@ -201,6 +202,7 @@ def test_the_gate_turns_if_present_off_so_a_missing_check_cannot_pass(tmp_path: 
     assert [line[1] for line in ran_lines(ran)] == ["false", "false"]
 
 
+@pytest.mark.slow
 def test_the_gate_leaves_hvm_require_all_shells_to_ci(tmp_path: Path) -> None:
     env, ran = fake_pnpm(tmp_path, failing="none")
 
@@ -209,6 +211,7 @@ def test_the_gate_leaves_hvm_require_all_shells_to_ci(tmp_path: Path) -> None:
     assert [line[2] for line in ran_lines(ran)] == ["unset", "unset"]
 
 
+@pytest.mark.slow
 def test_a_gate_without_checks_is_refused(tmp_path: Path) -> None:
     env, ran = fake_pnpm(tmp_path, failing="none")
 
@@ -219,6 +222,7 @@ def test_a_gate_without_checks_is_refused(tmp_path: Path) -> None:
     assert not ran.exists()
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("name", ["", "--help", "-r"])
 def test_a_check_name_that_is_empty_or_an_option_is_refused_before_anything_runs(
     tmp_path: Path, name: str
@@ -233,6 +237,7 @@ def test_a_check_name_that_is_empty_or_an_option_is_refused_before_anything_runs
     assert not ran.exists()
 
 
+@pytest.mark.slow
 def test_the_gate_script_passes_shellcheck() -> None:
     assert SHELLCHECK is not None, "shellcheck comes with the dev dependencies: run uv sync"
 

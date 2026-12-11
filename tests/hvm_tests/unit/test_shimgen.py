@@ -15,9 +15,6 @@ import pytest
 from hvm.core.errors import ExitCode, UsageError
 from hvm.core.shimgen import SHIM_MARKER, TOOLS, is_hvm_shim, render_shim, sh_quote
 
-# It starts programs: the commit hook leaves it to the push gate (D-040).
-pytestmark = pytest.mark.slow
-
 HVM_HOME = "/home/u/.hvm"
 LIVE_ROOT = "/home/u/.hermes/hermes-agent"
 
@@ -59,6 +56,7 @@ def test_sh_quote_wraps_the_value_in_single_quotes(value: str, quoted: str) -> N
     assert sh_quote(value) == quoted
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("value", ODD_VALUES)
 def test_sh_quote_reads_back_as_the_same_word_in_sh(value: str, tmp_path: Path) -> None:
     work = tmp_path / "work"

@@ -16,9 +16,6 @@ from pathlib import Path
 
 import pytest
 
-# It starts programs: the commit hook leaves it to the push gate (D-040).
-pytestmark = pytest.mark.slow
-
 REPO = Path(__file__).resolve().parents[1]
 SKIPS = REPO / "scripts" / "ci-skips.sh"
 LIST = REPO / "tests" / "expected-skips.txt"
@@ -69,6 +66,7 @@ def suite(tmp_path: Path) -> Path:
     return tmp_path
 
 
+@pytest.mark.slow
 def test_a_skip_that_the_list_lacks_fails_the_run_and_is_named(suite: Path) -> None:
     result = run(suite)
 
@@ -80,6 +78,7 @@ def test_a_skip_that_the_list_lacks_fails_the_run_and_is_named(suite: Path) -> N
     )
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     "colour",
     [{"FORCE_COLOR": "1"}, {"PY_COLORS": "1"}, {"PYTEST_ADDOPTS": "--color=yes"}],
@@ -95,6 +94,7 @@ def test_a_skip_that_the_list_lacks_fails_the_run_also_where_pytest_would_colour
     assert result.stderr.endswith("\ntests/test_suite.py: no fish here\n")
 
 
+@pytest.mark.slow
 def test_a_skip_on_the_list_passes(suite: Path) -> None:
     (suite / "tests" / "expected-skips.txt").write_text(
         "# file: reason, one per line\ntests/test_suite.py: no fish here\n", encoding="utf-8"
@@ -106,6 +106,7 @@ def test_a_skip_on_the_list_passes(suite: Path) -> None:
     assert "1 passed, 1 skipped" in result.stdout
 
 
+@pytest.mark.slow
 def test_a_suite_with_no_skip_passes(suite: Path) -> None:
     (suite / "tests" / "test_suite.py").write_text("def test_runs():\n    assert True\n")
 
@@ -115,6 +116,7 @@ def test_a_suite_with_no_skip_passes(suite: Path) -> None:
     assert "1 passed" in result.stdout
 
 
+@pytest.mark.slow
 def test_a_module_that_skips_itself_counts_too(suite: Path) -> None:
     module_skip = 'import pytest\n\npytest.skip("no shells here", allow_module_level=True)\n'
     (suite / "tests" / "test_module.py").write_text(module_skip, encoding="utf-8")
@@ -129,6 +131,7 @@ def test_a_module_that_skips_itself_counts_too(suite: Path) -> None:
     assert "no shells here" in result.stderr
 
 
+@pytest.mark.slow
 def test_a_skip_written_in_another_form_still_counts(suite: Path, tmp_path: Path) -> None:
     stand_in = tmp_path / "bin"  # a python that writes a skip as pytest does not, and passes
     stand_in.mkdir()
@@ -143,6 +146,7 @@ def test_a_skip_written_in_another_form_still_counts(suite: Path, tmp_path: Path
     assert result.stderr.endswith("\ntests/test_odd.py: in another form\n")
 
 
+@pytest.mark.slow
 def test_a_failing_test_fails_the_run_with_pytests_status(suite: Path) -> None:
     (suite / "tests" / "test_suite.py").write_text("def test_fails():\n    assert False\n")
 
@@ -152,6 +156,7 @@ def test_a_failing_test_fails_the_run_with_pytests_status(suite: Path) -> None:
     assert "1 failed" in result.stdout
 
 
+@pytest.mark.slow
 def test_the_arguments_go_to_pytest(suite: Path) -> None:
     result = run(suite, "-k", "runs")
 
@@ -159,6 +164,7 @@ def test_the_arguments_go_to_pytest(suite: Path) -> None:
     assert "1 passed, 1 deselected" in result.stdout
 
 
+@pytest.mark.slow
 def test_a_missing_list_stops_the_run(suite: Path) -> None:
     (suite / "tests" / "expected-skips.txt").unlink()
 
@@ -178,6 +184,7 @@ def test_this_repositorys_list_expects_no_skip() -> None:
     assert entries == []
 
 
+@pytest.mark.slow
 def test_the_skip_check_passes_shellcheck() -> None:
     assert SHELLCHECK is not None, "shellcheck comes with the dev dependencies: run uv sync"
     result = subprocess.run(

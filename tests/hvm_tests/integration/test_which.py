@@ -22,9 +22,6 @@ from hvm_tests.integration.test_drift_cli import (
     hvm_home,
 )
 
-# It starts programs: the commit hook leaves it to the push gate (D-040).
-pytestmark = pytest.mark.slow
-
 
 @pytest.fixture
 def live(isolated_home: Path) -> LiveHermes:
@@ -63,6 +60,7 @@ def isolated_install(home: Path, version: str) -> Path:
 # --- what runs ---------------------------------------------------------------------------------
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("tool", "launcher"),
     [
@@ -79,12 +77,14 @@ def test_which_shows_the_live_launcher_of_each_tool(
     assert (done.code, done.out, done.err) == (0, f"{live.checkout}/.hermes/bin/{launcher}\n", "")
 
 
+@pytest.mark.slow
 def test_which_without_a_tool_means_hermes(live: LiveHermes, hvm: Hvm, project: Path) -> None:
     done = hvm("which")
 
     assert (done.code, done.out) == (0, f"{live.launcher}\n")
 
 
+@pytest.mark.slow
 def test_which_follows_a_pin_that_names_the_live_version(
     live: LiveHermes, hvm: Hvm, project: Path
 ) -> None:
@@ -95,6 +95,7 @@ def test_which_follows_a_pin_that_names_the_live_version(
     assert (done.code, done.out, done.err) == (0, f"{live.launcher}\n", "")
 
 
+@pytest.mark.slow
 def test_which_reports_a_missing_pinned_version_as_the_shim_does(
     live: LiveHermes, hvm: Hvm, project: Path
 ) -> None:
@@ -109,6 +110,7 @@ def test_which_reports_a_missing_pinned_version_as_the_shim_does(
     )
 
 
+@pytest.mark.slow
 def test_which_shows_a_ready_isolated_install(
     live: LiveHermes, hvm: Hvm, project: Path, isolated_home: Path
 ) -> None:
@@ -120,6 +122,7 @@ def test_which_shows_a_ready_isolated_install(
     assert (done.code, done.out, done.err) == (0, f"{folder}/bin/hermes-agent\n", "")
 
 
+@pytest.mark.slow
 def test_which_reports_a_broken_pin_as_a_usage_error(
     live: LiveHermes, hvm: Hvm, project: Path
 ) -> None:
@@ -130,6 +133,7 @@ def test_which_reports_a_broken_pin_as_a_usage_error(
     assert (done.code, done.out, done.err) == (2, "", f"hvm: invalid pin {path}\n")
 
 
+@pytest.mark.slow
 def test_which_reads_the_pins_of_the_folder_as_the_shell_names_it(
     live: LiveHermes, hvm: Hvm, isolated_home: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -150,6 +154,7 @@ def test_which_reads_the_pins_of_the_folder_as_the_shell_names_it(
 # --- the environment and --hermes ---------------------------------------------------------------
 
 
+@pytest.mark.slow
 def test_which_honours_hvm_bypass_as_the_shim_does(
     live: LiveHermes, hvm: Hvm, project: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -161,6 +166,7 @@ def test_which_honours_hvm_bypass_as_the_shim_does(
     assert (done.code, done.out) == (0, f"{live.launcher}\n")
 
 
+@pytest.mark.slow
 def test_which_honours_hvm_hermes_version_as_the_shim_does(
     live: LiveHermes, hvm: Hvm, project: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -172,6 +178,7 @@ def test_which_honours_hvm_hermes_version_as_the_shim_does(
     assert done.err.startswith("hvm: Hermes v0.23.5 is pinned by override but is not installed")
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("version", ["live", "0.23.4", " hermes@v0.23.4 "])
 def test_which_hermes_asks_about_a_version_instead_of_the_pin(
     live: LiveHermes, hvm: Hvm, project: Path, version: str
@@ -183,6 +190,7 @@ def test_which_hermes_asks_about_a_version_instead_of_the_pin(
     assert (done.code, done.out, done.err) == (0, f"{live.launcher}\n", "")
 
 
+@pytest.mark.slow
 def test_which_hermes_reports_a_version_that_is_not_installed(
     live: LiveHermes, hvm: Hvm, project: Path
 ) -> None:
@@ -194,6 +202,7 @@ def test_which_hermes_reports_a_version_that_is_not_installed(
     )
 
 
+@pytest.mark.slow
 def test_which_hermes_refuses_an_invalid_version(live: LiveHermes, hvm: Hvm, project: Path) -> None:
     done = hvm("which", "--hermes", "a/b")
 
@@ -203,6 +212,7 @@ def test_which_hermes_refuses_an_invalid_version(live: LiveHermes, hvm: Hvm, pro
 # --- details -------------------------------------------------------------------------------------
 
 
+@pytest.mark.slow
 def test_which_json_describes_the_target_and_why(live: LiveHermes, hvm: Hvm, project: Path) -> None:
     path = pin(project, "0.23.4\n")
 
@@ -221,6 +231,7 @@ def test_which_json_describes_the_target_and_why(live: LiveHermes, hvm: Hvm, pro
     }
 
 
+@pytest.mark.slow
 def test_which_json_describes_an_isolated_install(
     live: LiveHermes, hvm: Hvm, project: Path, isolated_home: Path
 ) -> None:
@@ -240,6 +251,7 @@ def test_which_json_describes_an_isolated_install(
     }
 
 
+@pytest.mark.slow
 def test_which_verbose_adds_version_source_hermes_home_and_code(
     live: LiveHermes, hvm: Hvm, project: Path
 ) -> None:
@@ -256,6 +268,7 @@ def test_which_verbose_adds_version_source_hermes_home_and_code(
     )
 
 
+@pytest.mark.slow
 def test_which_shows_the_hermes_home_hermes_will_use(
     live: LiveHermes, hvm: Hvm, project: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -267,6 +280,7 @@ def test_which_shows_the_hermes_home_hermes_will_use(
     assert json.loads(done.out)["hermes_home"] == str(profile)
 
 
+@pytest.mark.slow
 def test_which_warns_when_the_launcher_cannot_run(
     live: LiveHermes, hvm: Hvm, project: Path
 ) -> None:
@@ -284,6 +298,7 @@ def test_which_warns_when_the_launcher_cannot_run(
 # --- which live install --------------------------------------------------------------------------
 
 
+@pytest.mark.slow
 def test_which_uses_the_live_install_that_setup_recorded(
     live: LiveHermes, hvm: Hvm, project: Path, isolated_home: Path, tmp_path: Path
 ) -> None:
@@ -315,6 +330,7 @@ def test_which_without_a_live_install_is_a_usage_error(
 # --- parity with the shim ------------------------------------------------------------------------
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("tool", "pin_text"),
     [

@@ -28,9 +28,6 @@ from hvm.config import (
 from hvm.core.errors import ExitCode, Refused, UsageError
 from hvm.core.shimgen import render_shim
 
-# It starts programs: the commit hook leaves it to the push gate (D-040).
-pytestmark = pytest.mark.slow
-
 PASSWD_HOME = Path(pwd.getpwuid(os.getuid()).pw_dir)
 
 
@@ -84,6 +81,7 @@ def test_the_layout_under_the_hvm_home() -> None:
     assert paths.pins_jsonl == Path("/h/.hvm/state/pins.jsonl")
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     "hvm_home_var",
     [

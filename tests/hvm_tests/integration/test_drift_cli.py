@@ -21,9 +21,6 @@ import pytest
 
 from hvm.cli.main import main
 
-# It starts programs: the commit hook leaves it to the push gate (D-040).
-pytestmark = pytest.mark.slow
-
 GIT_IDENTITY = (
     "-c",
     "user.name=hvm tests",
@@ -184,6 +181,7 @@ def hvm(capsys: pytest.CaptureFixture[str]) -> Hvm:
 # --- the record -------------------------------------------------------------------------------
 
 
+@pytest.mark.slow
 def test_the_first_command_records_the_live_install_without_a_warning(
     live: LiveHermes, hvm: Hvm, isolated_home: Path
 ) -> None:
@@ -199,6 +197,7 @@ def test_the_first_command_records_the_live_install_without_a_warning(
     assert before <= seen_at <= time.time()
 
 
+@pytest.mark.slow
 def test_a_live_install_that_moved_is_reported_once(
     live: LiveHermes, hvm: Hvm, isolated_home: Path
 ) -> None:
@@ -213,6 +212,7 @@ def test_a_live_install_that_moved_is_reported_once(
     assert (record["head"], record["version"]) == (head, "v0.23.5")
 
 
+@pytest.mark.slow
 def test_a_move_to_a_commit_that_is_not_a_release_names_the_commits(
     live: LiveHermes, hvm: Hvm
 ) -> None:
@@ -231,6 +231,7 @@ def test_a_move_to_a_commit_that_is_not_a_release_names_the_commits(
     )
 
 
+@pytest.mark.slow
 def test_two_commits_with_the_same_release_are_told_apart_by_their_commits(
     live: LiveHermes, hvm: Hvm
 ) -> None:
@@ -247,6 +248,7 @@ def test_two_commits_with_the_same_release_are_told_apart_by_their_commits(
     )
 
 
+@pytest.mark.slow
 def test_a_release_found_later_for_the_same_commit_is_recorded_without_a_warning(
     live: LiveHermes, hvm: Hvm, isolated_home: Path
 ) -> None:
@@ -261,6 +263,7 @@ def test_a_release_found_later_for_the_same_commit_is_recorded_without_a_warning
     assert (record["head"], record["version"]) == (head, "v0.23.5")
 
 
+@pytest.mark.slow
 def test_a_damaged_record_counts_as_no_record(
     live: LiveHermes, hvm: Hvm, isolated_home: Path
 ) -> None:
@@ -274,6 +277,7 @@ def test_a_damaged_record_counts_as_no_record(
     assert read_record(isolated_home)["head"] == live.head
 
 
+@pytest.mark.slow
 @AS_OWNER
 def test_a_record_that_cannot_be_written_is_a_warning_not_a_failure(
     live: LiveHermes, hvm: Hvm, isolated_home: Path
@@ -296,6 +300,7 @@ def test_a_record_that_cannot_be_written_is_a_warning_not_a_failure(
 # --- which commands look -----------------------------------------------------------------------
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     "argv",
     [
@@ -330,6 +335,7 @@ def test_commands_that_look_at_the_live_install_report_a_move(
     assert read_record(isolated_home)["version"] == "v0.23.5"
 
 
+@pytest.mark.slow
 def test_setup_records_the_live_install_so_the_next_command_reports_a_move(
     live: LiveHermes, hvm: Hvm, isolated_home: Path
 ) -> None:
@@ -345,12 +351,14 @@ def test_setup_records_the_live_install_so_the_next_command_reports_a_move(
     assert done.err == "hvm: warning: the live Hermes moved from v0.23.4 to v0.23.5 outside hvm\n"
 
 
+@pytest.mark.slow
 def test_a_setup_dry_run_records_nothing(hvm: Hvm, live: LiveHermes, isolated_home: Path) -> None:
     assert hvm("setup", "--shell", "fish", "--dry-run").code == 0
 
     assert not (hvm_home(isolated_home) / "state").exists()
 
 
+@pytest.mark.slow
 def test_doctor_reports_a_move_once_as_its_drift_finding_and_records_it(
     live: LiveHermes, hvm: Hvm, isolated_home: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -13,9 +13,6 @@ from pathlib import Path
 
 import pytest
 
-# It starts programs: the commit hook leaves it to the push gate (D-040).
-pytestmark = pytest.mark.slow
-
 REPO = Path(__file__).resolve().parents[1]
 WORKFLOW = REPO / ".github" / "workflows" / "ci.yml"
 README = REPO / "README.md"
@@ -250,6 +247,7 @@ def message(annotation: str) -> str:
     return data.replace("%0D", "\r").replace("%0A", "\n").replace("%25", "%")
 
 
+@pytest.mark.slow
 def test_the_annotation_keeps_the_end_of_a_long_log_in_what_github_keeps() -> None:
     """GitHub keeps the first 4,096 characters of an annotation, and the end of the log is where
     pytest names what failed (R-067): the annotation starts at a whole line, ends with the log."""
@@ -262,6 +260,7 @@ def test_the_annotation_keeps_the_end_of_a_long_log_in_what_github_keeps() -> No
     assert shown.split("\n")[0] in lines
 
 
+@pytest.mark.slow
 def test_the_annotation_keeps_the_end_of_a_line_too_long_for_it() -> None:
     shown = message(annotate("a short line\n" + "y" * 5000 + "the end\n"))
 
@@ -269,6 +268,7 @@ def test_the_annotation_keeps_the_end_of_a_line_too_long_for_it() -> None:
     assert shown.endswith("ythe end\n")
 
 
+@pytest.mark.slow
 def test_the_annotation_escapes_percent_signs_and_carriage_returns() -> None:
     assert annotate("50% done\r\nfailed\n") == "::error title=gate::50%25 done%0D%0Afailed%0A\n"
 

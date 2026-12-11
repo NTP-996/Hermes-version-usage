@@ -1,6 +1,5 @@
-"""The slow marker (D-040, story 01.3.3): a test that starts a program is marked slow, and only a
-file whose tests start programs is. The commit hook leaves the tests marked slow to the push gate,
-which runs every test.
+"""The slow marker (D-040, story 01.3.3): a test that starts a program is marked slow, and only such
+a test is. The commit hook leaves the tests marked slow to the push gate, which runs every test.
 
 `tests/conftest.py` checks both while the tests run. These tests run pytest on a throwaway project
 that holds a copy of it.
@@ -17,25 +16,27 @@ from pathlib import Path
 
 import pytest
 
-# It starts programs: the commit hook leaves it to the push gate (D-040).
-pytestmark = pytest.mark.slow
-
 REPO = Path(__file__).resolve().parents[1]
 PROJECT = '[tool.pytest.ini_options]\ntestpaths = ["tests"]\nmarkers = ["slow: starts programs"]\n'
-MARK = "import pytest\n\npytestmark = pytest.mark.slow\n"
-START = '    subprocess.run(["true"], check=True)\n'
-STARTS = "import subprocess\n\n\ndef test_starts() -> None:\n" + START
-STARTS_MARKED = "import subprocess\n\n" + MARK + "\n\ndef test_starts() -> None:\n" + START
-PURE = "def test_pure() -> None:\n    assert sum([1, 1]) == 2\n"
-PURE_MARKED = MARK + "\n\n" + PURE
+SLOW = "@pytest.mark.slow"
+START = '    subprocess.run(["true"], check=True)'
+STARTS = ("def test_starts() -> None:", START)
+PURE = ("def test_pure() -> None:", "    assert sum([1, 1]) == 2")
 UNMARKED = (
-    "the test starts a program (true): mark its file slow with `pytestmark = pytest.mark.slow`, "
-    "which the commit hook leaves to the push gate (D-040)"
+    "the test starts a program ({}), or uses a fixture of its class or module that does: "
+    "mark it slow with `@pytest.mark.slow`, which the commit hook leaves to the push gate (D-040)"
 )
-IDLE = (
-    "tests/test_pure.py is marked slow, but none of its tests starts a program: "
-    "remove its marker (D-040)"
-)
+IDLE = "{} is marked slow, but starts no program: mark only the tests that start one (D-040)"
+
+
+def source(*lines: str) -> str:
+    """A test file of these lines, after the imports that every throwaway test file has.
+
+    Each decorator is a line of its own: a newline written right before one reads as an e-mail
+    address to the privacy check of this file's commit.
+    """
+    imports = ["import multiprocessing", "import os", "import subprocess", "", "import pytest"]
+    return "\n".join([*imports, "", "", *lines, ""])
 
 
 def project(root: Path, files: dict[str, str]) -> Path:
@@ -48,15 +49,18 @@ def project(root: Path, files: dict[str, str]) -> Path:
     return root
 
 
-def run_pytest(root: Path, *arguments: str) -> subprocess.CompletedProcess[str]:
+def run_pytest(
+    root: Path, *arguments: str, cache: bool = False, variables: dict[str, str] | None = None
+) -> subprocess.CompletedProcess[str]:
     """pytest on the throwaway project, without the variables this run of pytest sets."""
     environment = {
         name: value for name, value in os.environ.items() if not name.startswith("PYTEST_")
     }
+    options = [] if cache else ["-p", "no:cacheprovider"]
     return subprocess.run(
-        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *arguments],
+        [sys.executable, "-m", "pytest", "-q", *options, *arguments],
         cwd=root,
-        env=environment,
+        env=environment | (variables or {}),
         capture_output=True,
         text=True,
         check=False,
@@ -64,104 +68,205 @@ def run_pytest(root: Path, *arguments: str) -> subprocess.CompletedProcess[str]:
     )
 
 
+@pytest.mark.slow
 def test_a_test_that_starts_a_program_must_be_marked_slow(tmp_path: Path) -> None:
-    result = run_pytest(project(tmp_path, {"tests/test_starts.py": STARTS}))
+    result = run_pytest(project(tmp_path, {"tests/test_starts.py": source(*STARTS)}))
 
     assert result.returncode == 1, result.stdout + result.stderr
-    assert "FAILED tests/test_starts.py::test_starts" in result.stdout
-    assert UNMARKED in result.stdout
+    assert "ERROR tests/test_starts.py::test_starts" in result.stdout
+    assert UNMARKED.format("true") in result.stdout
 
 
+@pytest.mark.slow
 def test_a_test_marked_slow_may_start_a_program(tmp_path: Path) -> None:
-    result = run_pytest(project(tmp_path, {"tests/test_starts.py": STARTS_MARKED}))
+    result = run_pytest(project(tmp_path, {"tests/test_starts.py": source(SLOW, *STARTS)}))
 
     assert result.returncode == 0, result.stdout + result.stderr
     assert "1 passed" in result.stdout
 
 
-def test_a_test_that_starts_no_program_needs_no_marker(tmp_path: Path) -> None:
-    result = run_pytest(project(tmp_path, {"tests/test_pure.py": PURE}))
+@pytest.mark.slow
+def test_only_the_tests_that_start_a_program_are_marked(tmp_path: Path) -> None:
+    root = project(tmp_path, {"tests/test_both.py": source(SLOW, *STARTS, "", "", *PURE)})
 
-    assert result.returncode == 0, result.stdout + result.stderr
-    assert "1 passed" in result.stdout
+    every = run_pytest(root)
+    fast = run_pytest(root, "-m", "not slow")
+
+    assert every.returncode == 0, every.stdout + every.stderr
+    assert "2 passed" in every.stdout
+    assert fast.returncode == 0, fast.stdout + fast.stderr
+    assert "1 passed, 1 deselected" in fast.stdout
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
-    "start",
+    ("start", "program"),
     [
-        'subprocess.Popen(["true"]).wait()',
-        'subprocess.check_output(["true"])',
-        'os.system("true")',
-        'os.waitpid(os.posix_spawnp("true", ["true"], os.environ), 0)',
+        ('subprocess.Popen(["true"]).wait()', "true"),
+        ('subprocess.check_output(["true"])', "true"),
+        ('os.system("true")', "true"),
+        ('os.waitpid(os.posix_spawnp("true", ["true"], os.environ), 0)', "true"),
+        ("os.waitpid(pid, 0) if (pid := os.fork()) else os._exit(0)", "os.fork"),
+        *(
+            (
+                f'process = multiprocessing.get_context("{method}").Process(target=print); '
+                "process.start(); process.join()",
+                Path(sys.executable).name,
+            )
+            for method in ("spawn", "forkserver")
+        ),
     ],
-    ids=["Popen", "check_output", "system", "posix_spawnp"],
+    ids=["Popen", "check_output", "system", "posix_spawnp", "fork", "spawn", "forkserver"],
 )
-def test_every_way_to_start_a_program_counts(tmp_path: Path, start: str) -> None:
-    test = f"import os\nimport subprocess\n\n\ndef test_starts() -> None:\n    {start}\n"
+def test_every_way_to_start_a_program_counts(tmp_path: Path, start: str, program: str) -> None:
+    test = source("def test_starts() -> None:", f"    {start}")
 
     result = run_pytest(project(tmp_path, {"tests/test_starts.py": test}))
 
     assert result.returncode == 1, result.stdout + result.stderr
-    assert UNMARKED in result.stdout
+    assert UNMARKED.format(program) in result.stdout
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("scope", ["function", "class", "module"])
 def test_a_fixture_of_the_test_its_class_or_its_module_counts_for_it(
     tmp_path: Path, scope: str
 ) -> None:
-    test = (
-        "import subprocess\n\nimport pytest\n\n\n"
-        f'@pytest.fixture(scope="{scope}")\n'
-        "def started() -> None:\n" + START + "\n\n"
-        "def test_uses(started: None) -> None:\n    assert started is None\n"
+    test = source(
+        f'@pytest.fixture(scope="{scope}")',
+        "def started() -> None:",
+        START,
+        "",
+        "",
+        "def test_uses(started: None) -> None:",
+        "    assert started is None",
     )
 
     result = run_pytest(project(tmp_path, {"tests/test_starts.py": test}))
 
     assert result.returncode == 1, result.stdout + result.stderr
-    assert "FAILED tests/test_starts.py::test_uses" in result.stdout
-    assert UNMARKED in result.stdout
+    assert "ERROR tests/test_starts.py::test_uses" in result.stdout
+    assert UNMARKED.format("true") in result.stdout
 
 
-def test_shared_fixtures_and_teardowns_count_for_no_test(tmp_path: Path) -> None:
-    test = (
-        "import subprocess\nfrom collections.abc import Iterator\n\nimport pytest\n\n\n"
-        '@pytest.fixture(scope="session")\n'
-        "def shared() -> None:\n" + START + "\n\n"
-        "@pytest.fixture\n"
-        "def cleaned() -> Iterator[None]:\n    yield\n" + START + "\n\n"
-        "def test_uses(shared: None, cleaned: None) -> None:\n    assert shared is None\n"
+@pytest.mark.slow
+def test_a_fixture_of_the_module_counts_for_every_test_that_uses_it(tmp_path: Path) -> None:
+    # The first test sets the fixture up; the second gets it ready-made, and alone, as in the
+    # commit hook, it would set it up itself.
+    test = source(
+        '@pytest.fixture(scope="module")',
+        "def started() -> None:",
+        START,
+        "",
+        "",
+        SLOW,
+        "def test_first(started: None) -> None:",
+        "    assert started is None",
+        "",
+        "",
+        "def test_second(started: None) -> None:",
+        "    assert started is None",
     )
 
-    result = run_pytest(project(tmp_path, {"tests/test_shared.py": test}))
+    result = run_pytest(project(tmp_path, {"tests/test_starts.py": test}))
+
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert "ERROR tests/test_starts.py::test_second" in result.stdout
+    assert "test_first -" not in result.stdout
+    assert UNMARKED.format("true") in result.stdout
+
+
+@pytest.mark.slow
+def test_shared_fixtures_and_teardowns_count_for_no_test(tmp_path: Path) -> None:
+    test = source(
+        '@pytest.fixture(scope="session")',
+        "def shared() -> None:",
+        START,
+        "",
+        "",
+        "@pytest.fixture",
+        "def cleaned() -> Iterator[None]:",
+        "    yield",
+        START,
+        "",
+        "",
+        "def test_uses(shared: None, cleaned: None) -> None:",
+        "    assert shared is None",
+    )
+
+    result = run_pytest(
+        project(tmp_path, {"tests/test_shared.py": "from typing import Iterator\n" + test})
+    )
 
     assert result.returncode == 0, result.stdout + result.stderr
     assert "1 passed" in result.stdout
 
 
-def test_a_run_of_every_test_refuses_a_file_marked_slow_that_starts_no_program(
-    tmp_path: Path,
+@pytest.mark.slow
+@pytest.mark.parametrize(
+    ("decorators", "after"),
+    [
+        ((), ()),
+        ((), ("    assert sum([1, 1]) == 3",)),
+        ((), ('    pytest.skip("skipped once it started")',)),
+        (('@pytest.mark.xfail(strict=True, reason="passes")',), ()),
+        (('@pytest.mark.xfail(reason="fails")',), ("    assert sum([1, 1]) == 3",)),
+    ],
+    ids=["passes", "fails", "skips", "xfail-strict-passes", "xfail-fails"],
+)
+def test_whatever_its_outcome_a_test_that_starts_a_program_must_be_marked(
+    tmp_path: Path, decorators: tuple[str, ...], after: tuple[str, ...]
 ) -> None:
-    root = project(
-        tmp_path, {"tests/test_pure.py": PURE_MARKED, "tests/test_starts.py": STARTS_MARKED}
-    )
+    test = source(*decorators, *STARTS, *after)
 
-    result = run_pytest(root)
+    result = run_pytest(project(tmp_path, {"tests/test_starts.py": test}))
 
     assert result.returncode == 1, result.stdout + result.stderr
-    assert IDLE in result.stdout
-    assert "test_starts.py is marked slow" not in result.stdout
+    assert UNMARKED.format("true") in result.stdout
 
 
+@pytest.mark.slow
+@pytest.mark.parametrize(
+    ("lines", "pure"),
+    [
+        ((SLOW, *STARTS, "", "", SLOW, *PURE), "tests/test_both.py::test_pure"),
+        (
+            (
+                SLOW,
+                "class TestBoth:",
+                "    def test_starts(self) -> None:",
+                "    " + START,
+                "",
+                "    def test_pure(self) -> None:",
+                "        assert sum([1, 1]) == 2",
+            ),
+            "tests/test_both.py::TestBoth::test_pure",
+        ),
+        (
+            ("pytestmark = pytest.mark.slow", "", "", *STARTS, "", "", *PURE),
+            "tests/test_both.py::test_pure",
+        ),
+    ],
+    ids=["test", "class", "file"],
+)
+def test_a_run_of_every_test_refuses_a_test_marked_slow_that_starts_no_program(
+    tmp_path: Path, lines: tuple[str, ...], pure: str
+) -> None:
+    result = run_pytest(project(tmp_path, {"tests/test_both.py": source(*lines)}))
+
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert IDLE.format(pure) in result.stdout
+    assert "test_starts is marked slow" not in result.stdout
+
+
+@pytest.mark.slow
 @pytest.mark.parametrize(
     "arguments",
-    [["tests/test_pure.py"], ["-k", "pure"], ["--deselect", "tests/test_starts.py::test_starts"]],
+    [["tests/test_both.py"], ["-k", "pure"], ["--deselect", "tests/test_both.py::test_starts"]],
     ids=["path", "keyword", "deselect"],
 )
 def test_a_run_of_some_tests_leaves_the_markers_alone(tmp_path: Path, arguments: list[str]) -> None:
-    root = project(
-        tmp_path, {"tests/test_pure.py": PURE_MARKED, "tests/test_starts.py": STARTS_MARKED}
-    )
+    root = project(tmp_path, {"tests/test_both.py": source(SLOW, *STARTS, "", "", SLOW, *PURE)})
 
     result = run_pytest(root, *arguments)
 
@@ -169,22 +274,39 @@ def test_a_run_of_some_tests_leaves_the_markers_alone(tmp_path: Path, arguments:
     assert "is marked slow" not in result.stdout
 
 
-def test_a_file_whose_tests_did_not_all_run_to_their_end_is_not_judged(tmp_path: Path) -> None:
-    # Joined from lines: a newline written right before the decorator reads as an e-mail address.
-    skipped = "\n".join(
-        [
-            "",
-            "",
-            '@pytest.mark.skip(reason="no such tool here")',
-            "def test_skipped() -> None:",
-            START,
-        ]
+@pytest.mark.slow
+def test_a_rerun_of_the_last_failures_leaves_the_markers_alone(tmp_path: Path) -> None:
+    # --lf collects only the tests that failed, without saying it leaves the others out.
+    test = source(
+        SLOW,
+        '@pytest.mark.parametrize("start", [True, False])',
+        "def test_once(start: bool) -> None:",
+        "    if start:",
+        "    " + START,
+        '    assert start or "FAIL" not in os.environ',
     )
-    root = project(
-        tmp_path, {"tests/test_pure.py": "import subprocess\n\n" + PURE_MARKED + skipped}
+    root = project(tmp_path, {"tests/test_once.py": test})
+
+    first = run_pytest(root, cache=True, variables={"FAIL": "1"})
+    again = run_pytest(root, "--lf", cache=True)
+
+    assert first.returncode == 1, first.stdout + first.stderr
+    assert again.returncode == 0, again.stdout + again.stderr
+    assert "1 passed" in again.stdout
+    assert "is marked slow" not in again.stdout
+
+
+@pytest.mark.slow
+def test_a_test_whose_items_did_not_all_run_to_their_end_is_not_judged(tmp_path: Path) -> None:
+    test = source(
+        SLOW,
+        '@pytest.mark.parametrize("start", [pytest.param(True, marks=pytest.mark.skip), False])',
+        "def test_maybe(start: bool) -> None:",
+        "    if start:",
+        "    " + START,
     )
 
-    result = run_pytest(root)
+    result = run_pytest(project(tmp_path, {"tests/test_maybe.py": test}))
 
     assert result.returncode == 0, result.stdout + result.stderr
     assert "1 passed, 1 skipped" in result.stdout

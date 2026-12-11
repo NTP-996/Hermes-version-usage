@@ -18,9 +18,6 @@ from pathlib import Path
 
 import pytest
 
-# It starts programs: the commit hook leaves it to the push gate (D-040).
-pytestmark = pytest.mark.slow
-
 REPO = Path(__file__).resolve().parents[1]
 PACKAGE = json.loads((REPO / "package.json").read_text(encoding="utf-8"))
 SCRIPTS: dict[str, str] = PACKAGE["scripts"]
@@ -110,6 +107,7 @@ def today(tmp_path_factory: pytest.TempPathFactory) -> Path:
     return make_copy(tmp_path_factory.mktemp("today") / "copy")
 
 
+@pytest.mark.slow
 def test_todays_typescript_meets_the_floor_and_the_report_names_its_figures(today: Path) -> None:
     result = coverage(today)
 
@@ -118,6 +116,7 @@ def test_todays_typescript_meets_the_floor_and_the_report_names_its_figures(toda
     assert "All files" in result.stdout
 
 
+@pytest.mark.slow
 def test_every_typescript_file_of_src_but_the_tests_is_counted(today: Path) -> None:
     counted = {
         Path(name).relative_to(today).as_posix() for name in summary(today) if name != "total"
@@ -126,6 +125,7 @@ def test_every_typescript_file_of_src_but_the_tests_is_counted(today: Path) -> N
     assert counted == sources(today)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("suffix", [".ts", ".mts", ".cts", ".d.ts"])
 def test_a_source_file_that_no_test_loads_lowers_the_figure(
     today: Path, tmp_path: Path, suffix: str
@@ -139,6 +139,7 @@ def test_a_source_file_that_no_test_loads_lowers_the_figure(
     assert all(after[measure] < before[measure] for measure in MEASURES), (before, after)
 
 
+@pytest.mark.slow
 def test_coverage_under_the_floor_fails_and_says_so(tmp_path: Path) -> None:
     copy = make_copy(tmp_path / "copy")
     (copy / "src" / "untested.ts").write_text(untested(400), encoding="utf-8")
@@ -152,6 +153,7 @@ def test_coverage_under_the_floor_fails_and_says_so(tmp_path: Path) -> None:
     assert "does not meet global threshold (80%)" in output
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("folder", ["stray", ".claude/worktrees/w/src", "dashboard/dist"])
 def test_a_test_outside_src_is_not_collected(tmp_path: Path, folder: str) -> None:
     copy = make_copy(tmp_path / "copy")

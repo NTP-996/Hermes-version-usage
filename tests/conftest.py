@@ -1,16 +1,19 @@
 """Shared by every test (D-040, story 01.3.3): a test that starts a program is marked slow, and only
-a file whose tests start programs is. The commit hook runs the tests related to a commit but those
-marked slow; the push gate and CI run every test. This file checks the marker while tests run:
+such a test is. The commit hook runs the tests related to a commit but those marked slow; the push
+gate and CI run every test. This file checks the marker while the tests run:
 
-- a test that starts a program fails unless it is marked slow, as a file marks all its tests with
-  `pytestmark = pytest.mark.slow`;
-- a run of the whole suite fails when a file is marked slow, each of its tests ran to its end, and
-  none of them started a program.
+- a test that starts a program fails, whatever its outcome, unless it is marked slow: by
+  `@pytest.mark.slow` on the test or its class, or by `pytestmark = pytest.mark.slow` on its file
+  when every test of the file starts one (R-087);
+- a run of the whole suite fails on a test marked slow whose items all ran to their end, none of
+  them starting a program.
 
-A test starts a program when its body, or a fixture of the test, its class or its module, starts
-one: Python audits each start, by subprocess, os.system, os.posix_spawn, the os.spawn and os.exec
-functions, or a fork. What a fixture of the whole session or of a package starts, which tests of
-many files share, counts for no test, and neither does what a teardown starts.
+A test starts a program when its setup or body starts one, or when it uses a fixture of its class
+or module that did, whichever test set it up. Python audits each start: by subprocess, by
+multiprocessing, by os.system, os.posix_spawn, the os.spawn and os.exec functions, or a fork. What
+a fixture of the whole session or of a package starts, which tests of many files share, counts for
+no test; so does what a teardown starts, or a module when it is imported. A thread that outlives
+its test is blamed on the test that runs when it starts a program.
 """
 
 from __future__ import annotations
@@ -23,9 +26,11 @@ import pytest
 
 MARKER = "slow"
 # The audit events that start a program, and which of their arguments names it: the arguments of
-# subprocess, a command line or a path. A fork names none.
+# subprocess or of multiprocessing's spawn and forkserver, a command line, or a path. A fork names
+# none.
 STARTS: dict[str, int | None] = {
     "subprocess.Popen": 1,
+    "_posixsubprocess.fork_exec": 0,
     "os.system": 0,
     "os.posix_spawn": 0,
     "os.spawn": 1,
@@ -34,11 +39,12 @@ STARTS: dict[str, int | None] = {
     "os.forkpty": None,
 }
 SHARED = frozenset({"session", "package"})  # the scopes of fixtures that many files' tests share
+KEPT = frozenset({"class", "module"})  # the scopes of fixtures that several tests of a file share
 UNMARKED = (
-    "the test starts a program ({}): mark its file slow with `pytestmark = pytest.mark.slow`, "
-    "which the commit hook leaves to the push gate (D-040)"
+    "the test starts a program ({}), or uses a fixture of its class or module that does: "
+    "mark it slow with `@pytest.mark.slow`, which the commit hook leaves to the push gate (D-040)"
 )
-IDLE = "{} is marked slow, but none of its tests starts a program: remove its marker (D-040)"
+IDLE = "{} is marked slow, but starts no program: mark only the tests that start one (D-040)"
 
 
 @dataclass
@@ -46,8 +52,12 @@ class Watch:
     """What the tests of a run start. The hooks below record into it while the tests run."""
 
     test: str | None = None  # the test whose setup or body runs now, if any
-    whole: bool = True  # the run chose every test: no paths given, and none deselected
+    fixture: tuple[str, str] | None = None  # a class or module fixture being set up: (node, name)
+    whole: bool = True  # the run chose every test: no paths, none deselected, no --lf
     started: dict[str, list[object]] = field(default_factory=dict)  # by test: what each start named
+    kept: dict[tuple[str, str], list[object]] = field(
+        default_factory=dict
+    )  # by class or module fixture
     finished: set[str] = field(default_factory=set)  # the tests whose body ran to its end
 
 
@@ -55,7 +65,8 @@ WATCH = pytest.StashKey[Watch]()
 
 
 def pytest_configure(config: pytest.Config) -> None:
-    watch = Watch(whole=config.args_source is pytest.Config.ArgsSource.TESTPATHS)
+    whole = config.args_source is pytest.Config.ArgsSource.TESTPATHS
+    watch = Watch(whole=whole and not config.getoption("lf", False))
     config.stash[WATCH] = watch
 
     def audit(event: str, arguments: tuple[object, ...]) -> None:
@@ -64,6 +75,8 @@ def pytest_configure(config: pytest.Config) -> None:
             index = STARTS[event]
             named = arguments[index] if index is not None and index < len(arguments) else event
             watch.started.setdefault(watch.test, []).append(named)
+            if watch.fixture is not None:
+                watch.kept.setdefault(watch.fixture, []).append(named)
 
     sys.addaudithook(audit)
     config.pluginmanager.register(RunHooks(), "slow-marker")
@@ -88,24 +101,38 @@ def pytest_runtest_call(item: pytest.Item) -> Generator[None, None, None]:
     finally:
         watch.test = None
     watch.finished.add(item.nodeid)
-    programs = watch.started.get(item.nodeid, [])
-    if programs and item.get_closest_marker(MARKER) is None:
-        pytest.fail(UNMARKED.format(names(programs)), pytrace=False)
+
+
+@pytest.hookimpl(wrapper=True, tryfirst=True)
+def pytest_runtest_makereport(
+    item: pytest.Item, call: pytest.CallInfo[None]
+) -> Generator[None, pytest.TestReport, pytest.TestReport]:
+    """An unmarked test that started a program fails at its teardown, after any xfail or skip had
+    its say: an outcome that a test's own failure decides would hide this one."""
+    report = yield
+    if call.when == "teardown" and report.passed and item.get_closest_marker(MARKER) is None:
+        programs = starts(item, item.config.stash[WATCH])
+        if programs:
+            report.outcome = "failed"
+            report.longrepr = UNMARKED.format(names(programs))
+    return report
 
 
 @pytest.hookimpl(wrapper=True)
 def watch_fixture(
     fixturedef: pytest.FixtureDef[object], request: pytest.FixtureRequest
 ) -> Generator[None, object, object]:
-    """pytest_fixture_setup: what a fixture that many files' tests share starts counts for none."""
+    """pytest_fixture_setup: a class or module fixture's starts count for each test that uses it;
+    a session or package fixture's, which many files' tests share, count for none."""
     watch = request.config.stash[WATCH]
-    test = watch.test
+    test, fixture = watch.test, watch.fixture
     if fixturedef.scope in SHARED:
         watch.test = None
+    watch.fixture = (request.node.nodeid, fixturedef.argname) if fixturedef.scope in KEPT else None
     try:
         return (yield)
     finally:
-        watch.test = test
+        watch.test, watch.fixture = test, fixture
 
 
 class RunHooks:
@@ -124,26 +151,42 @@ def pytest_sessionfinish(session: pytest.Session) -> None:
     watch = session.config.stash[WATCH]
     marked = idle(session.items, watch) if watch.whole else []
     reporter = session.config.pluginmanager.get_plugin("terminalreporter")
-    for path in marked:
+    for test in marked:
         if reporter is None:
-            print(IDLE.format(path), file=sys.stderr)
+            print(IDLE.format(test), file=sys.stderr)
         else:
-            reporter.write_line(IDLE.format(path), red=True)
+            reporter.write_line(IDLE.format(test), red=True)
     if marked:
         session.exitstatus = pytest.ExitCode.TESTS_FAILED
 
 
+def starts(item: pytest.Item, watch: Watch) -> list[object]:
+    """What a test starts: in its setup or body, and by the class or module fixtures it uses."""
+    nodes = [item.getparent(pytest.Module), item.getparent(pytest.Class)]
+    fixtures = getattr(item, "fixturenames", ())
+    return [
+        *watch.started.get(item.nodeid, []),
+        *(
+            program
+            for node in nodes
+            if node is not None
+            for name in fixtures
+            for program in watch.kept.get((node.nodeid, name), [])
+        ),
+    ]
+
+
 def idle(items: Sequence[pytest.Item], watch: Watch) -> list[str]:
-    """The files marked slow whose tests all ran to their end, none of them starting a program."""
-    files: dict[str, list[pytest.Item]] = {}
+    """The tests marked slow whose items all ran to their end, none of them starting a program."""
+    tests: dict[str, list[pytest.Item]] = {}
     for item in items:
-        files.setdefault(item.nodeid.split("::", 1)[0], []).append(item)
+        tests.setdefault(item.nodeid.split("[", 1)[0], []).append(item)
     return sorted(
-        path
-        for path, tests in files.items()
-        if any(test.get_closest_marker(MARKER) for test in tests)
-        and all(test.nodeid in watch.finished for test in tests)
-        and not any(test.nodeid in watch.started for test in tests)
+        test
+        for test, runs in tests.items()
+        if any(run.get_closest_marker(MARKER) for run in runs)
+        and all(run.nodeid in watch.finished for run in runs)
+        and not any(starts(run, watch) for run in runs)
     )
 
 

@@ -16,9 +16,6 @@ from pathlib import Path
 
 import pytest
 
-# It starts programs: the commit hook leaves it to the push gate (D-040).
-pytestmark = pytest.mark.slow
-
 REPO = Path(__file__).resolve().parents[1]
 CHECK = REPO / "scripts" / "privacy-check.sh"
 HOOK = REPO / ".husky" / "pre-commit"
@@ -225,6 +222,7 @@ def findings(result: subprocess.CompletedProcess[str]) -> list[str]:
     return [line for line in result.stderr.splitlines() if re.match(r".+:[0-9]+: ", line)]
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(("added", "what"), REFUSED)
 def test_an_added_line_with_personal_or_hidden_data_is_refused_with_file_and_line(
     repo: Path, added: str, what: str
@@ -238,6 +236,7 @@ def test_an_added_line_with_personal_or_hidden_data_is_refused_with_file_and_lin
     assert result.stderr.splitlines()[-1].startswith(RULE)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("token", TOKENS)
 def test_an_added_key_or_token_is_refused(repo: Path, token: str) -> None:
     stage(repo, "config.md", f"token = {token}\n")
@@ -248,6 +247,7 @@ def test_an_added_key_or_token_is_refused(repo: Path, token: str) -> None:
     assert "config.md:1: a key or token" in result.stderr.splitlines()
 
 
+@pytest.mark.slow
 def test_a_token_at_the_start_of_a_line_is_refused(repo: Path) -> None:
     stage(repo, "config.md", "ghp_" + "a1" * 18 + "\n")
 
@@ -256,6 +256,7 @@ def test_a_token_at_the_start_of_a_line_is_refused(repo: Path) -> None:
     assert findings(result) == ["config.md:1: a key or token"]
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("code", BIDI, ids=[f"U+{code:04X}" for code in BIDI])
 def test_an_added_raw_bidi_control_character_is_refused(repo: Path, code: int) -> None:
     stage(repo, "app.py", f"print('safe')  # {chr(code)} a comment\n")
@@ -266,6 +267,7 @@ def test_an_added_raw_bidi_control_character_is_refused(repo: Path, code: int) -
     assert "app.py:1: a raw bidi control character" in result.stderr.splitlines()
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("added", PASSING)
 def test_placeholders_made_up_values_and_escapes_pass(repo: Path, added: str) -> None:
     stage(repo, "docs/notes.md", f"{added}\n")
@@ -275,6 +277,7 @@ def test_placeholders_made_up_values_and_escapes_pass(repo: Path, added: str) ->
     assert result.returncode == 0, result.stderr
 
 
+@pytest.mark.slow
 def test_only_the_lines_a_commit_adds_are_checked(repo: Path) -> None:
     # old.md already holds a home path; a commit that adds a clean line to it passes.
     stage(repo, "old.md", f"an old line with {HOME}alice/notes in it\na new clean line\n")
@@ -284,6 +287,7 @@ def test_only_the_lines_a_commit_adds_are_checked(repo: Path) -> None:
     assert result.returncode == 0, result.stderr
 
 
+@pytest.mark.slow
 def test_a_renamed_file_keeps_its_old_lines_unchecked(repo: Path) -> None:
     configure(repo, {"diff.renames": "false"})
     assert git(repo, "mv", "old.md", "moved.md").returncode == 0
@@ -293,6 +297,7 @@ def test_a_renamed_file_keeps_its_old_lines_unchecked(repo: Path) -> None:
     assert result.returncode == 0, result.stderr
 
 
+@pytest.mark.slow
 def test_a_deleted_file_adds_no_lines(repo: Path) -> None:
     assert git(repo, "rm", "-q", "old.md").returncode == 0
 
@@ -301,6 +306,7 @@ def test_a_deleted_file_adds_no_lines(repo: Path) -> None:
     assert result.returncode == 0, result.stderr
 
 
+@pytest.mark.slow
 def test_the_line_named_is_the_line_in_the_new_file(repo: Path) -> None:
     configure(repo, {"diff.interHunkContext": "3"})
     lines = [
@@ -316,6 +322,7 @@ def test_the_line_named_is_the_line_in_the_new_file(repo: Path) -> None:
     assert findings(result) == [f"old.md:4: a home path, {HOME}zed"]
 
 
+@pytest.mark.slow
 def test_git_diff_opts_in_the_environment_change_no_line_number(repo: Path) -> None:
     old = f"an old line with {HOME}alice/notes in it"
     stage(repo, "old.md", f"a new first line\n{old}\n{HOME}zed/x\n")
@@ -325,6 +332,7 @@ def test_git_diff_opts_in_the_environment_change_no_line_number(repo: Path) -> N
     assert findings(result) == [f"old.md:3: a home path, {HOME}zed"]
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     "line",
     [
@@ -342,6 +350,7 @@ def test_a_long_line_is_read_in_linear_time(repo: Path, line: str) -> None:
     assert findings(result) == [f"blob.md:1: a home path, {HOME}zed"]
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("attribute", ["-diff", "binary"])
 def test_a_text_file_an_attribute_marks_binary_is_still_read(repo: Path, attribute: str) -> None:
     (repo / ".git" / "info").mkdir(exist_ok=True)
@@ -353,6 +362,7 @@ def test_a_text_file_an_attribute_marks_binary_is_still_read(repo: Path, attribu
     assert findings(result) == [f"notes.md:2: a home path, {HOME}zed"]
 
 
+@pytest.mark.slow
 def test_a_text_file_over_the_size_threshold_is_still_read(repo: Path) -> None:
     configure(repo, {"core.bigFileThreshold": "1k"})
     stage(repo, "big.md", "x" * 2048 + f"\n{HOME}zed/x\n")
@@ -362,6 +372,7 @@ def test_a_text_file_over_the_size_threshold_is_still_read(repo: Path) -> None:
     assert findings(result) == [f"big.md:2: a home path, {HOME}zed"]
 
 
+@pytest.mark.slow
 def test_a_binary_file_is_not_read_as_text(repo: Path) -> None:
     # A NUL byte makes the file binary: byte runs in it that spell a BOM, a bidi character or a
     # home path are no text.
@@ -373,6 +384,7 @@ def test_a_binary_file_is_not_read_as_text(repo: Path) -> None:
     assert result.returncode == 0, result.stderr
 
 
+@pytest.mark.slow
 def test_a_staged_file_git_cannot_read_stops_the_check(repo: Path) -> None:
     stage(repo, "notes.md", "a clean line\n")
     blob = git(repo, "rev-parse", ":notes.md").stdout.strip()
@@ -384,6 +396,7 @@ def test_a_staged_file_git_cannot_read_stops_the_check(repo: Path) -> None:
     assert result.returncode == 2
 
 
+@pytest.mark.slow
 def test_a_git_that_lacks_an_option_of_the_check_stops_it(repo: Path, tmp_path: Path) -> None:
     stage(repo, "notes.md", f"{HOME}zed/x\n")
     real = shutil.which("git", path="/usr/bin:/bin")
@@ -409,6 +422,7 @@ def test_a_git_that_lacks_an_option_of_the_check_stops_it(repo: Path, tmp_path: 
     assert result.returncode == 2
 
 
+@pytest.mark.slow
 def test_every_finding_is_named_in_order(repo: Path) -> None:
     stage(repo, "a.md", f"{HOME}zed/x\n")
     stage(repo, "b.md", f"a clean line\n{MAIL}\n")
@@ -421,6 +435,7 @@ def test_every_finding_is_named_in_order(repo: Path) -> None:
     ]
 
 
+@pytest.mark.slow
 def test_every_home_path_and_address_on_a_line_is_named(repo: Path) -> None:
     other = "z" + AT + "corp-mail.org"
     stage(repo, "a.md", f"{HOME}zed/x and {HOME}amy/y; {MAIL} and {other}\n")
@@ -435,6 +450,7 @@ def test_every_home_path_and_address_on_a_line_is_named(repo: Path) -> None:
     ]
 
 
+@pytest.mark.slow
 def test_a_file_name_with_a_space_is_named_whole(repo: Path) -> None:
     stage(repo, "my notes.md", f"{HOME}zed/x\n")
 
@@ -443,6 +459,7 @@ def test_a_file_name_with_a_space_is_named_whole(repo: Path) -> None:
     assert findings(result) == [f"my notes.md:1: a home path, {HOME}zed"]
 
 
+@pytest.mark.slow
 def test_a_file_name_with_other_letters_is_named_as_it_is(repo: Path) -> None:
     name = "caf" + chr(0xE9) + ".md"
     stage(repo, name, f"{HOME}zed/x\n")
@@ -452,6 +469,7 @@ def test_a_file_name_with_other_letters_is_named_as_it_is(repo: Path) -> None:
     assert findings(result) == [f"{name}:1: a home path, {HOME}zed"]
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     "settings",
     [
@@ -475,6 +493,7 @@ def test_the_users_diff_settings_neither_hide_nor_misname_a_finding(
     assert findings(result) == [f"b/notes.md:2: a home path, {HOME}zed"]
 
 
+@pytest.mark.slow
 def test_an_added_line_that_looks_like_a_file_header_is_read_as_a_line(repo: Path) -> None:
     # In the diff, the second line reads "+++ b/evil.md", like the header of another file.
     stage(repo, "a.md", f"x\n++ b/evil.md\n{HOME}zed/x\n")
@@ -484,6 +503,7 @@ def test_an_added_line_that_looks_like_a_file_header_is_read_as_a_line(repo: Pat
     assert findings(result) == [f"a.md:3: a home path, {HOME}zed"]
 
 
+@pytest.mark.slow
 def test_a_line_that_is_not_utf8_is_still_read(repo: Path) -> None:
     stage(repo, "notes.md", b"caf\xe9 " + f"{HOME}zed/x\n".encode())
 
@@ -492,6 +512,7 @@ def test_a_line_that_is_not_utf8_is_still_read(repo: Path) -> None:
     assert findings(result) == [f"notes.md:1: a home path, {HOME}zed"]
 
 
+@pytest.mark.slow
 def test_an_author_e_mail_that_is_not_a_no_reply_address_is_refused(repo: Path) -> None:
     stage(repo, "notes.md", "a clean line\n")
 
@@ -505,6 +526,7 @@ def test_an_author_e_mail_that_is_not_a_no_reply_address_is_refused(repo: Path) 
     assert result.stderr.splitlines()[-1].startswith(RULE)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("email", FORGED_NO_REPLY, ids=["address-at-domain", "address-then-one"])
 def test_an_author_e_mail_that_only_ends_like_a_no_reply_address_is_refused(
     repo: Path, email: str
@@ -517,6 +539,7 @@ def test_an_author_e_mail_that_only_ends_like_a_no_reply_address_is_refused(
     assert f"the author e-mail <{email}> is not a GitHub no-reply address" in result.stderr
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("email", GENUINE_NO_REPLY, ids=["id-and-login", "login", "hyphen", "bot"])
 def test_each_form_of_no_reply_address_that_github_writes_passes(repo: Path, email: str) -> None:
     stage(repo, "notes.md", "a clean line\n")
@@ -526,6 +549,7 @@ def test_each_form_of_no_reply_address_that_github_writes_passes(repo: Path, ema
     assert result.returncode == 0, result.stderr
 
 
+@pytest.mark.slow
 def test_a_refusal_prints_no_control_characters(repo: Path) -> None:
     stage(repo, "notes.md", "a clean line\n")
 
@@ -535,6 +559,7 @@ def test_a_refusal_prints_no_control_characters(repo: Path) -> None:
     assert chr(27) not in result.stderr
 
 
+@pytest.mark.slow
 def test_the_check_takes_no_arguments() -> None:
     result = subprocess.run(
         ["sh", str(CHECK), "extra"], cwd=REPO, capture_output=True, text=True, check=False
@@ -568,6 +593,7 @@ def check_commit(repo: Path, commit_id: str) -> subprocess.CompletedProcess[str]
     return git(repo, "-c", run_check, "privacy", "--commit", commit_id)
 
 
+@pytest.mark.slow
 def test_a_stored_commit_is_checked_by_its_own_lines(repo: Path) -> None:
     stage(repo, "notes.md", f"a line\nsee {HOME}zed/x\n")
     bad = commit_staged(repo, "docs(01.7.1): a home path")
@@ -583,6 +609,7 @@ def test_a_stored_commit_is_checked_by_its_own_lines(repo: Path) -> None:
     assert check_commit(repo, good).returncode == 0
 
 
+@pytest.mark.slow
 def test_a_stored_root_commit_is_checked_against_nothing(repo: Path) -> None:
     root = git(repo, "rev-list", "--max-parents=0", "HEAD").stdout.strip()
 
@@ -591,6 +618,7 @@ def test_a_stored_root_commit_is_checked_against_nothing(repo: Path) -> None:
     assert findings(result) == [f"old.md:1: a home path, {HOME}alice"]
 
 
+@pytest.mark.slow
 def test_a_stored_commit_message_is_checked(repo: Path) -> None:
     sha = commit_staged(repo, f"docs(01.7.1): a note\n\nThe run failed in {HOME}zed/src.")
     short = git(repo, "rev-parse", "--short", sha).stdout.strip()
@@ -600,6 +628,7 @@ def test_a_stored_commit_message_is_checked(repo: Path) -> None:
     assert findings(result) == [f"commit {short} message:3: a home path, {HOME}zed"]
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("author", "committer", "refusal"),
     [
@@ -627,6 +656,7 @@ def test_a_stored_commit_needs_no_reply_e_mails(
         assert result.returncode == 0, result.stderr
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("who", ["author", "committer"])
 def test_a_stored_commit_whose_e_mail_only_ends_like_a_no_reply_address_is_refused(
     repo: Path, who: str
@@ -643,6 +673,7 @@ def test_a_stored_commit_whose_e_mail_only_ends_like_a_no_reply_address_is_refus
     )
 
 
+@pytest.mark.slow
 def test_a_stored_merge_leaves_its_lines_to_the_commits_it_merges(repo: Path) -> None:
     assert git(repo, "checkout", "-q", "-b", "side").returncode == 0
     stage(repo, "side.md", f"see {HOME}zed/x\n")
@@ -657,6 +688,7 @@ def test_a_stored_merge_leaves_its_lines_to_the_commits_it_merges(repo: Path) ->
     assert check_commit(repo, merge).returncode == 0
 
 
+@pytest.mark.slow
 def test_a_stored_merge_is_checked_for_the_lines_it_adds_itself(repo: Path) -> None:
     assert git(repo, "checkout", "-q", "-b", "side").returncode == 0
     stage(repo, "side.md", "a clean line\n")
@@ -673,6 +705,7 @@ def test_a_stored_merge_is_checked_for_the_lines_it_adds_itself(repo: Path) -> N
     assert findings(result) == [f"trunk.md:2: a home path, {HOME}zed"]
 
 
+@pytest.mark.slow
 def test_a_stored_commit_is_read_as_stored_whatever_replaces_it_here(repo: Path) -> None:
     stage(repo, "notes.md", f"see {HOME}zed/x\n")
     stored = commit_staged(repo, "docs(01.7.1): a home path")
@@ -686,6 +719,7 @@ def test_a_stored_commit_is_read_as_stored_whatever_replaces_it_here(repo: Path)
     assert findings(result) == [f"notes.md:1: a home path, {HOME}zed"]
 
 
+@pytest.mark.slow
 def test_a_stored_text_file_an_attribute_marks_binary_is_still_read(repo: Path) -> None:
     (repo / ".git" / "info").mkdir(exist_ok=True)
     (repo / ".git" / "info" / "attributes").write_text("*.md -diff\n", encoding="utf-8")
@@ -699,6 +733,7 @@ def test_a_stored_text_file_an_attribute_marks_binary_is_still_read(repo: Path) 
     assert findings(result) == [f"notes.md:2: a home path, {HOME}zed"]
 
 
+@pytest.mark.slow
 def test_the_stored_mode_needs_a_commit(repo: Path) -> None:
     result = check_commit(repo, "0" * 40)
 
@@ -724,6 +759,7 @@ def hooked(repo: Path, tmp_path: Path) -> Path:
     return repo
 
 
+@pytest.mark.slow
 def test_the_hook_refuses_a_commit_that_adds_a_home_path_with_a_made_up_user_name(
     hooked: Path,
 ) -> None:
@@ -737,6 +773,7 @@ def test_the_hook_refuses_a_commit_that_adds_a_home_path_with_a_made_up_user_nam
     assert subject == "docs(01.3.2): the first commit"
 
 
+@pytest.mark.slow
 def test_the_hook_lets_a_clean_commit_through(hooked: Path) -> None:
     stage(hooked, "notes.md", "a clean line\n")
 
@@ -745,6 +782,7 @@ def test_the_hook_lets_a_clean_commit_through(hooked: Path) -> None:
     assert result.returncode == 0, result.stderr
 
 
+@pytest.mark.slow
 def test_the_hook_checks_only_what_a_partial_commit_takes(hooked: Path) -> None:
     stage(hooked, "dirty.md", f"{HOME}zed/x\n")
     stage(hooked, "clean.md", "a clean line\n")
@@ -755,6 +793,7 @@ def test_the_hook_checks_only_what_a_partial_commit_takes(hooked: Path) -> None:
     assert git(hooked, "log", "-1", "--format=%s").stdout.strip() == "docs(01.3.2): the clean file"
 
 
+@pytest.mark.slow
 def test_a_merge_that_brings_a_home_path_is_refused(hooked: Path) -> None:
     assert git(hooked, "checkout", "-q", "-b", "side").returncode == 0
     stage(hooked, "side.md", f"see {HOME}zed/x\n")
@@ -784,6 +823,7 @@ def test_the_hooks_run_the_check_first(hook: Path, text: str) -> None:
     assert hook.read_text(encoding="utf-8") == text
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     "script", [CHECK, HOOK, MERGE_HOOK], ids=["check", "pre-commit", "pre-merge-commit"]
 )

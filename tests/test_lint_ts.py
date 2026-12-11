@@ -16,9 +16,6 @@ from pathlib import Path
 
 import pytest
 
-# It starts programs: the commit hook leaves it to the push gate (D-040).
-pytestmark = pytest.mark.slow
-
 REPO = Path(__file__).resolve().parents[1]
 SCRIPTS: dict[str, str] = json.loads((REPO / "package.json").read_text(encoding="utf-8"))["scripts"]
 SUPPRESSIONS = REPO / "eslint-suppressions.json"
@@ -263,6 +260,7 @@ def planted(tmp_path_factory: pytest.TempPathFactory) -> dict[str, set[str]]:
     return rules_by_file(result, root)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(("name", "rule"), [(name, rule) for name, (_, rule) in PLANTED.items()])
 def test_each_rule_of_the_story_refuses_its_breach_in_src(
     planted: dict[str, set[str]], name: str, rule: str
@@ -270,10 +268,12 @@ def test_each_rule_of_the_story_refuses_its_breach_in_src(
     assert rule in planted[f"src/planted/{name}"]
 
 
+@pytest.mark.slow
 def test_the_build_script_is_linted_too(planted: dict[str, set[str]]) -> None:
     assert "functional/no-let" in planted["scripts/build.ts"]
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("name", list(SCRIPTS_PLANTED))
 def test_every_typescript_file_of_scripts_is_linted(
     planted: dict[str, set[str]], name: str
@@ -281,6 +281,7 @@ def test_every_typescript_file_of_scripts_is_linted(
     assert "functional/no-classes" in planted[f"scripts/{name}"]
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(("name", "rule"), [(name, rule) for name, (_, rule) in INLINE.items()])
 def test_an_inline_comment_switches_no_rule_off(
     planted: dict[str, set[str]], name: str, rule: str
@@ -288,6 +289,7 @@ def test_an_inline_comment_switches_no_rule_off(
     assert rule in planted[f"src/planted/{name}"]
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("name", list(FOCUSED))
 def test_a_focused_test_fails_lint_also_inside_a_skipped_suite(
     planted: dict[str, set[str]], name: str
@@ -295,6 +297,7 @@ def test_a_focused_test_fails_lint_also_inside_a_skipped_suite(
     assert "no-restricted-syntax" in planted[f"src/planted/{name}"]
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("name", list(CLEAN))
 def test_a_file_without_a_breach_passes_also_at_the_limits(
     planted: dict[str, set[str]], name: str
@@ -321,6 +324,7 @@ def build_script(tmp_path_factory: pytest.TempPathFactory) -> list[dict[str, obj
     return messages
 
 
+@pytest.mark.slow
 def test_the_build_scripts_one_exemption_is_its_exit_status(
     build_script: list[dict[str, object]],
 ) -> None:
@@ -329,6 +333,7 @@ def test_the_build_scripts_one_exemption_is_its_exit_status(
     assert rules == ["functional/immutable-data"]  # the planted mutation, not process.exitCode
 
 
+@pytest.mark.slow
 def test_todays_files_pass(planted: dict[str, set[str]]) -> None:
     today = {
         name: rules

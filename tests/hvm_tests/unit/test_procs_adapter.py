@@ -19,9 +19,6 @@ from hvm.core.errors import ExitCode, HvmError
 from hvm.ports import ProcResult
 from hvm_tests.unit.proc_state import process_alive
 
-# It starts programs: the commit hook leaves it to the push gate (D-040).
-pytestmark = pytest.mark.slow
-
 REPO = Path(__file__).resolve().parents[3]
 PATH = "/usr/bin:/bin"
 
@@ -31,12 +28,14 @@ def procs() -> SubprocessProcs:
     return SubprocessProcs()
 
 
+@pytest.mark.slow
 def test_run_returns_the_exit_status_and_both_outputs(procs: SubprocessProcs) -> None:
     result = procs.run(["sh", "-c", "printf out; printf err >&2; exit 3"])
 
     assert result == ProcResult(returncode=3, stdout="out", stderr="err")
 
 
+@pytest.mark.slow
 def test_run_uses_exactly_the_given_environment_and_folder(
     procs: SubprocessProcs, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -51,6 +50,7 @@ def test_run_uses_exactly_the_given_environment_and_folder(
     assert result.stdout == f"given|unset|{tmp_path}"
 
 
+@pytest.mark.slow
 def test_run_without_an_environment_passes_hvms_own(
     procs: SubprocessProcs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -59,12 +59,14 @@ def test_run_without_an_environment_passes_hvms_own(
     assert procs.run(["sh", "-c", 'printf %s "$HVM_TEST_INHERITED"']).stdout == "yes"
 
 
+@pytest.mark.slow
 def test_run_keeps_bytes_that_are_not_utf8(procs: SubprocessProcs) -> None:
     result = procs.run(["printf", "\\377\\n"])
 
     assert os.fsencode(result.stdout) == b"\xff\n"
 
 
+@pytest.mark.slow
 def test_run_gives_the_program_an_empty_standard_input(procs: SubprocessProcs) -> None:
     """hvm's own standard input, here a pipe with text in it that stays open, is not passed on."""
     read_end, write_end = os.pipe()
@@ -81,6 +83,7 @@ def test_run_gives_the_program_an_empty_standard_input(procs: SubprocessProcs) -
     assert result == ProcResult(returncode=0, stdout="", stderr="")
 
 
+@pytest.mark.slow
 def test_run_starts_the_program_in_a_session_of_its_own(procs: SubprocessProcs) -> None:
     """No terminal to prompt on, and a process group that a timeout can kill as a whole."""
     session, pid = procs.run(["sh", "-c", "ps -o sid= -p $$; echo $$"]).stdout.split()
@@ -89,6 +92,7 @@ def test_run_starts_the_program_in_a_session_of_its_own(procs: SubprocessProcs) 
     assert int(session) != os.getsid(0)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("program", ["/nonexistent/program", "no-such-program-hvm"])
 def test_a_program_that_cannot_start_is_an_error(procs: SubprocessProcs, program: str) -> None:
     with pytest.raises(HvmError) as caught:
@@ -98,6 +102,7 @@ def test_a_program_that_cannot_start_is_an_error(procs: SubprocessProcs, program
     assert str(caught.value) == f"cannot run {program}: No such file or directory"
 
 
+@pytest.mark.slow
 def test_a_program_that_outlives_the_timeout_is_killed_with_its_children(
     procs: SubprocessProcs, tmp_path: Path
 ) -> None:
@@ -112,6 +117,7 @@ def test_a_program_that_outlives_the_timeout_is_killed_with_its_children(
     assert not process_alive(int(pid_file.read_text()))
 
 
+@pytest.mark.slow
 def test_an_interrupt_while_waiting_kills_the_program_and_its_children(
     procs: SubprocessProcs, tmp_path: Path
 ) -> None:
@@ -135,6 +141,7 @@ def written_pid(pid_file: Path) -> int:
     raise AssertionError(f"{pid_file} was not written")
 
 
+@pytest.mark.slow
 def test_an_interrupt_while_the_program_starts_kills_the_program_and_its_children(
     procs: SubprocessProcs, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -166,12 +173,14 @@ def interrupt_state(procs: SubprocessProcs) -> tuple[bool, bool]:
     return bool(masks["SigBlk"] & interrupt), bool(masks["SigIgn"] & interrupt)
 
 
+@pytest.mark.slow
 def test_a_program_starts_with_the_interrupt_neither_blocked_nor_ignored(
     procs: SubprocessProcs,
 ) -> None:
     assert interrupt_state(procs) == (False, False)
 
 
+@pytest.mark.slow
 def test_a_program_inherits_an_ignored_interrupt_as_before(procs: SubprocessProcs) -> None:
     previous = signal.signal(signal.SIGINT, signal.SIG_IGN)
     try:
@@ -184,6 +193,7 @@ def test_a_program_inherits_an_ignored_interrupt_as_before(procs: SubprocessProc
     assert handler is signal.SIG_IGN
 
 
+@pytest.mark.slow
 def test_a_held_interrupt_goes_to_the_handler_that_was_there_before(
     procs: SubprocessProcs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -213,6 +223,7 @@ def test_a_held_interrupt_goes_to_the_handler_that_was_there_before(
     assert handler is recorder
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("failure", ["cannot start", "another error"])
 def test_an_interrupt_held_while_a_start_fails_reaches_the_caller(
     procs: SubprocessProcs, monkeypatch: pytest.MonkeyPatch, failure: str
@@ -233,6 +244,7 @@ def test_an_interrupt_held_while_a_start_fails_reaches_the_caller(
     assert signal.getsignal(signal.SIGINT) is before
 
 
+@pytest.mark.slow
 def test_the_interrupt_handler_is_as_before_when_the_run_fails_after_the_start(
     procs: SubprocessProcs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -249,6 +261,7 @@ def test_the_interrupt_handler_is_as_before_when_the_run_fails_after_the_start(
     assert signal.getsignal(signal.SIGINT) is before
 
 
+@pytest.mark.slow
 def test_run_works_on_a_thread_other_than_the_main_one(procs: SubprocessProcs) -> None:
     results: list[ProcResult] = []
     worker = threading.Thread(target=lambda: results.append(procs.run(["sh", "-c", "printf ok"])))
@@ -259,6 +272,7 @@ def test_run_works_on_a_thread_other_than_the_main_one(procs: SubprocessProcs) -
     assert results == [ProcResult(returncode=0, stdout="ok", stderr="")]
 
 
+@pytest.mark.slow
 def test_the_interrupt_handler_is_as_before_after_a_run_and_a_failed_start(
     procs: SubprocessProcs,
 ) -> None:
@@ -286,6 +300,7 @@ def test_the_interrupt_handler_is_as_before_when_starting_fails_otherwise(
     assert signal.getsignal(signal.SIGINT) is before
 
 
+@pytest.mark.slow
 def test_a_handler_set_outside_python_is_left_alone(procs: SubprocessProcs) -> None:
     before = signal.getsignal(signal.SIGINT)
     # A patch of its own: undoing the fixture's would also undo the throwaway HOME.
@@ -309,6 +324,7 @@ def run_python(code: str, tmp_path: Path) -> subprocess.CompletedProcess[bytes]:
     )
 
 
+@pytest.mark.slow
 def test_exec_replaces_hvm_after_writing_what_hvm_printed(tmp_path: Path) -> None:
     code = (
         "import sys\n"
@@ -327,6 +343,7 @@ def test_exec_replaces_hvm_after_writing_what_hvm_printed(tmp_path: Path) -> Non
     assert done.stderr == b"warned by hvm"
 
 
+@pytest.mark.slow
 def test_exec_finds_the_program_on_the_path_of_the_new_environment(tmp_path: Path) -> None:
     tools = tmp_path / "tools"
     tools.mkdir()
@@ -343,6 +360,7 @@ def test_exec_finds_the_program_on_the_path_of_the_new_environment(tmp_path: Pat
     assert (done.returncode, done.stdout) == (0, b"tool a b\n")
 
 
+@pytest.mark.slow
 def test_exec_of_a_program_that_cannot_start_is_an_error_and_changes_nothing(
     procs: SubprocessProcs,
 ) -> None:
@@ -358,6 +376,7 @@ def test_exec_of_a_program_that_cannot_start_is_an_error_and_changes_nothing(
     assert handlers[signal.SIGPIPE] == signal.SIG_IGN
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("ignore", "sent", "expected"),
     [

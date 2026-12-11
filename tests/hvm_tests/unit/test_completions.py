@@ -25,9 +25,6 @@ from hvm.core.errors import UsageError
 from hvm.core.shells import SHELLS
 from hvm.core.spec import COMMANDS, GLOBAL_OPTIONS, Command, Option, Positional
 
-# It starts programs: the commit hook leaves it to the push gate (D-040).
-pytestmark = pytest.mark.slow
-
 BASH = shutil.which("bash")
 ZSH = shutil.which("zsh")
 SHELLCHECK = Path(sys.executable).with_name("shellcheck")
@@ -294,6 +291,7 @@ def test_descriptions_survive_quoting_on_one_line(
 # --- bash and zsh: the scripts parse ----------------------------------------------------------
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("shell", ["bash", "zsh"])
 @pytest.mark.parametrize(
     ("commands", "global_options"),
@@ -327,6 +325,7 @@ def test_the_bash_and_zsh_scripts_have_valid_syntax(
     assert (result.returncode, result.stderr) == (0, "")
 
 
+@pytest.mark.slow
 @pytest.mark.skipif(not SHELLCHECK.exists(), reason="shellcheck is not installed")
 @pytest.mark.parametrize(
     ("commands", "global_options"),
@@ -381,6 +380,7 @@ def bash_complete(
     return sorted({line for line in result.stdout.splitlines() if line})
 
 
+@pytest.mark.slow
 @needs_bash
 @pytest.mark.parametrize(
     ("words", "expected"),
@@ -453,6 +453,7 @@ def test_bash_completes_each_kind_of_argument(
     )
 
 
+@pytest.mark.slow
 @needs_bash
 def test_bash_asks_hvm_for_versions_and_never_evaluates_them(
     tmp_path: Path, work_dir: Path, isolated_home: Path
@@ -626,6 +627,7 @@ def zsh_results(tmp_path_factory: pytest.TempPathFactory) -> dict[str, list[str]
     return dict(zip(lines, results, strict=True))
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("line", "expected"), ZSH_SCENARIOS, ids=[line for line, _ in ZSH_SCENARIOS]
 )
@@ -635,6 +637,7 @@ def test_zsh_completes_each_kind_of_argument(
     assert zsh_results[line] == expected
 
 
+@pytest.mark.slow
 def test_zsh_asks_hvm_for_versions_and_never_evaluates_them_or_the_descriptions(
     tmp_path: Path, isolated_home: Path
 ) -> None:
@@ -673,6 +676,7 @@ SHOWN_COMMANDS = (
 SHOWN_GLOBALS = (Option(("--loud",), SHOWN),)
 
 
+@pytest.mark.slow
 def test_zsh_shows_each_description_and_message_as_written(
     tmp_path: Path, isolated_home: Path
 ) -> None:
@@ -696,6 +700,7 @@ def test_zsh_shows_each_description_and_message_as_written(
     assert sorted(work_dir.iterdir()) == [work_dir / "notes.txt", work_dir / "nothing"]
 
 
+@pytest.mark.slow
 def test_zsh_still_completes_after_a_message_whose_backslash_escapes_a_separator(
     tmp_path: Path, isolated_home: Path
 ) -> None:

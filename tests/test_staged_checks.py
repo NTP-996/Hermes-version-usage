@@ -18,9 +18,6 @@ from pathlib import Path
 
 import pytest
 
-# It starts programs: the commit hook leaves it to the push gate (D-040).
-pytestmark = pytest.mark.slow
-
 REPO = Path(__file__).resolve().parents[1]
 CHECKS = REPO / "scripts" / "staged-checks.sh"
 SCRIPTS: dict[str, str] = json.loads((REPO / "package.json").read_text(encoding="utf-8"))["scripts"]
@@ -226,6 +223,7 @@ def stage(repo: Path, name: str, text: str) -> None:
 # Python
 
 
+@pytest.mark.slow
 def test_a_staged_python_file_with_a_lint_error_is_refused(repo: Path) -> None:
     stage(repo, CALC, "import os\n\n\ndef double(n: int) -> int:\n    return n * 2\n")
 
@@ -235,6 +233,7 @@ def test_a_staged_python_file_with_a_lint_error_is_refused(repo: Path) -> None:
     assert "staged checks: ruff check failed" in result.stderr
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("folder", FORMATTED)
 def test_unformatted_python_where_the_gate_checks_the_format_is_refused(
     repo: Path, folder: str
@@ -247,6 +246,7 @@ def test_unformatted_python_where_the_gate_checks_the_format_is_refused(
     assert "staged checks: ruff format failed" in result.stderr
 
 
+@pytest.mark.slow
 def test_the_format_of_other_python_is_left_alone_as_in_the_gate(repo: Path) -> None:
     # format:check:py reads hvm's Python only (REVIEW-8).
     stage(repo, CALC, "def double(n: int) -> int:\n    return n*2\n")
@@ -257,6 +257,7 @@ def test_the_format_of_other_python_is_left_alone_as_in_the_gate(repo: Path) -> 
     assert "ruff format" not in result.stderr
 
 
+@pytest.mark.slow
 def test_a_staged_python_file_with_a_type_error_is_refused(repo: Path) -> None:
     # mypy runs over the project, as typecheck:py does (REVIEW-2).
     stage(repo, CALC, 'def double(n: int) -> int:\n    return "twice"\n')
@@ -267,6 +268,7 @@ def test_a_staged_python_file_with_a_type_error_is_refused(repo: Path) -> None:
     assert "staged checks: mypy failed" in result.stderr
 
 
+@pytest.mark.slow
 def test_a_staged_module_whose_test_fails_is_refused(repo: Path) -> None:
     stage(repo, CALC, "def double(n: int) -> int:\n    return n * 3\n")
 
@@ -277,6 +279,7 @@ def test_a_staged_module_whose_test_fails_is_refused(repo: Path) -> None:
     assert "test_double" in result.stdout + result.stderr
 
 
+@pytest.mark.slow
 def test_a_clean_python_commit_passes_and_runs_the_related_tests(repo: Path) -> None:
     stage(repo, CALC, CALC_DOCUMENTED)
 
@@ -288,6 +291,7 @@ def test_a_clean_python_commit_passes_and_runs_the_related_tests(repo: Path) -> 
     assert "1 passed" in result.stdout
 
 
+@pytest.mark.slow
 def test_the_tests_named_after_a_staged_module_run(repo: Path) -> None:
     # No import line names a module loaded at run time; its test's name does (REVIEW-4).
     stage(repo, LOADED, 'NAME = "something else"\n')
@@ -298,6 +302,7 @@ def test_the_tests_named_after_a_staged_module_run(repo: Path) -> None:
     assert "staged checks: pytest tests/test_loaded.py\n" in result.stderr
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     "command",
     [["rm", "-q", LOADED], ["mv", LOADED, "dashboard/version_usage/loaded_again.py"]],
@@ -314,6 +319,7 @@ def test_a_module_that_tests_still_load_cannot_go(repo: Path, command: list[str]
     assert "staged checks: pytest failed" in result.stderr
 
 
+@pytest.mark.slow
 def test_a_renamed_file_is_checked_under_its_new_name(repo: Path) -> None:
     spare = "dashboard/version_usage/spare.py"
     lines = "ONE = 1\nTWO = 2\nTHREE = 3\nFOUR = 4\nFIVE = 5\n"
@@ -328,6 +334,7 @@ def test_a_renamed_file_is_checked_under_its_new_name(repo: Path) -> None:
     assert "staged checks: ruff check failed" in result.stderr
 
 
+@pytest.mark.slow
 def test_a_staged_conftest_runs_the_tests_of_its_folder(repo: Path) -> None:
     stage(repo, "tests/unit/conftest.py", conftest(3))
 
@@ -337,6 +344,7 @@ def test_a_staged_conftest_runs_the_tests_of_its_folder(repo: Path) -> None:
     assert "staged checks: pytest tests/unit/test_unit.py\n" in result.stderr
 
 
+@pytest.mark.slow
 def test_the_tests_that_import_a_staged_test_file_run(repo: Path) -> None:
     stage(
         repo,
@@ -350,6 +358,7 @@ def test_the_tests_that_import_a_staged_test_file_run(repo: Path) -> None:
     assert "staged checks: pytest tests/test_shared.py tests/test_user.py\n" in result.stderr
 
 
+@pytest.mark.slow
 def test_a_related_test_marked_slow_is_left_to_the_push_gate(repo: Path) -> None:
     stage(repo, "dashboard/version_usage/slow.py", "SLOW = 2\n")
 
@@ -360,6 +369,7 @@ def test_a_related_test_marked_slow_is_left_to_the_push_gate(repo: Path) -> None
     assert "1 deselected" in result.stdout
 
 
+@pytest.mark.slow
 def test_a_staged_test_file_without_a_test_yet_passes(repo: Path) -> None:
     # pytest finds no test in it, which the gate's run of every test does not mind (REVIEW-9).
     stage(repo, "tests/test_later.py", '"""Tests to come."""\n')
@@ -370,6 +380,7 @@ def test_a_staged_test_file_without_a_test_yet_passes(repo: Path) -> None:
     assert "staged checks: pytest tests/test_later.py\n" in result.stderr
 
 
+@pytest.mark.slow
 def test_python_under_spikes_is_left_out_as_in_the_gate(repo: Path) -> None:
     stage(repo, "spikes/scratch.py", "import os\n")
 
@@ -381,6 +392,7 @@ def test_python_under_spikes_is_left_out_as_in_the_gate(repo: Path) -> None:
 # Names
 
 
+@pytest.mark.slow
 def test_a_name_git_quotes_is_refused_and_named(repo: Path) -> None:
     stage(repo, 'dashboard/version_usage/a"b.py', "B = 1\n")
 
@@ -393,6 +405,7 @@ def test_a_name_git_quotes_is_refused_and_named(repo: Path) -> None:
     )
 
 
+@pytest.mark.slow
 def test_a_name_beyond_ascii_is_checked(repo: Path) -> None:
     stage(repo, "dashboard/version_usage/café.py", "import os\n")
 
@@ -402,6 +415,7 @@ def test_a_name_beyond_ascii_is_checked(repo: Path) -> None:
     assert "staged checks: ruff check failed" in result.stderr
 
 
+@pytest.mark.slow
 def test_a_name_that_starts_with_a_dash_is_checked_as_a_name(repo: Path) -> None:
     # A leading dash is a name, not an option; no import can name the module (REVIEW-6).
     stage(repo, "-probe.py", 'PROBE = "a name, not an option"\n')
@@ -416,6 +430,7 @@ def test_a_name_that_starts_with_a_dash_is_checked_as_a_name(repo: Path) -> None
 # The working tree, and what the commit holds
 
 
+@pytest.mark.slow
 def test_a_partly_staged_file_is_checked_as_it_is_and_named(repo: Path) -> None:
     stage(repo, CALC, CALC_DOCUMENTED)
     write(repo, CALC, CALC_DOCUMENTED.replace("n.", "n!"))
@@ -429,6 +444,7 @@ def test_a_partly_staged_file_is_checked_as_it_is_and_named(repo: Path) -> None:
     )
 
 
+@pytest.mark.slow
 def test_the_files_the_commit_does_not_hold_are_named(repo: Path) -> None:
     # The tools read the working tree, as the push gate's do; only CI checks the commit itself.
     stage(repo, CALC, CALC_DOCUMENTED)
@@ -448,6 +464,7 @@ def test_the_files_the_commit_does_not_hold_are_named(repo: Path) -> None:
     )
 
 
+@pytest.mark.slow
 def test_a_commit_of_other_files_checks_nothing_and_says_so(repo: Path) -> None:
     stage(repo, "README.md", "A line.\n")
     stage(repo, "lab/notes.txt", "A note.\n")
@@ -460,6 +477,7 @@ def test_a_commit_of_other_files_checks_nothing_and_says_so(repo: Path) -> None:
     )
 
 
+@pytest.mark.slow
 def test_without_the_python_environment_it_says_so_and_makes_none(repo: Path) -> None:
     (repo / ".venv").unlink()
     stage(repo, CALC, CALC_DOCUMENTED)
@@ -474,6 +492,7 @@ def test_without_the_python_environment_it_says_so_and_makes_none(repo: Path) ->
     assert not (repo / ".venv").exists()
 
 
+@pytest.mark.slow
 def test_without_node_modules_it_says_so(repo: Path) -> None:
     (repo / "node_modules").unlink()
     stage(repo, CALC_TS, CALC_TS_DOCUMENTED)
@@ -490,6 +509,7 @@ def test_without_node_modules_it_says_so(repo: Path) -> None:
 # TypeScript
 
 
+@pytest.mark.slow
 def test_a_staged_typescript_file_with_a_type_error_is_refused(repo: Path) -> None:
     stage(repo, CALC_TS, 'export const double = (n: number): number => "twice";\n')
 
@@ -499,6 +519,7 @@ def test_a_staged_typescript_file_with_a_type_error_is_refused(repo: Path) -> No
     assert "staged checks: tsc failed" in result.stderr
 
 
+@pytest.mark.slow
 def test_a_staged_typescript_file_with_a_lint_error_is_refused(repo: Path) -> None:
     stage(
         repo,
@@ -512,6 +533,7 @@ def test_a_staged_typescript_file_with_a_lint_error_is_refused(repo: Path) -> No
     assert "staged checks: eslint failed" in result.stderr
 
 
+@pytest.mark.slow
 def test_a_staged_typescript_file_that_is_not_formatted_is_refused(repo: Path) -> None:
     stage(repo, CALC_TS, "export const double = (n: number): number => n*2\n")
 
@@ -521,6 +543,7 @@ def test_a_staged_typescript_file_that_is_not_formatted_is_refused(repo: Path) -
     assert "staged checks: prettier failed" in result.stderr
 
 
+@pytest.mark.slow
 def test_a_staged_typescript_file_whose_test_fails_is_refused(repo: Path) -> None:
     stage(repo, CALC_TS, "export const double = (n: number): number => n * 3;\n")
 
@@ -530,6 +553,7 @@ def test_a_staged_typescript_file_whose_test_fails_is_refused(repo: Path) -> Non
     assert "staged checks: vitest failed" in result.stderr
 
 
+@pytest.mark.slow
 def test_a_clean_typescript_commit_passes_and_runs_the_related_tests(repo: Path) -> None:
     stage(repo, CALC_TS, CALC_TS_DOCUMENTED)
 
@@ -540,6 +564,7 @@ def test_a_clean_typescript_commit_passes_and_runs_the_related_tests(repo: Path)
     assert "1 passed" in result.stdout
 
 
+@pytest.mark.slow
 def test_a_typescript_module_still_imported_cannot_go(repo: Path) -> None:
     assert git(repo, "rm", "-q", CALC_TS).returncode == 0
 
@@ -549,6 +574,7 @@ def test_a_typescript_module_still_imported_cannot_go(repo: Path) -> None:
     assert "staged checks: tsc failed" in result.stderr
 
 
+@pytest.mark.slow
 def test_a_staged_stylesheet_is_formatted_as_in_the_gate(repo: Path) -> None:
     # format:check:ts runs Prettier on every file of src/ and scripts/ it knows (REVIEW-3).
     stage(repo, "src/style.css", ".probe{color:red}\n")
@@ -559,6 +585,7 @@ def test_a_staged_stylesheet_is_formatted_as_in_the_gate(repo: Path) -> None:
     assert "staged checks: prettier failed" in result.stderr
 
 
+@pytest.mark.slow
 def test_a_focused_test_in_the_working_tree_is_refused(repo: Path) -> None:
     # ESLint reads the staged files only; vitest refuses a focused test it runs.
     stage(repo, CALC_TS, CALC_TS_DOCUMENTED)
@@ -583,6 +610,7 @@ def test_eslint_runs_with_the_options_of_the_gate() -> None:
     assert f"node_modules/.bin/eslint {options} -- " in CHECKS.read_text(encoding="utf-8")
 
 
+@pytest.mark.slow
 def test_the_staged_checks_pass_shellcheck() -> None:
     assert SHELLCHECK is not None, "shellcheck comes with the dev dependencies: run uv sync"
     result = subprocess.run(
@@ -621,6 +649,7 @@ def commit(repo: Path, form: str) -> subprocess.CompletedProcess[str]:
     return git(repo, "commit", "-q", "-m", "a change", "--", STAMP)
 
 
+@pytest.mark.slow
 def test_the_hook_refuses_a_commit_that_fails_a_check(hooked: Path) -> None:
     stage(hooked, CALC, "import os\n\n\ndef double(n: int) -> int:\n    return n * 2\n")
 
@@ -631,6 +660,7 @@ def test_the_hook_refuses_a_commit_that_fails_a_check(hooked: Path) -> None:
     assert git(hooked, "log", "--format=%s").stdout == "the hook\nthe first commit\n"
 
 
+@pytest.mark.slow
 def test_the_hook_runs_the_staged_checks_once_the_privacy_check_passed(hooked: Path) -> None:
     stage(hooked, CALC, f"import os\n\n# {HOME}zed/notes.txt\n")
 
@@ -641,6 +671,7 @@ def test_the_hook_runs_the_staged_checks_once_the_privacy_check_passed(hooked: P
     assert "staged checks" not in result.stderr
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("form", ["plain", "all", "path"])
 def test_a_related_test_that_runs_git_leaves_the_repository_alone(hooked: Path, form: str) -> None:
     # Git hands its hook GIT_INDEX_FILE, a lock file of its own for `-a` and a path (REVIEW-1).
@@ -653,6 +684,7 @@ def test_a_related_test_that_runs_git_leaves_the_repository_alone(hooked: Path, 
     assert git(hooked, "status", "--porcelain").stdout == ""
 
 
+@pytest.mark.slow
 def test_a_commit_in_a_linked_worktree_leaves_the_repository_alone(
     hooked: Path, tmp_path: Path
 ) -> None:
@@ -670,6 +702,7 @@ def test_a_commit_in_a_linked_worktree_leaves_the_repository_alone(
     assert git(hooked, "tag").stdout == ""
 
 
+@pytest.mark.slow
 def test_the_tools_get_only_the_git_variables_of_the_user(repo: Path) -> None:
     stage(repo, PROBE, f"KEPT: list[str] = {json.dumps([*KEPT, 'GIT_EXEC_PATH'])}\n")
     exec_path = subprocess.run(

@@ -20,9 +20,6 @@ from hvm.core.shells import SHELLS
 from hvm.core.spec import COMMANDS, GLOBAL_OPTIONS
 from hvm_tests.integration.test_drift_cli import Hvm, executable, go_to, hvm_home
 
-# It starts programs: the commit hook leaves it to the push gate (D-040).
-pytestmark = pytest.mark.slow
-
 REPO = Path(__file__).resolve().parents[3]
 BASH = shutil.which("bash")
 SHA = "0123456789abcdef0123456789abcdef01234567"
@@ -65,6 +62,7 @@ def test_completions_prints_the_script_for_the_shell_unchanged(
     assert done.out == render(shell, COMMANDS, GLOBAL_OPTIONS)
 
 
+@pytest.mark.slow
 @pytest.mark.skipif(BASH is None, reason="bash is not installed")
 def test_the_bash_script_completes_versions_from_hvm_itself(
     hvm: Hvm, work: Path, isolated_home: Path

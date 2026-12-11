@@ -19,9 +19,6 @@ from hvm.core.errors import UsageError
 from hvm.core.rcfile import apply
 from hvm.core.shells import RcTarget, body, detect, reads_crlf, targets
 
-# It starts programs: the commit hook leaves it to the push gate (D-040).
-pytestmark = pytest.mark.slow
-
 HOME = PurePosixPath("/home/u")
 ALL_SHELLS = ("bash", "zsh", "fish", "elvish", "powershell")
 # Characters that are special somewhere outside double quotes; inside them all are literal.
@@ -240,6 +237,7 @@ RUNNERS = [
 ]
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("hvm_home", [None, UNUSUAL_HVM_HOME], ids=["default", "unusual"])
 @pytest.mark.parametrize(("shell", "command"), RUNNERS)
 def test_the_block_run_by_its_shell_exports_hvm_home_and_puts_its_bin_first(
@@ -277,6 +275,7 @@ def test_the_block_run_by_its_shell_exports_hvm_home_and_puts_its_bin_first(
     assert done.stdout.splitlines() == [expected_home, f"{expected_home}/bin:{start_path}"]
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("hvm_home", [None, UNUSUAL_HVM_HOME], ids=["default", "unusual"])
 def test_the_posix_block_passes_shellcheck(hvm_home: str | None, tmp_path: Path) -> None:
     shellcheck = shutil.which("shellcheck", path=str(Path(sys.executable).parent))
