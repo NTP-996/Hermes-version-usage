@@ -46,7 +46,7 @@ rules), with `ports.py` and `adapters/` for everything outside. In force.
 | Tests never touch the real home: hvm's tests run under an isolated home, and a tripwire fails the run if anything in the real home changes | In force |
 | Timing tests compare against an interleaved baseline (median difference), never an absolute wall time | In force |
 | Shell behaviour is tested in every shell hvm supports. `HVM_REQUIRE_ALL_SHELLS=1` makes the shim contract tests fail instead of skip when dash, bash, zsh or busybox is missing; a missing fish, elvish or pwsh only skips, so CI also fails on unexpected skips | In force; required in CI (01.7.1) |
-| Coverage at least 80 %, checked by the gate | Target, 01.3.4 (Python) and 01.4.4 (TypeScript); 95 % measured on 2026-12-05 |
+| Coverage at least 80 %, checked by the gate | TypeScript: in force, the push gate's `test:coverage` over every file of `src/` (01.4.4; 92 % of lines on 2026-12-11). Python: target, 01.3.4; 95 % measured on 2026-12-05 |
 | Test cases shared between a Python reference and its Rust port live in data files both test suites read | Target, 02.3.1 (D-015) |
 
 ## Tools

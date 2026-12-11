@@ -62,7 +62,7 @@ installs the system packages in step 4):
    `VOLTA_FEATURE_PNPM=1` exported and `pnpm --version` printing the pin (R-042),
    `pnpm install --frozen-lockfile && uv sync --frozen` (both worked online on a fresh clone on 2026-12-07: a failure is
    a fix to this checklist), the gate, `pnpm run gate:push` (`CLAUDE.md`), and
-   `uv run pytest -q -p no:cacheprovider -rs` for the list of skips. Last count: 3,063 passed and 6 skipped (fish,
+   `uv run pytest -q -p no:cacheprovider -rs` for the list of skips. Last count: 3,071 passed and 6 skipped (fish,
    elvish and pwsh not installed). Run the tests as a normal user: as root, the file-permission tests skip. With
    `HVM_REQUIRE_ALL_SHELLS=1` the shim contract tests fail when dash, bash, zsh or busybox is missing; a missing fish,
    elvish, pwsh, strace, `zsh/zpty` module or older Python only adds skips (the shell tests look for fish, elvish and
@@ -125,7 +125,7 @@ skip.
 ## Before a commit
 
 1. The gate passes: `pnpm run gate:push` (`CLAUDE.md`). Coverage did not drop (Python: the coverage command in
-   `CLAUDE.md`; TypeScript from story 01.4.4). One exception, for a machine whose tools are not installed yet (the
+   `CLAUDE.md`; TypeScript: the gate's `test:coverage`). One exception, for a machine whose tools are not installed yet (the
    arrival): a commit that changes only documents (Markdown: `docs/`, `TODO.md`, `CLAUDE.md`, `README.md`) may be made
    without the gates passing. Until the tools are installed ("New machine", step 4) they are not even run, because
    `uv run` and Volta would download. The commit message names the gates as not run or failing, and the story's evidence

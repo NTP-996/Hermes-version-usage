@@ -44,7 +44,7 @@ enforced by Husky; Miniconda instead of venv; the WBS, epic → feature → user
 | JavaScript | none tracked: the push gate's `no-js` check fails on one (01.4.1) | unchanged; a file a Hermes plugin host requires may be tracked once a story adds it (D-036) |
 | Rust | none | a Cargo workspace in the gate (01.6.1) |
 | CI | GitHub Actions on every push and pull request: the push gate with every shell, the audits, the re-check of the commits `main` lacks (01.7.1) | Rust through the gate (01.6.1) |
-| Coverage | measured (95 %), not enforced | a floor of 80 % (01.3.4, 01.4.4) |
+| Coverage | TypeScript: a floor of 80 % in the push gate, `test:coverage` (01.4.4); Python: measured (95 %), not enforced | Python's floor of 80 % (01.3.4) |
 
 ## Commands (today)
 
@@ -53,10 +53,11 @@ export VOLTA_FEATURE_PNPM=1             # in every shell that runs pnpm: Volta t
 pnpm install --frozen-lockfile && uv sync --frozen
 pnpm run gate:push                      # the gate: the checks below, in order; it names the first that fails
 pnpm run no-js                          # no JavaScript file is tracked (D-026, D-036)
-pnpm run lint                           # ruff check ., then ESLint on src/, scripts/ and eslint.config.ts
+pnpm run lint                           # ruff check ., then ESLint on src/, scripts/ and the two configurations
 pnpm run format:check                   # ruff format --check on hvm and tests/hvm_tests, then prettier --check
 pnpm run typecheck                      # mypy, then tsc
-pnpm run test                           # pytest (3,063 passed, 6 skipped: fish, elvish, pwsh not installed), vitest
+pnpm run test                           # pytest (3,071 passed, 6 skipped: fish, elvish, pwsh not installed), vitest
+pnpm run test:coverage                  # vitest with coverage of src/: under 80 % fails
 pnpm run build                          # the esbuild bundle; a warning fails it
 ```
 
@@ -68,7 +69,7 @@ uv run pytest -q -p no:cacheprovider -rs   # lists every skipped test and why
 uv run pytest -q -p no:cacheprovider --cov=hvm --cov=dashboard --cov=plugin --cov-report=term   # 95 % on 2026-12-05
 ```
 
-TypeScript coverage is not measured until story 01.4.4.
+TypeScript coverage is a gate: `pnpm run test:coverage` (92 % of lines on 2026-12-11).
 
 ## Always
 
