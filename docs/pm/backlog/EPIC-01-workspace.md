@@ -730,8 +730,9 @@ response, instead of throwing.
 
 ### 01.4.4 A coverage floor of 80 % for the TypeScript
 
-**Points** 2 · **Status** Ready · **Depends on** 01.3.5 (Done), Q-023 · **Traces to** the owner's standard
-(80 %); R-066 (the review of 01.4.5); R-081
+**Points** 2 · **Status** In progress (2026-12-11) · **Depends on** 01.3.5 (Done), Q-023 · **Traces to** the
+owner's standard (80 %); R-066 (the review of 01.4.5); R-081; R-082; plan:
+`docs/superpowers/plans/2026-12-11-01.4.4-coverage-floor.md`
 
 As the owner, I want vitest to measure coverage and fail under 80 %, so that the UI code meets the same floor as
 the rest.
@@ -743,6 +744,8 @@ the rest.
 - Given the coverage provider, then it is `@vitest/coverage-v8` at exactly vitest's version, as vitest 4 requires.
 - Given vitest's configuration, then it collects only `src/**/*.test.{ts,tsx}`: no test of a worktree under
   `.claude/worktrees/` or of a build folder.
+- Given `pnpm run gate:push`, then it runs `test:coverage` after `test`, so CI checks the floor and the push hook
+  (01.3.4) will (R-082); `vitest.config.ts` passes tsc, ESLint and Prettier like the other TypeScript.
 
 **First failing test:** `pnpm run test:coverage` does not exist today; then, a source file without tests must lower
 the measured figure.

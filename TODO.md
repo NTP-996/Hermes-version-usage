@@ -9,7 +9,7 @@ up, and independent Ready work goes on meanwhile.
 
 ## Now
 
-01.4.4, a coverage floor of 80 % for the TypeScript (Ready; R-066 and R-081 refined it).
+01.4.4, a coverage floor of 80 % for the TypeScript (in progress; R-066, R-081 and R-082 refined it).
 01.4.3 is Done: the validators return results, every type and parameter of `src/` is read-only, no function
 is over the size limits, and `eslint-suppressions.json` is gone; tests that render the components (D-039) held
 their output through the refactor, and the fresh review's 4 findings are taken up (R-080).
