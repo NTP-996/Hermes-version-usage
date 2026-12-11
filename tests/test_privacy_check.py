@@ -708,6 +708,7 @@ def hooked(repo: Path, tmp_path: Path) -> Path:
     """`repo` with the check and its hooks, run as Husky's wrappers run them."""
     (repo / "scripts").mkdir()
     shutil.copy(CHECK, repo / "scripts" / "privacy-check.sh")
+    shutil.copy(REPO / "scripts" / "staged-checks.sh", repo / "scripts" / "staged-checks.sh")
     (repo / ".husky").mkdir()
     shutil.copy(HOOK, repo / ".husky" / "pre-commit")
     shutil.copy(MERGE_HOOK, repo / ".husky" / "pre-merge-commit")
@@ -767,9 +768,17 @@ def test_a_merge_that_brings_a_home_path_is_refused(hooked: Path) -> None:
     assert f"side.md:1: a home path, {HOME}zed" in result.stderr.splitlines()
 
 
-@pytest.mark.parametrize("hook", [HOOK, MERGE_HOOK], ids=["pre-commit", "pre-merge-commit"])
-def test_the_hooks_run_the_check(hook: Path) -> None:
-    assert hook.read_text(encoding="utf-8") == "sh scripts/privacy-check.sh\n"
+@pytest.mark.parametrize(
+    ("hook", "text"),
+    [
+        (HOOK, "sh scripts/privacy-check.sh && sh scripts/staged-checks.sh\n"),
+        (MERGE_HOOK, "sh scripts/privacy-check.sh\n"),
+    ],
+    ids=["pre-commit", "pre-merge-commit"],
+)
+def test_the_hooks_run_the_check_first(hook: Path, text: str) -> None:
+    # Then the staged checks of 01.3.3, only once the check passed, however the hook is run.
+    assert hook.read_text(encoding="utf-8") == text
 
 
 @pytest.mark.parametrize(

@@ -1,1 +1,1 @@
-sh scripts/privacy-check.sh
+sh scripts/privacy-check.sh && sh scripts/staged-checks.sh

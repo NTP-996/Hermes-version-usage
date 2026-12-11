@@ -90,8 +90,9 @@ def test_lint_format_typecheck_and_test_each_run_the_python_and_the_typescript_h
     assert SCRIPTS["test"] == "pnpm run test:py && pnpm run test:ts"
 
 
-def test_the_commit_gate_runs_lint_the_format_check_and_typecheck() -> None:
-    assert gate_checks("gate:commit") == ["lint", "format:check", "typecheck"]
+def test_the_commit_gate_checks_the_staged_files() -> None:
+    # 01.3.3 narrowed the commit gate to the staged files (R-084).
+    assert SCRIPTS["gate:commit"] == "sh scripts/staged-checks.sh"
 
 
 def test_the_push_gate_runs_every_check_and_leaves_all_shells_to_ci() -> None:

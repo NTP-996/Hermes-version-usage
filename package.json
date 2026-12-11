@@ -27,7 +27,7 @@
     "test:coverage": "vitest run --allowOnly=false --coverage",
     "build": "node scripts/build.ts",
     "no-js": "sh scripts/no-js.sh",
-    "gate:commit": "sh scripts/gate.sh gate:commit lint format:check typecheck",
+    "gate:commit": "sh scripts/staged-checks.sh",
     "gate:push": "sh scripts/gate.sh gate:push no-js lint format:check typecheck test test:coverage build",
     "prepare": "husky"
   },
