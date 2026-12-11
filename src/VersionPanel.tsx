@@ -11,9 +11,9 @@ import type { SourceFilter } from "./views";
 const SUMMARY_URL = "/api/plugins/version-usage/summary";
 
 export type LoadState =
-  | { status: "loading"; previous: Summary | null }
-  | { status: "error"; message: string }
-  | { status: "ready"; summary: Summary };
+  | { readonly status: "loading"; readonly previous: Summary | null }
+  | { readonly status: "error"; readonly message: string }
+  | { readonly status: "ready"; readonly summary: Summary };
 
 /** What the panel shows once a response arrives: its data, or the message that names its first fault. */
 export function loaded(raw: unknown): LoadState {
@@ -31,22 +31,23 @@ export function makeVersionPanel(sdk: HermesPluginSdk): React.ComponentType {
     const [selection, setSelection] = React.useState<Selection | null>(null);
 
     React.useEffect(() => {
-      let cancelled = false;
+      const effect = new AbortController(); // aborted when the filters change or the panel goes
       setLoad((prev) => ({ status: "loading", previous: prev.status === "ready" ? prev.summary : null }));
       const query = new URLSearchParams({ model, source }).toString();
       sdk
         .fetchJSON(`${SUMMARY_URL}?${query}`)
         .then((raw) => {
-          if (cancelled) return;
+          if (effect.signal.aborted) return;
           const shown = loaded(raw);
           setLoad(shown);
           if (shown.status === "ready") setSelection((prev) => reconcileSelection(prev, shown.summary));
         })
         .catch((error: unknown) => {
-          if (!cancelled) setLoad({ status: "error", message: error instanceof Error ? error.message : String(error) });
+          if (!effect.signal.aborted)
+            setLoad({ status: "error", message: error instanceof Error ? error.message : String(error) });
         });
       return () => {
-        cancelled = true;
+        effect.abort();
       };
     }, [model, source]);
 

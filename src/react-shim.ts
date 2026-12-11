@@ -5,8 +5,8 @@
 
 import type * as ReactNamespace from "react";
 
-import "./sdk";
+import { hermes } from "./sdk";
 
-const React = window.__HERMES_PLUGIN_SDK__?.React as typeof ReactNamespace;
+const React = hermes().__HERMES_PLUGIN_SDK__?.React as typeof ReactNamespace;
 
 export default React;

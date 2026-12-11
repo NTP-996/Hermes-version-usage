@@ -6,41 +6,41 @@ import type { Result } from "./validate";
 export type JobState = "running" | "finished" | "failed";
 
 export interface LabJob {
-  version: string;
-  state: JobState;
-  started_at: number;
-  finished_at: number | null;
-  done: number;
-  total: number;
-  error: string | null;
-  pid: number | null;
+  readonly version: string;
+  readonly state: JobState;
+  readonly started_at: number;
+  readonly finished_at: number | null;
+  readonly done: number;
+  readonly total: number;
+  readonly error: string | null;
+  readonly pid: number | null;
 }
 
 export interface LabVersion {
-  version: string;
-  installed: boolean;
-  job: LabJob | null;
-  runs: number;
+  readonly version: string;
+  readonly installed: boolean;
+  readonly job: LabJob | null;
+  readonly runs: number;
 }
 
 export interface LabPromptStats {
-  runs: number;
-  tokens_per_session: number | null;
-  tokens_per_call: number | null;
-  api_calls_per_session: number | null;
-  change_pct: number | null;
+  readonly runs: number;
+  readonly tokens_per_session: number | null;
+  readonly tokens_per_call: number | null;
+  readonly api_calls_per_session: number | null;
+  readonly change_pct: number | null;
 }
 
 export interface LabComparison {
-  prompt_id: string;
-  versions: Record<string, LabPromptStats>;
+  readonly prompt_id: string;
+  readonly versions: Readonly<Record<string, LabPromptStats>>;
 }
 
 export interface LabState {
-  versions: LabVersion[];
-  prompts: Array<{ id: string; text: string }>;
-  runs_per_prompt: number;
-  comparisons: LabComparison[];
+  readonly versions: readonly LabVersion[];
+  readonly prompts: readonly { readonly id: string; readonly text: string }[];
+  readonly runs_per_prompt: number;
+  readonly comparisons: readonly LabComparison[];
 }
 
 const JOB_STATES: readonly string[] = ["running", "finished", "failed"];
@@ -105,7 +105,7 @@ function parseVersion(raw: unknown, path: string): Result<LabVersion> {
   );
 }
 
-function parsePrompt(raw: unknown, path: string): Result<{ id: string; text: string }> {
+function parsePrompt(raw: unknown, path: string): Result<LabState["prompts"][number]> {
   return andThen(obj(raw, path), (p) => record({ id: str(p, "id", path), text: str(p, "text", path) }));
 }
 

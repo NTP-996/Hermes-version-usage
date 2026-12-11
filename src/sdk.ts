@@ -3,28 +3,35 @@
 import type * as ReactNamespace from "react";
 
 export interface HermesBoxProps {
-  className?: string;
-  children?: ReactNamespace.ReactNode;
+  readonly className?: string;
+  readonly children?: ReactNamespace.ReactNode;
 }
 
 export interface HermesPluginSdk {
-  React: typeof ReactNamespace;
-  components: {
-    Card: ReactNamespace.ComponentType<HermesBoxProps>;
-    CardContent: ReactNamespace.ComponentType<HermesBoxProps>;
+  readonly React: typeof ReactNamespace;
+  readonly components: {
+    readonly Card: ReactNamespace.ComponentType<HermesBoxProps>;
+    readonly CardContent: ReactNamespace.ComponentType<HermesBoxProps>;
   };
   /** Same-origin fetch with the dashboard session token; throws on HTTP errors, parses JSON. */
-  fetchJSON: (url: string, options?: RequestInit) => Promise<unknown>;
+  readonly fetchJSON: (url: string, options?: Readonly<RequestInit>) => Promise<unknown>;
 }
+
+/** What the plugin registers: a component that takes no props. */
+export type HermesPluginComponent = () => ReactNamespace.ReactNode;
 
 export interface HermesPluginRegistry {
-  register: (name: string, component: ReactNamespace.ComponentType) => void;
-  registerSlot: (name: string, slot: string, component: ReactNamespace.ComponentType) => void;
+  readonly register: (name: string, component: HermesPluginComponent) => void;
+  readonly registerSlot: (name: string, slot: string, component: HermesPluginComponent) => void;
 }
 
-declare global {
-  interface Window {
-    __HERMES_PLUGIN_SDK__?: HermesPluginSdk;
-    __HERMES_PLUGINS__?: HermesPluginRegistry;
-  }
+/** The two globals the dashboard sets for its plugins. */
+export interface HermesGlobals {
+  readonly __HERMES_PLUGIN_SDK__?: HermesPluginSdk;
+  readonly __HERMES_PLUGINS__?: HermesPluginRegistry;
+}
+
+/** The dashboard's globals, read-only: a view of `globalThis`, which is the page's `window` in the dashboard. */
+export function hermes(): HermesGlobals {
+  return globalThis as unknown as HermesGlobals;
 }

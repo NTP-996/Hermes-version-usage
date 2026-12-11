@@ -19,13 +19,13 @@ function isSource(value: string): value is SourceFilter {
 }
 
 interface ControlsProps {
-  summary: Summary;
-  selection: Selection;
-  model: string;
-  source: SourceFilter;
-  onSelect: (selection: Selection) => void;
-  onModel: (model: string) => void;
-  onSource: (source: SourceFilter) => void;
+  readonly summary: Summary;
+  readonly selection: Selection;
+  readonly model: string;
+  readonly source: SourceFilter;
+  readonly onSelect: (selection: Selection) => void;
+  readonly onModel: (model: string) => void;
+  readonly onSource: (source: SourceFilter) => void;
 }
 
 export function Controls(props: ControlsProps): React.ReactElement {
@@ -102,7 +102,11 @@ export function Controls(props: ControlsProps): React.ReactElement {
   );
 }
 
-function Delta(props: { pct: number | null; flag: Trend | null; few: boolean }): React.ReactElement {
+function Delta(props: {
+  readonly pct: number | null;
+  readonly flag: Trend | null;
+  readonly few: boolean;
+}): React.ReactElement {
   const tone = props.few ? "few" : (props.flag ?? "none");
   return (
     <span className={`vu-delta vu-${tone}`} title={props.few ? "Fewer than 5 sessions on one side" : undefined}>
@@ -113,9 +117,9 @@ function Delta(props: { pct: number | null; flag: Trend | null; few: boolean }):
 }
 
 interface TilesProps {
-  summary: Summary;
-  row: VersionRow;
-  compare: VersionRow | null;
+  readonly summary: Summary;
+  readonly row: VersionRow;
+  readonly compare: VersionRow | null;
 }
 
 export function Tiles({ summary, row, compare }: TilesProps): React.ReactElement {
@@ -157,7 +161,12 @@ export function Tiles({ summary, row, compare }: TilesProps): React.ReactElement
   );
 }
 
-export function VersionTable({ summary, selected }: { summary: Summary; selected: string }): React.ReactElement {
+interface VersionTableProps {
+  readonly summary: Summary;
+  readonly selected: string;
+}
+
+export function VersionTable({ summary, selected }: VersionTableProps): React.ReactElement {
   return (
     <div className="vu-table-wrap">
       <table className="vu-table">

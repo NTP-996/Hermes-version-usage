@@ -419,13 +419,13 @@ def test_every_file_on_the_exception_list_exists() -> None:
 
 @pytest.fixture(scope="module")
 def changed_exceptions(tmp_path_factory: pytest.TempPathFactory) -> Linted:
-    """Lint a copy in which one listed breach is gone, and one more of a listed rule is added."""
+    """Lint a copy in which one file's listed breaches are gone, and one more breach is added."""
     root = make_copy(tmp_path_factory.mktemp("exceptions") / "copy")
-    panel = root / "src" / "VersionPanel.tsx"
-    text = panel.read_text(encoding="utf-8")
-    assert text.count("let cancelled = false;") == 1
-    gone = text.replace("let cancelled = false;", "const cancelled = false;")
-    panel.write_text(gone, encoding="utf-8")
+    listed = json.loads((root / SUPPRESSIONS.name).read_text(encoding="utf-8"))
+    assert "src/LabSection.tsx" in listed  # its long functions, until 01.4.3 splits them
+    (root / "src" / "LabSection.tsx").write_text(
+        "export const makeLabSection = (): (() => null) => () => null;\n", encoding="utf-8"
+    )
     validate = root / "src" / "validate.ts"
     added = validate.read_text(encoding="utf-8") + "\nexport class Planted {}\n"
     validate.write_text(added, encoding="utf-8")

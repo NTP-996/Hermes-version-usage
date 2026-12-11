@@ -1,8 +1,5 @@
 {
   "src/LabSection.tsx": {
-    "functional/prefer-immutable-types": {
-      "count": 3
-    },
     "max-lines-per-function": {
       "count": 3
     }
@@ -11,57 +8,13 @@
     "complexity": {
       "count": 1
     },
-    "functional/no-let": {
-      "count": 1
-    },
-    "functional/prefer-immutable-types": {
-      "count": 1
-    },
-    "functional/type-declaration-immutability": {
-      "count": 1
-    },
     "max-lines-per-function": {
       "count": 2
-    }
-  },
-  "src/lab.ts": {
-    "functional/prefer-immutable-types": {
-      "count": 2
-    },
-    "functional/type-declaration-immutability": {
-      "count": 5
-    }
-  },
-  "src/sdk.ts": {
-    "functional/prefer-immutable-types": {
-      "count": 3
-    },
-    "functional/type-declaration-immutability": {
-      "count": 3
-    }
-  },
-  "src/summary.test.ts": {
-    "functional/prefer-immutable-types": {
-      "count": 1
-    }
-  },
-  "src/summary.ts": {
-    "functional/prefer-immutable-types": {
-      "count": 4
-    },
-    "functional/type-declaration-immutability": {
-      "count": 4
     }
   },
   "src/views.tsx": {
     "complexity": {
       "count": 1
-    },
-    "functional/prefer-immutable-types": {
-      "count": 5
-    },
-    "functional/type-declaration-immutability": {
-      "count": 2
     },
     "max-lines-per-function": {
       "count": 1

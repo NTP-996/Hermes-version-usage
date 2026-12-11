@@ -9,45 +9,45 @@ export type Metric = "tokens_per_session" | "tokens_per_call" | "cost_per_sessio
 const METRICS: readonly Metric[] = ["tokens_per_session", "tokens_per_call", "cost_per_session"];
 
 export interface VersionRow {
-  version: string;
-  since: number | null;
-  sessions: number;
-  api_calls: number;
-  input_tokens: number;
-  output_tokens: number;
-  cache_read_tokens: number;
-  reasoning_tokens: number;
-  estimated_cost_usd: number;
-  actual_cost_usd: number;
-  tokens_per_session: number | null;
-  tokens_per_call: number | null;
-  cost_per_session: number | null;
-  cache_read_per_session: number | null;
-  change_pct: Record<Metric, number | null>;
-  flags: Record<Metric, Trend | null>;
-  low_sample: boolean;
+  readonly version: string;
+  readonly since: number | null;
+  readonly sessions: number;
+  readonly api_calls: number;
+  readonly input_tokens: number;
+  readonly output_tokens: number;
+  readonly cache_read_tokens: number;
+  readonly reasoning_tokens: number;
+  readonly estimated_cost_usd: number;
+  readonly actual_cost_usd: number;
+  readonly tokens_per_session: number | null;
+  readonly tokens_per_call: number | null;
+  readonly cost_per_session: number | null;
+  readonly cache_read_per_session: number | null;
+  readonly change_pct: Readonly<Record<Metric, number | null>>;
+  readonly flags: Readonly<Record<Metric, Trend | null>>;
+  readonly low_sample: boolean;
 }
 
 export interface TimelineEntry {
-  label: string;
-  commit: string;
-  since: number;
+  readonly label: string;
+  readonly commit: string;
+  readonly since: number;
 }
 
 export interface Summary {
-  current_version: string;
-  versions: VersionRow[];
-  models: string[];
-  timeline: TimelineEntry[];
-  compared_metrics: Metric[];
-  flag_threshold_pct: number;
-  min_sessions_for_trend: number;
-  earlier_install_label: string;
+  readonly current_version: string;
+  readonly versions: readonly VersionRow[];
+  readonly models: readonly string[];
+  readonly timeline: readonly TimelineEntry[];
+  readonly compared_metrics: readonly Metric[];
+  readonly flag_threshold_pct: number;
+  readonly min_sessions_for_trend: number;
+  readonly earlier_install_label: string;
 }
 
 export interface Selection {
-  version: string;
-  compareWith: string | null;
+  readonly version: string;
+  readonly compareWith: string | null;
 }
 
 function trendOrNull(value: unknown, path: string): Result<Trend | null> {

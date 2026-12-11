@@ -20,7 +20,7 @@ function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-function Cell({ stats }: { stats: LabPromptStats | undefined }): React.ReactElement {
+function Cell({ stats }: { readonly stats: LabPromptStats | undefined }): React.ReactElement {
   if (!stats || stats.runs === 0) return <span className="vu-none">–</span>;
   const tone = trend(stats.change_pct, FLAG_THRESHOLD_PCT) ?? "none";
   return (
@@ -31,7 +31,15 @@ function Cell({ stats }: { stats: LabPromptStats | undefined }): React.ReactElem
   );
 }
 
-function LabTables({ lab, busy, onRun }: { lab: LabState; busy: boolean; onRun: (v: string) => void }) {
+function LabTables({
+  lab,
+  busy,
+  onRun,
+}: {
+  readonly lab: LabState;
+  readonly busy: boolean;
+  readonly onRun: (v: string) => void;
+}) {
   const promptText = (id: string) => lab.prompts.find((p) => p.id === id)?.text;
   return (
     <>

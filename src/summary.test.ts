@@ -26,7 +26,7 @@ function row(version: string, sessions: number, overrides: Record<string, unknow
   };
 }
 
-function payload(versions: unknown[], current = "v0.24.0") {
+function payload(versions: readonly unknown[], current = "v0.24.0") {
   return {
     current_version: current,
     versions,

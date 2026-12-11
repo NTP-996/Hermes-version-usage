@@ -3,13 +3,12 @@
 import React from "react";
 
 import { makeLabSection } from "./LabSection";
-import "./sdk";
+import { hermes } from "./sdk";
 import { makeVersionPanel } from "./VersionPanel";
 
 const PLUGIN_NAME = "version-usage";
 
-const sdk = window.__HERMES_PLUGIN_SDK__;
-const plugins = window.__HERMES_PLUGINS__;
+const { __HERMES_PLUGIN_SDK__: sdk, __HERMES_PLUGINS__: plugins } = hermes();
 
 if (sdk && plugins) {
   const VersionPanel = makeVersionPanel(sdk);
