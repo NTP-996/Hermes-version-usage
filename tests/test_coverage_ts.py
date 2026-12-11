@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -23,6 +24,21 @@ SCRIPTS: dict[str, str] = PACKAGE["scripts"]
 VITEST = REPO / "node_modules" / ".bin" / "vitest"
 COPIED = ("src", "package.json", "tsconfig.json", "vitest.config.ts")
 MEASURES = ("lines", "branches", "functions", "statements")
+TYPESCRIPT = (".ts", ".tsx", ".mts", ".cts")
+COLLECTED_TEST = re.compile(r"\.test\.tsx?$")
+NAMED_LIKE_A_TEST = re.compile(r"\.(test|spec)\.[cm]?[jt]sx?$")
+# The hints that the converter inside @vitest/coverage-v8 (ast-v8-to-istanbul) reads, a superset of
+# its own patterns: any of them takes code out of the count (R-083).
+HINT = re.compile(r"(istanbul|[cv]8|node:coverage)\s+ignore", re.IGNORECASE)
+
+
+def sources(root: Path) -> set[str]:
+    """Every TypeScript file of src/ but the tests, relative to `root`."""
+    return {
+        path.relative_to(root).as_posix()
+        for path in (root / "src").rglob("*")
+        if path.name.endswith(TYPESCRIPT) and not COLLECTED_TEST.search(path.name)
+    }
 
 
 def untested(functions: int) -> str:
@@ -67,15 +83,23 @@ def coverage(root: Path, *extra: str) -> subprocess.CompletedProcess[str]:
     )
 
 
-def totals(root: Path) -> dict[str, float]:
-    """The measured percentages of a run, from its json-summary report."""
+def summary(root: Path) -> dict[str, dict[str, dict[str, float]]]:
+    """A run's json-summary report: per file, and the total."""
     report = root / "report"
     result = coverage(
         root, "--coverage.reporter=json-summary", f"--coverage.reportsDirectory={report}"
     )
-    summary = json.loads((report / "coverage-summary.json").read_text(encoding="utf-8"))
     assert result.returncode == 0, result.stdout + result.stderr
-    return {measure: float(summary["total"][measure]["pct"]) for measure in MEASURES}
+    loaded: dict[str, dict[str, dict[str, float]]] = json.loads(
+        (report / "coverage-summary.json").read_text(encoding="utf-8")
+    )
+    return loaded
+
+
+def totals(root: Path) -> dict[str, float]:
+    """The measured percentages of a run."""
+    total = summary(root)["total"]
+    return {measure: float(total[measure]["pct"]) for measure in MEASURES}
 
 
 @pytest.fixture(scope="module")
@@ -91,10 +115,21 @@ def test_todays_typescript_meets_the_floor_and_the_report_names_its_figures(toda
     assert "All files" in result.stdout
 
 
-def test_a_source_file_that_no_test_loads_lowers_the_figure(today: Path, tmp_path: Path) -> None:
+def test_every_typescript_file_of_src_but_the_tests_is_counted(today: Path) -> None:
+    counted = {
+        Path(name).relative_to(today).as_posix() for name in summary(today) if name != "total"
+    }
+
+    assert counted == sources(today)
+
+
+@pytest.mark.parametrize("suffix", [".ts", ".mts", ".cts", ".d.ts"])
+def test_a_source_file_that_no_test_loads_lowers_the_figure(
+    today: Path, tmp_path: Path, suffix: str
+) -> None:
     before = totals(today)
     copy = make_copy(tmp_path / "copy")
-    (copy / "src" / "untested.ts").write_text(untested(3), encoding="utf-8")
+    (copy / "src" / f"untested{suffix}").write_text(untested(3), encoding="utf-8")
 
     after = totals(copy)
 
@@ -130,8 +165,63 @@ def test_a_test_outside_src_is_not_collected(tmp_path: Path, folder: str) -> Non
     assert "is not collected" not in result.stdout + result.stderr
 
 
+def test_the_floor_is_80_for_each_measure() -> None:
+    config = (REPO / "vitest.config.ts").read_text(encoding="utf-8")
+    floor = "thresholds: { lines: 80, branches: 80, functions: 80, statements: 80 }"
+
+    assert config.count(floor) == 1
+
+
 def test_the_provider_is_at_vitests_exact_version() -> None:
     dev = PACKAGE["devDependencies"]
 
     assert dev["@vitest/coverage-v8"] == dev["vitest"]
-    assert dev["vitest"][0].isdigit()  # pinned exactly: no range
+    assert re.fullmatch(r"\d+\.\d+\.\d+", dev["vitest"])  # pinned exactly: no range
+
+
+def test_no_file_of_src_hides_code_from_coverage() -> None:
+    hinted = [
+        path.relative_to(REPO).as_posix()
+        for path in (REPO / "src").rglob("*")
+        if path.name.endswith(TYPESCRIPT) and HINT.search(path.read_text(encoding="utf-8"))
+    ]
+
+    assert hinted == []
+
+
+@pytest.mark.parametrize(
+    "hint",
+    [
+        "/* v8 ignore start */",
+        "// c8 ignore start",
+        "/* v8 ignore file -- @preserve */",
+        "/* istanbul ignore file -- @preserve */",
+        "/* v8  ignore next */",
+        "/* node:coverage ignore next */",
+        "/* V8 IGNORE next */",
+    ],
+)
+def test_the_hint_check_knows_every_spelling(hint: str) -> None:
+    assert HINT.search(f"export const x = 1;\n{hint}\n")
+
+
+def test_no_file_of_src_is_named_like_a_test_that_vitest_does_not_run() -> None:
+    names = [path.name for path in (REPO / "src").rglob("*")]
+
+    assert [n for n in names if NAMED_LIKE_A_TEST.search(n) and not COLLECTED_TEST.search(n)] == []
+
+
+@pytest.mark.parametrize(
+    ("name", "runs"),
+    [
+        ("render.test.tsx", True),
+        ("lab.test.ts", True),
+        ("retry.test.mts", False),
+        ("other.test.cts", False),
+        ("retry.spec.ts", False),
+        ("old.test.js", False),
+    ],
+)
+def test_the_test_name_check_tells_the_tests_that_run(name: str, runs: bool) -> None:
+    assert NAMED_LIKE_A_TEST.search(name)
+    assert bool(COLLECTED_TEST.search(name)) == runs

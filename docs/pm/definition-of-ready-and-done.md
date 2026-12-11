@@ -39,7 +39,8 @@ A story is Done when every item is true. No partial credit.
    each failure case in its criteria gets a line in its evidence: what was done when it happened, or that it did
    not happen.
 3. Every gate passes (the list in `CLAUDE.md`). No gate was weakened, skipped or switched off to get there.
-4. Coverage did not drop, and stays at least 80 % where the gate measures it (enforced from story 01.3.4).
+4. Coverage did not drop, and stays at least 80 % where the gate measures it (enforced for TypeScript from story
+   01.4.4, for Python from 01.3.4).
 5. The code follows `docs/coding-standards.md`; any rule broken on purpose is recorded as a call (R-) with the
    reason.
 

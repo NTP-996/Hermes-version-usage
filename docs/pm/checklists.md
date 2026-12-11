@@ -125,7 +125,8 @@ skip.
 ## Before a commit
 
 1. The gate passes: `pnpm run gate:push` (`CLAUDE.md`). Coverage did not drop (Python: the coverage command in
-   `CLAUDE.md`; TypeScript: the gate's `test:coverage`). One exception, for a machine whose tools are not installed yet (the
+   `CLAUDE.md`; TypeScript: the four figures that the gate's `test:coverage` prints, against the ones last recorded,
+   since the gate fails only under 80 %). One exception, for a machine whose tools are not installed yet (the
    arrival): a commit that changes only documents (Markdown: `docs/`, `TODO.md`, `CLAUDE.md`, `README.md`) may be made
    without the gates passing. Until the tools are installed ("New machine", step 4) they are not even run, because
    `uv run` and Volta would download. The commit message names the gates as not run or failing, and the story's evidence
