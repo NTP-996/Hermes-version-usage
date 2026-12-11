@@ -532,8 +532,9 @@ program has started, leaves the program's child running today.
 
 ### 01.3.3 On commit: fast checks of the staged files
 
-**Points** 3 · **Status** In progress (2026-12-12) · **Depends on** 01.3.1 (Done), 01.3.5 (Done) · **Traces to**
-ADR-001; RK-10; R-084; R-085; D-040; plan: `docs/superpowers/plans/2026-12-12-01.3.3-staged-checks.md`
+**Points** 3 · **Status** Done (2026-12-12; `45d4bce`, `d74c529`, `dc400ec`, `6c63b1a`, `f19e6da`, `1082471`,
+`416861e`, `3dc9cae`, `4bd59a1`, `411ecd0`) · **Depends on** 01.3.1 (Done), 01.3.5 (Done) · **Traces to** ADR-001;
+RK-10; R-084; R-085; D-040; R-086; R-087; plan: `docs/superpowers/plans/2026-12-12-01.3.3-staged-checks.md`
 
 As a developer, I want the commit hook to check formatting, lint and types of the staged files and run the tests
 related to them, per language, in under five seconds warm, so that mistakes are caught at the commit without
@@ -546,6 +547,47 @@ slowing the test-first loop.
 - Given a typical commit, when the hook runs warm, then it takes under five seconds; the measured time is recorded.
 
 **First failing test:** a staged Python file with a lint error can be committed today.
+
+**Evidence** (2026-12-12; logs in the git-ignored `.local/gate-logs/2026-12-12/01.3.3/`, the reviews in
+`.local/reviews/2026-12-12/01.3.3/`):
+
+- First failing test: `tests/test_staged_checks.py`, written first, failed 13 tests while `scripts/staged-checks.sh`
+  did not exist, `test_a_staged_python_file_with_a_lint_error_is_refused` among them; they pass since `45d4bce`.
+- Criterion 1: on staged Python files the hook runs ruff's check, ruff's format check where the gate checks the
+  format (`hvm`, `tests/hvm_tests`), mypy over the project, and pytest on the related tests: a staged test file, the
+  tests under a staged `conftest.py`'s folder, and the tests that import a staged module or are named after it
+  (R-084, R-085). It leaves the tests marked slow, those that start programs, to the push gate and CI, which run
+  every test (D-040). `tests/conftest.py` fails a test that starts a program unmarked, a test marked slow that starts
+  none, and a start as pytest collects the tests (R-086, R-087; the 33 tests of `tests/test_slow_marker.py`). A
+  commit runs at most 1,250 of the 3,172 tests; one to `hvm/core/shimgen.py` runs 101. Tests:
+  `test_a_staged_python_file_with_a_lint_error_is_refused`,
+  `test_unformatted_python_where_the_gate_checks_the_format_is_refused`,
+  `test_a_staged_python_file_with_a_type_error_is_refused`, `test_a_staged_module_whose_test_fails_is_refused`,
+  `test_a_clean_python_commit_passes_and_runs_the_related_tests`,
+  `test_a_related_test_marked_slow_is_left_to_the_push_gate`.
+- Criterion 2: on staged TypeScript files the hook runs tsc over the project, ESLint and Prettier on the files, and
+  `vitest related` (`test_a_staged_typescript_file_with_a_type_error_is_refused` and the tests of a lint error, a
+  file not formatted, a failing test and a clean commit). Rust waits for 01.6.1, as the criterion says.
+- Criterion 3: the whole pre-commit hook, the privacy check included, replayed warm on the tree of `4bd59a1` with the
+  files of each of the last 22 code commits: every run passed, in 3.38 s at the median, 4.71 s at most (`066eed8`, 2
+  Python and 4 TypeScript files) and 0.37 s at least (`replay-review2.log`). A commit of Python only took 0.4 s to
+  2.5 s, the most when a staged `conftest.py` brings in every test file; one with TypeScript took 3.2 s to 4.7 s, of
+  which ESLint takes 1.4 s to 2.2 s. Those come near the limit: an earlier replay of the staged checks alone measured
+  5.08 s for `5f3f0b1` (9 TypeScript files), which took 4.56 s here.
+- The tools run without git's hook variables: a related test that runs git leaves the repository alone in a commit
+  with `-a` or a path and in a linked worktree (`dc400ec`;
+  `test_a_related_test_that_runs_git_leaves_the_repository_alone`,
+  `test_a_commit_in_a_linked_worktree_leaves_the_repository_alone`,
+  `test_the_tools_get_only_the_git_variables_of_the_user`).
+- Gates and CI: `pnpm run gate:push` passed after the last change (pytest 3,166 passed, 6 skipped; vitest 120
+  passed; coverage 92.04 % of statements, 91.15 % of branches, 91.11 % of functions, 92.4 % of lines), and CI passed
+  on each push of the story's code.
+- Mutation: of 35 mutants of `scripts/staged-checks.sh`, 32 fail a test and 3 are equivalent here (the cost of a
+  search, `--offline`, the bytes of a name); of 25 mutants of `tests/conftest.py`, each fails a test.
+- Fresh reviews (Definition of Done, item 6), each checked by a skeptic: of the staged checks, 11 findings, 1 high,
+  all confirmed; 10 taken up in `dc400ec` and `6c63b1a`, 1 asked as Q-034, which the owner answered with D-040
+  (R-085). Of D-040's marker, 4 findings, 1 medium, all confirmed and all taken up in `3dc9cae` and `4bd59a1`
+  (R-087).
 
 ### 01.3.4 On push: the full gate with coverage thresholds
 
