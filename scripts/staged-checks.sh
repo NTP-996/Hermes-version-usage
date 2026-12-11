@@ -26,6 +26,18 @@ run() {
 
 staged=$(git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMR) || exit 2
 unstaged=$(git -c core.quotePath=false diff --name-only) || exit 2
+
+# The tools run without git's variables. During a commit git hands its hook GIT_INDEX_FILE, a lock file of its own for
+# `commit -a` and `commit <path>`, and in a linked worktree GIT_DIR: a test that runs git in a repository of its own
+# would act on this one (01.3.3's review). As the pre-commit framework does, every GIT_ variable goes, but those of the
+# user's configuration files and git's own programs; the lists above were read with them.
+for name in $(env | sed -n 's/^\(GIT_[A-Za-z0-9_]*\)=.*/\1/p'); do
+  case $name in
+    GIT_CONFIG_GLOBAL | GIT_CONFIG_SYSTEM | GIT_CONFIG_NOSYSTEM | GIT_CONFIG_COUNT | GIT_CONFIG_KEY_* | GIT_CONFIG_VALUE_*) ;;
+    GIT_EXEC_PATH) ;;
+    *) unset "$name" ;;
+  esac
+done
 python=$(printf '%s\n' "$staged" | grep -E '\.py$')
 typescript=$(printf '%s\n' "$staged" | grep -E '^((src|scripts)/.*\.(ts|tsx|mts|cts)|(eslint|vitest)\.config\.ts)$')
 
