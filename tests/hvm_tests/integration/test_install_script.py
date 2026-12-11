@@ -432,8 +432,10 @@ def test_the_system_python_found_again_on_path_is_tried_once(
     assert log.read_text() == f"{system}\n"
 
 
-@pytest.mark.skipif(not runs_hvm(SYSTEM_PYTHON), reason="/usr/bin/python3 is not 3.12 or newer")
 def test_without_hvm_python_the_system_python_runs_hvm(isolated_home: Path, hvm_home: Path) -> None:
+    # Asked here, not in a mark: pytest reads a mark's condition as it collects the file (D-040).
+    if not runs_hvm(SYSTEM_PYTHON):
+        pytest.skip("/usr/bin/python3 is not 3.12 or newer")
     done = install(isolated_home, HVM_HOME=str(hvm_home))
 
     assert done.returncode == 0, done.stderr

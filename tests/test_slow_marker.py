@@ -1,7 +1,8 @@
 """The slow marker (D-040, story 01.3.3): a test that starts a program is marked slow, and only such
 a test is. The commit hook leaves the tests marked slow to the push gate, which runs every test.
+Collecting the tests starts no program, as the commit hook collects every file it runs.
 
-`tests/conftest.py` checks both while the tests run. These tests run pytest on a throwaway project
+`tests/conftest.py` checks this while the tests run. These tests run pytest on a throwaway project
 that holds a copy of it.
 """
 
@@ -27,6 +28,10 @@ UNMARKED = (
     "mark it slow with `@pytest.mark.slow`, which the commit hook leaves to the push gate (D-040)"
 )
 IDLE = "{} is marked slow, but starts no program: mark only the tests that start one (D-040)"
+COLLECTED = (
+    "pytest starts a program as it collects {} ({}): start it in a test or a fixture instead, "
+    "which can be marked slow (D-040)"
+)
 
 
 def source(*lines: str) -> str:
@@ -45,6 +50,7 @@ def project(root: Path, files: dict[str, str]) -> Path:
     (root / "pyproject.toml").write_text(PROJECT, encoding="utf-8")
     shutil.copyfile(REPO / "tests" / "conftest.py", root / "tests" / "conftest.py")
     for name, text in files.items():
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
         (root / name).write_text(text, encoding="utf-8")
     return root
 
@@ -184,14 +190,19 @@ def test_shared_fixtures_and_teardowns_count_for_no_test(tmp_path: Path) -> None
         START,
         "",
         "",
+        '@pytest.fixture(scope="package")',
+        "def packaged() -> None:",
+        START,
+        "",
+        "",
         "@pytest.fixture",
         "def cleaned() -> Iterator[None]:",
         "    yield",
         START,
         "",
         "",
-        "def test_uses(shared: None, cleaned: None) -> None:",
-        "    assert shared is None",
+        "def test_uses(shared: None, packaged: None, cleaned: None) -> None:",
+        "    assert shared is packaged is None",
     )
 
     result = run_pytest(
@@ -200,6 +211,58 @@ def test_shared_fixtures_and_teardowns_count_for_no_test(tmp_path: Path) -> None
 
     assert result.returncode == 0, result.stdout + result.stderr
     assert "1 passed" in result.stdout
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize(
+    ("files", "where"),
+    [
+        (
+            {"tests/test_collected.py": source(START.strip(), "", "", *PURE)},
+            "tests/test_collected.py",
+        ),
+        (
+            {
+                "tests/test_collected.py": source(
+                    '@pytest.mark.skipif(subprocess.run(["true"]).returncode, reason="no true")',
+                    *PURE,
+                )
+            },
+            "tests/test_collected.py",
+        ),
+        (
+            {
+                "tests/sub/conftest.py": "import subprocess\n\n" + START.strip() + "\n",
+                "tests/sub/test_collected.py": source(*PURE),
+            },
+            "tests/sub",
+        ),
+        (
+            {
+                "tests/sub/conftest.py": "\n".join(
+                    [
+                        "import subprocess",
+                        "",
+                        "",
+                        "def pytest_collection_modifyitems() -> None:",
+                        START,
+                    ]
+                ),
+                "tests/sub/test_collected.py": source(*PURE),
+            },
+            "the tests",
+        ),
+    ],
+    ids=["import", "mark", "conftest", "hook"],
+)
+def test_a_program_started_as_pytest_collects_the_tests_fails_the_run(
+    tmp_path: Path, files: dict[str, str], where: str
+) -> None:
+    result = run_pytest(project(tmp_path, files))
+
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert "1 passed" in result.stdout
+    assert COLLECTED.format(where, "true") in result.stdout
 
 
 @pytest.mark.slow
