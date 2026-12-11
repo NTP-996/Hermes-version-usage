@@ -27,8 +27,8 @@ hvm's code (`hvm/`, `tests/hvm_tests/`, `scripts/install-hvm.sh`) is on the bran
 | Results as values: errors are returned (a result or union type), not thrown. The existing `ResponseError` class and its `throw`s in `src/` are replaced | New TypeScript code: in force. Existing code: target, 01.4.3 |
 | No classes in TypeScript | New code: in force. Existing: target, 01.4.3 |
 | Side effects (files, processes, network, clock) at the edges, behind ports passed in as parameters; the core takes plain data | In force (hvm: `core/`, `ports.py`, `adapters/`, `usecases/`, `cli/`; the plugin: `dashboard/version_usage/` pure logic under `plugin_api.py`) |
-| Lint rules that check the functional style in TypeScript | Target, 01.4.2 |
-| Functions stay small: under 50 lines, nesting at most 3 levels, complexity at most 10 | In force as a review rule; checked by lint from 01.4.2 |
+| Lint rules that check the functional style in TypeScript | In force (01.4.2); today's breaches are listed in `eslint-suppressions.json` until 01.4.3 |
+| Functions stay small: under 50 lines, nesting at most 3 levels, complexity at most 10 | In force: checked by lint in TypeScript (01.4.2), a review rule elsewhere |
 
 ## Layering
 
@@ -56,7 +56,7 @@ rules), with `ports.py` and `adapters/` for everything outside. In force.
 | Python: ruff (rules E, F, I, B, UP, SIM, RUF; line length 100) and mypy in strict mode | In force |
 | Python environment: uv | In force until 01.5.2 replaces it with Miniconda |
 | TypeScript: `tsc` strict with `noUncheckedIndexedAccess`; vitest; esbuild | In force |
-| TypeScript: ESLint and Prettier | Target, 01.4.2 |
+| TypeScript: ESLint (typescript-eslint's strict type-aware rules, `eslint-plugin-functional`, the size limits; warnings fail; a focused test fails) and Prettier (width 120) | In force (01.4.2) |
 | Rust: pinned toolchain, rustfmt, clippy (pedantic; `unwrap` denied), `cargo test`, coverage, `cargo audit` | Target, 01.6.1 |
 | One script name per check, used by hooks, CI and documents alike | In force for the package scripts and the documents (01.3.5), and in CI, which calls the gate by its name and its own checks by their commands (01.7.1, R-070); hooks (01.3.3, 01.3.4) use the names when they come |
 | Husky: fast checks on commit, the full gate on push | Target, 01.3.3 and 01.3.4 |

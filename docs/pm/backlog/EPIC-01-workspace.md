@@ -648,15 +648,18 @@ the style is enforced by tools, not by memory.
 
 ### 01.4.3 Results as values instead of the error class in `src/`
 
-**Points** 2 · **Status** Ready after 01.4.2 · **Depends on** 01.4.2 · **Traces to** `docs/coding-standards.md`
+**Points** 3 · **Status** Ready after 01.4.2 · **Depends on** 01.4.2 · **Traces to** `docs/coding-standards.md`;
+R-077
 
 As a developer, I want `ResponseError` and its `throw`s replaced by results returned as values, the one `let`
-(`src/VersionPanel.tsx`) removed and the data types made `readonly`, so that the UI code has no exceptions to the
-functional rules.
+(`src/VersionPanel.tsx`) removed, the data types and parameters made `readonly`, and the long functions split, so
+that the UI code has no exceptions to the functional rules or the size limits.
 
 - Given a malformed API response, when it is validated, then the validator returns an error value naming the field,
   and the panel shows the same message to the user as today.
-- Given the exception list from 01.4.2, when the story is done, then it is empty.
+- Given the exception list from 01.4.2, `eslint-suppressions.json` (61 breaches in 8 files when 01.4.2 wrote it:
+  25 parameters and 16 types not read-only, 7 `throw`s, 6 functions over 49 lines, 3 mutations, 2 functions over
+  complexity 10, 1 `let`, 1 class), when the story is done, then it is empty and removed, and `pnpm run lint` passes.
 
 **First failing test:** a vitest test that expects the summary validator to return an error value for a malformed
 response, instead of throwing.

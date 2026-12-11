@@ -171,9 +171,9 @@ pnpm install --frozen-lockfile && uv sync --frozen
 pnpm run gate:push                               # every check; it names the first that fails
 ```
 
-The checks also run one by one: `pnpm run no-js` (no JavaScript file is tracked), `lint` (ruff), `format:check`
-(ruff format), `typecheck` (mypy, then tsc strict), `test` (pytest, then vitest; some shell tests skip without dash,
-zsh, busybox, fish, elvish or pwsh) and `build` (esbuild; a warning fails it).
+The checks also run one by one: `pnpm run no-js` (no JavaScript file is tracked), `lint` (ruff, then ESLint),
+`format:check` (ruff format, then Prettier), `typecheck` (mypy, then tsc strict), `test` (pytest, then vitest; some
+shell tests skip without dash, zsh, busybox, fish, elvish or pwsh) and `build` (esbuild; a warning fails it).
 
 Layout: `src/` is the panel and the Version lab card (TypeScript + React from the dashboard's plugin SDK,
 bundled by `scripts/build.ts` into `dashboard/dist/`); `dashboard/plugin_api.py` holds the FastAPI routes
