@@ -39,7 +39,7 @@ enforced by Husky; Miniconda instead of venv; the WBS, epic → feature → user
 | Area | Runs today | Target, and its story |
 |---|---|---|
 | Python environment | uv (`.venv`) | Miniconda (01.5.2) |
-| Git hooks | Husky: the commit-message check (01.3.1), the privacy check (01.3.2) | fast checks on commit (01.3.3), the full gate on push (01.3.4) |
+| Git hooks | Husky: the commit-message check (01.3.1); on commit, the privacy check (01.3.2), then the fast checks of the staged files (01.3.3) | the full gate on push (01.3.4) |
 | TypeScript checks | `tsc` strict; vitest, with tests that render the components (01.4.3); ESLint with strict type-aware and functional rules and no exception (01.4.2, 01.4.3); Prettier (01.4.2) | unchanged |
 | JavaScript | none tracked: the push gate's `no-js` check fails on one (01.4.1) | unchanged; a file a Hermes plugin host requires may be tracked once a story adds it (D-036) |
 | Rust | none | a Cargo workspace in the gate (01.6.1) |
@@ -56,13 +56,13 @@ pnpm run no-js                          # no JavaScript file is tracked (D-026, 
 pnpm run lint                           # ruff check ., then ESLint on src/, scripts/ and the two configurations
 pnpm run format:check                   # ruff format --check on hvm and tests/hvm_tests, then prettier --check
 pnpm run typecheck                      # mypy, then tsc
-pnpm run test                           # pytest (3,091 passed, 6 skipped: fish, elvish, pwsh not installed), vitest
+pnpm run test                           # pytest (3,105 passed, 6 skipped: fish, elvish, pwsh not installed), vitest
 pnpm run test:coverage                  # vitest with coverage of src/: under 80 % fails
 pnpm run build                          # the esbuild bundle; a warning fails it
 ```
 
-`pnpm run gate:commit` runs lint, format:check and typecheck (01.3.3 narrows it to the staged files). Two more
-commands, not gates:
+`pnpm run gate:commit` runs the checks of the staged files that the pre-commit hook runs (01.3.3): per language,
+the gate's checks on those files and their related tests. Two more commands, not gates:
 
 ```bash
 uv run pytest -q -p no:cacheprovider -rs   # lists every skipped test and why

@@ -44,7 +44,7 @@ global standards → the tools' defaults.
 | Node versions | Volta | Volta | In force |
 | Rust toolchain | rustup with `rust-toolchain.toml`; clippy pedantic; no `unwrap` | The same | Target, 01.6.1 |
 | One pin for all languages | mise | Not used: Volta, conda and rustup each pin their language | Call (R-039) |
-| Git hooks | Husky for Node; pre-commit for Python, Go and Rust | Husky for every language. Hooks call package scripts: fast checks on commit, the full gate on push | Directive; target 01.3 |
+| Git hooks | Husky for Node; pre-commit for Python, Go and Rust | Husky for every language. Hooks call package scripts: fast checks on commit, the full gate on push | Directive; in force on commit (01.3.1 to 01.3.3), the push hook is target 01.3.4 |
 | Lint and format | ESLint with Prettier; ruff with mypy; clippy with rustfmt | The same, plus functional lint rules for TypeScript | ruff, mypy, ESLint with functional rules and Prettier in force (01.4.2, with no exception since 01.4.3); clippy and rustfmt target 01.6.1 |
 | Tests | TDD for critical logic; coverage at least 80 %; test pyramid | Test-first for all product code; coverage gate at 80 %; a black-box conformance suite judges any port | Test-first in force; the coverage gate is in force for TypeScript (01.4.4) and target 01.3.4 for Python |
 | Observability | Structured logs, metrics, OpenTelemetry, alerts | Local only: clear messages and exit codes, logs kept on the machine. No telemetry and no trace export, because nothing leaves the user's machine (charter, section 3) | Tailored |
