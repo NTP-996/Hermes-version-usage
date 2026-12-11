@@ -31,6 +31,9 @@ from hvm.core.errors import (
 )
 from hvm.core.spec import COMMANDS
 
+# It starts programs: the commit hook leaves it to the push gate (D-040).
+pytestmark = pytest.mark.slow
+
 REPO = Path(__file__).resolve().parents[3]
 VISIBLE = [command.name for command in COMMANDS if not command.hidden]
 

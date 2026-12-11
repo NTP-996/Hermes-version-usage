@@ -22,6 +22,9 @@ from hvm_tests.integration.test_drift_cli import (
     hvm_home,
 )
 
+# It starts programs: the commit hook leaves it to the push gate (D-040).
+pytestmark = pytest.mark.slow
+
 
 @pytest.fixture
 def live(isolated_home: Path) -> LiveHermes:

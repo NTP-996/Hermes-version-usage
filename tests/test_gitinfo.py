@@ -8,6 +8,9 @@ import pytest
 from version_usage.gitinfo import describe_many, head_commit, read_reflog
 from version_usage.timeline import parse_reflog
 
+# It starts programs: the commit hook leaves it to the push gate (D-040).
+pytestmark = pytest.mark.slow
+
 
 def git(repo: Path, *args: str) -> str:
     done = subprocess.run(

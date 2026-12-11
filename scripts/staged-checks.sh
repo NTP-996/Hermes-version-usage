@@ -134,9 +134,10 @@ if [ -n "$typescript$typescript_removed$formatted" ] && [ ! -d node_modules ]; t
   exit 1
 fi
 
-# pytest_files <files...>: the gate's pytest on these files; a file that holds no test yet passes, as in the gate.
+# pytest_files <files...>: the gate's pytest on these files, but for the tests marked slow, which start programs and
+# which the push gate runs (D-040). A file that holds no test here yet passes, as in the gate.
 pytest_files() {
-  uv run --offline --no-sync pytest -q -p no:cacheprovider -- "$@"
+  uv run --offline --no-sync pytest -q -p no:cacheprovider -m "not slow" -- "$@"
   status=$?
   if [ "$status" -eq 5 ]; then return 0; fi
   return "$status"

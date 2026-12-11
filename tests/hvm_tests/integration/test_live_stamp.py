@@ -16,6 +16,9 @@ import pytest
 from hvm.core.shimgen import render_shim
 from hvm_tests.integration.test_drift_cli import AS_OWNER, LiveHermes, executable, hvm_home
 
+# It starts programs: the commit hook leaves it to the push gate (D-040).
+pytestmark = pytest.mark.slow
+
 REPO = Path(__file__).resolve().parents[3]
 
 

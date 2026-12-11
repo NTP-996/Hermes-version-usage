@@ -15,6 +15,9 @@ from hvm.adapters.procs import SubprocessProcs
 from hvm.core.errors import ExitCode, HvmError, NetworkError
 from hvm_tests.unit.proc_state import process_alive
 
+# It starts programs: the commit hook leaves it to the push gate (D-040).
+pytestmark = pytest.mark.slow
+
 IDENTITY = {
     "GIT_AUTHOR_NAME": "Test",
     "GIT_AUTHOR_EMAIL": "test@example.invalid",

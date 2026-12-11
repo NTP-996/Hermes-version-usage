@@ -21,6 +21,9 @@ package = false
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["dashboard", "."]
+markers = [
+    "slow: starts programs (tools, git, shells, hvm), mostly in throwaway repositories or homes; the commit hook leaves it to the push gate (D-040)",
+]
 
 [tool.coverage.run]
 # Measure Python processes the tests start, such as `python -m hvm` for hvm run.

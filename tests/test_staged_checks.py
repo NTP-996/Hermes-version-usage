@@ -11,12 +11,17 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sysconfig
+import tomllib
 from pathlib import Path
 
 import pytest
+
+# It starts programs: the commit hook leaves it to the push gate (D-040).
+pytestmark = pytest.mark.slow
 
 REPO = Path(__file__).resolve().parents[1]
 CHECKS = REPO / "scripts" / "staged-checks.sh"
@@ -36,6 +41,21 @@ HOME = "/" + "home/"  # in two parts, which the privacy check of this file's own
 SHELLCHECK = shutil.which(
     "shellcheck", path=os.pathsep.join((sysconfig.get_path("scripts"), os.environ["PATH"]))
 )
+
+# A test file that starts a program is marked slow, and the commit hook leaves it to the push gate
+# (D-040). Mocking subprocess, or naming its types, starts none.
+STARTS_A_PROGRAM = re.compile(r"\bsubprocess\.(run|Popen|check_output|check_call|call)\(")
+MARKED_SLOW = re.compile(r"^pytestmark = pytest\.mark\.slow$", re.MULTILINE)
+TEST_FILES = [
+    REPO / name
+    for name in subprocess.run(
+        ["git", "-C", str(REPO), "ls-files", "-z", "--", "tests"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.split("\0")
+    if re.search(r"(^|/)test_[^/]*\.py$", name)
+]
 
 CALC = "dashboard/version_usage/calc.py"
 CALC_DOCUMENTED = 'def double(n: int) -> int:\n    """Twice n."""\n    return n * 2\n'
@@ -84,6 +104,17 @@ def conftest(number: int) -> str:
     return "\n".join(lines) + "\n"
 
 
+# A test the commit hook leaves to the push gate.
+SLOW_TEST = """import pytest
+
+from version_usage.slow import SLOW
+
+pytestmark = pytest.mark.slow
+
+
+def test_left_to_the_push_gate() -> None:
+    raise AssertionError(f"the commit hook leaves this test to the push gate: {SLOW}")
+"""
 # What the tools see of git's variables.
 PROBE_TEST = """import os
 
@@ -107,6 +138,7 @@ FILES = {
     STAMP: 'MESSAGE = "a commit of the test"\n',
     PROBE: f"KEPT: list[str] = {json.dumps(KEPT)}\n",
     LOADED: 'NAME = "loaded"\n',
+    "dashboard/version_usage/slow.py": "SLOW = 1\n",
     "hvm/__init__.py": "",
     "plugin/__init__.py": "",
     "tests/test_calc.py": (
@@ -116,6 +148,7 @@ FILES = {
     "tests/test_stamp.py": STAMP_TEST,
     "tests/test_probe.py": PROBE_TEST,
     "tests/test_loaded.py": LOADED_TEST,
+    "tests/test_slow.py": SLOW_TEST,
     "tests/test_shared.py": "SHARED = 2\n\n\ndef test_shared() -> None:\n    assert SHARED == 2\n",
     "tests/test_user.py": (  # an import over lines, as many of this repository's tests have
         "from test_shared import (\n    SHARED,\n)\n\n\n"
@@ -332,6 +365,59 @@ def test_the_tests_that_import_a_staged_test_file_run(repo: Path) -> None:
 
     assert result.returncode == 1
     assert "staged checks: pytest tests/test_shared.py tests/test_user.py\n" in result.stderr
+
+
+def test_a_related_test_marked_slow_is_left_to_the_push_gate(repo: Path) -> None:
+    stage(repo, "dashboard/version_usage/slow.py", "SLOW = 2\n")
+
+    result = check(repo)
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "staged checks: pytest tests/test_slow.py\n" in result.stderr
+    assert "1 deselected" in result.stdout
+
+
+def test_every_test_file_that_starts_a_program_is_marked_slow() -> None:
+    unmarked = [
+        str(path.relative_to(REPO))
+        for path in TEST_FILES
+        if STARTS_A_PROGRAM.search(text := path.read_text(encoding="utf-8"))
+        and not MARKED_SLOW.search(text)
+    ]
+
+    assert unmarked == []
+
+
+def test_no_test_file_that_starts_no_program_is_marked_slow() -> None:
+    marked = [
+        str(path.relative_to(REPO))
+        for path in TEST_FILES
+        if MARKED_SLOW.search(text := path.read_text(encoding="utf-8"))
+        and not STARTS_A_PROGRAM.search(text)
+    ]
+
+    assert marked == []
+
+
+@pytest.mark.parametrize(
+    ("line", "starts"),
+    [
+        ('done = subprocess.run(["git", "status"], check=True)', True),
+        ("process = subprocess.Popen(command)", True),
+        ("subprocess.check_output(command)", True),
+        ('monkeypatch.setattr(subprocess, "run", fake)', False),
+        ("def fake(*args: object) -> subprocess.CompletedProcess[str]:", False),
+    ],
+)
+def test_the_rule_tells_a_started_program_from_a_mock(line: str, starts: bool) -> None:
+    assert bool(STARTS_A_PROGRAM.search(line)) is starts
+
+
+def test_the_slow_marker_is_registered() -> None:
+    with (REPO / "pyproject.toml").open("rb") as file:
+        markers = tomllib.load(file)["tool"]["pytest"]["ini_options"]["markers"]
+
+    assert any(marker.startswith("slow: ") for marker in markers)
 
 
 def test_a_staged_test_file_without_a_test_yet_passes(repo: Path) -> None:

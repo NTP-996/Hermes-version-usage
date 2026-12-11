@@ -15,6 +15,9 @@ import pytest
 from hvm.core.shimgen import render_shim
 from hvm_tests.integration.test_drift_cli import LiveHermes, executable, git, hvm_home
 
+# It starts programs: the commit hook leaves it to the push gate (D-040).
+pytestmark = pytest.mark.slow
+
 REPO = Path(__file__).resolve().parents[3]
 # Prints what hvm set: the version override, the PATH, and a variable given with --env.
 SHOW = ("sh", "-c", 'printf "%s\\n" "${HVM_HERMES_VERSION-unset}" "$PATH" "${GREETING-unset}"')

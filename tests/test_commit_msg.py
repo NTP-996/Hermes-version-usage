@@ -11,6 +11,9 @@ from pathlib import Path
 
 import pytest
 
+# It starts programs: the commit hook leaves it to the push gate (D-040).
+pytestmark = pytest.mark.slow
+
 REPO = Path(__file__).resolve().parents[1]
 CHECK = REPO / "scripts" / "commit-msg.sh"
 HOOK = REPO / ".husky" / "commit-msg"

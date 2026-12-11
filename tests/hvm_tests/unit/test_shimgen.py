@@ -15,6 +15,9 @@ import pytest
 from hvm.core.errors import ExitCode, UsageError
 from hvm.core.shimgen import SHIM_MARKER, TOOLS, is_hvm_shim, render_shim, sh_quote
 
+# It starts programs: the commit hook leaves it to the push gate (D-040).
+pytestmark = pytest.mark.slow
+
 HVM_HOME = "/home/u/.hvm"
 LIVE_ROOT = "/home/u/.hermes/hermes-agent"
 

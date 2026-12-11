@@ -39,6 +39,9 @@ from hvm.core.identity import shim_stamp_version
 from hvm.core.resolve import resolve
 from hvm.core.shimgen import TOOLS, render_shim
 
+# It starts programs: the commit hook leaves it to the push gate (D-040).
+pytestmark = pytest.mark.slow
+
 # The shells the shim must behave the same in, as the start of their command lines.
 SHELLS = {
     "dash": ("dash",),

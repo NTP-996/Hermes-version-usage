@@ -19,6 +19,9 @@ from hvm.core.errors import UsageError
 from hvm.core.rcfile import apply
 from hvm.core.shells import RcTarget, body, detect, reads_crlf, targets
 
+# It starts programs: the commit hook leaves it to the push gate (D-040).
+pytestmark = pytest.mark.slow
+
 HOME = PurePosixPath("/home/u")
 ALL_SHELLS = ("bash", "zsh", "fish", "elvish", "powershell")
 # Characters that are special somewhere outside double quotes; inside them all are literal.

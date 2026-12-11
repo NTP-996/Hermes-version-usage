@@ -17,6 +17,9 @@ import pytest
 
 from hvm import __version__
 
+# It starts programs: the commit hook leaves it to the push gate (D-040).
+pytestmark = pytest.mark.slow
+
 REPO = Path(__file__).resolve().parents[3]
 
 

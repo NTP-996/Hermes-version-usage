@@ -34,6 +34,9 @@ from hvm.core.spec import build_parser
 from hvm.ports import ProcResult, Procs
 from hvm.usecases import setup
 
+# It starts programs: the commit hook leaves it to the push gate (D-040).
+pytestmark = pytest.mark.slow
+
 BASH = shutil.which("bash")
 ZSH = shutil.which("zsh")
 NEEDS_BASH = pytest.mark.skipif(BASH is None, reason="bash is not installed")

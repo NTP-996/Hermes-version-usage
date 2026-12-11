@@ -4,6 +4,11 @@ import os
 import subprocess
 from pathlib import Path
 
+import pytest
+
+# It starts programs: the commit hook leaves it to the push gate (D-040).
+pytestmark = pytest.mark.slow
+
 SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "lab-remove.sh"
 GIT_IDENTITY = ("-c", "user.name=lab test", "-c", "user.email=lab-test@example.invalid")
 

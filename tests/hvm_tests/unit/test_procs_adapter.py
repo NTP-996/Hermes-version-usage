@@ -19,6 +19,9 @@ from hvm.core.errors import ExitCode, HvmError
 from hvm.ports import ProcResult
 from hvm_tests.unit.proc_state import process_alive
 
+# It starts programs: the commit hook leaves it to the push gate (D-040).
+pytestmark = pytest.mark.slow
+
 REPO = Path(__file__).resolve().parents[3]
 PATH = "/usr/bin:/bin"
 

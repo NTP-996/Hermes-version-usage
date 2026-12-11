@@ -15,6 +15,9 @@ from pathlib import Path
 
 import pytest
 
+# It starts programs: the commit hook leaves it to the push gate (D-040).
+pytestmark = pytest.mark.slow
+
 REPO = Path(__file__).resolve().parents[1]
 RECHECK = REPO / "scripts" / "recheck-commits.sh"
 SHELLCHECK = shutil.which(

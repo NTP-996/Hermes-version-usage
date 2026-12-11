@@ -25,6 +25,9 @@ from hvm.core.errors import UsageError
 from hvm.core.shells import SHELLS
 from hvm.core.spec import COMMANDS, GLOBAL_OPTIONS, Command, Option, Positional
 
+# It starts programs: the commit hook leaves it to the push gate (D-040).
+pytestmark = pytest.mark.slow
+
 BASH = shutil.which("bash")
 ZSH = shutil.which("zsh")
 SHELLCHECK = Path(sys.executable).with_name("shellcheck")

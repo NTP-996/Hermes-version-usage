@@ -16,6 +16,9 @@ from pathlib import Path
 
 import pytest
 
+# It starts programs: the commit hook leaves it to the push gate (D-040).
+pytestmark = pytest.mark.slow
+
 REPO = Path(__file__).resolve().parents[1]
 SCRIPTS: dict[str, str] = json.loads((REPO / "package.json").read_text(encoding="utf-8"))["scripts"]
 SUPPRESSIONS = REPO / "eslint-suppressions.json"
