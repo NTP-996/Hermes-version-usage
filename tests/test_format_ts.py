@@ -18,8 +18,14 @@ import pytest
 REPO = Path(__file__).resolve().parents[1]
 SCRIPTS: dict[str, str] = json.loads((REPO / "package.json").read_text(encoding="utf-8"))["scripts"]
 COPIED = ("src", "scripts", "eslint.config.ts", "package.json", ".prettierrc.json")
-# One statement of 110 characters: Prettier breaks it at its default width of 80, not at 120.
-WIDE = "export const planted = [" + ", ".join(str(n) for n in range(101, 117)) + ", 1000];\n"
+
+
+def statement(width: int) -> str:
+    """An array of numbers on one line of `width` characters (120 or 121): Prettier may break it."""
+    last = "1000" if width == 120 else "10000"
+    text = "export const planted = [" + ", ".join(str(n) for n in range(101, 119)) + f", {last}];"
+    assert len(text) == width
+    return text + "\n"
 
 
 @pytest.fixture
@@ -63,21 +69,12 @@ def test_an_unformatted_file_fails_the_check_and_is_named(copy: Path, folder: st
     assert f"{folder}/planted.ts" in result.stdout + result.stderr
 
 
-def test_the_width_is_120(copy: Path) -> None:
-    assert len(WIDE.rstrip("\n")) == 110
-    (copy / "src" / "wide.ts").write_text(WIDE, encoding="utf-8")
+@pytest.mark.parametrize(("width", "status"), [(120, 0), (121, 1)])
+def test_a_statement_of_120_characters_passes_and_one_of_121_fails(
+    copy: Path, width: int, status: int
+) -> None:
+    (copy / "src" / "wide.ts").write_text(statement(width), encoding="utf-8")
 
     result = check(copy)
 
-    assert result.returncode == 0, result.stdout + result.stderr
-
-
-def test_a_statement_wider_than_120_is_refused(copy: Path) -> None:
-    wider = WIDE.replace("1000]", "1000, 117, 118, 119]")
-    assert len(wider.rstrip("\n")) > 120
-    (copy / "src" / "wide.ts").write_text(wider, encoding="utf-8")
-
-    result = check(copy)
-
-    assert result.returncode == 1
-    assert "src/wide.ts" in result.stdout + result.stderr
+    assert result.returncode == status, result.stdout + result.stderr
