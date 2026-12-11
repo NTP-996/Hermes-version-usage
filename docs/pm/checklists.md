@@ -93,6 +93,7 @@ installs the system packages in step 4):
 | dash, zsh with its `zsh/zpty` module, busybox, strace | the OS's package manager (the owner, in step 4) | the shim contract tests and the tests that no process starts |
 | fish, elvish, pwsh (optional) | the OS's package manager or the projects' own releases (the owner, in step 4); the tests look for them only in `/usr/bin` and `/bin`, so a binary installed elsewhere needs a link there | 6 tests that skip without them |
 | An older `python3.x` (3.8 to 3.11) on the `PATH` (optional) | the OS's package manager (the owner, in step 4) | 1 test that skips without it |
+| react and react-dom 19.1.10, with scheduler 0.26.0, about 6.8 MB unpacked (D-039) | the npm registry, through `pnpm-lock.yaml` | 01.4.3 on: the tests that render the dashboard's components; the bundle uses the dashboard's own React |
 | The `superpowers` Claude Code plugin | the `claude-plugins-official` marketplace (the owner installs it, or the session after the yes) | the implementation plans' skills |
 | Later in EPIC-01: Husky and commitlint (01.3.1); ESLint, typescript-eslint, a functional-style ESLint plugin and Prettier (01.4.2); vitest's coverage provider (01.4.4); Miniconda and conda-forge packages (01.5.2); the Rust toolchain through rustup, cargo-audit and a coverage tool (01.6.1); the same tools in CI (01.7.1) | the npm registry; repo.anaconda.com and conda-forge; rustup.rs and crates.io | those stories |
 
