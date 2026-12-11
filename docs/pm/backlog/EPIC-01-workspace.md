@@ -681,8 +681,9 @@ the style is enforced by tools, not by memory.
 
 ### 01.4.3 Results as values instead of the error class in `src/`
 
-**Points** 5 · **Status** In progress (2026-12-11) · **Depends on** 01.4.2 (Done) · **Traces to**
-`docs/coding-standards.md`; R-077; D-039; R-079; plan: `docs/superpowers/plans/2026-12-11-01.4.3-results-as-values.md`
+**Points** 5 · **Status** Done (2026-12-11; `aa35997`, `3cb8fe6`, `5f3f0b1`, `aa35845`, `d1b71d2`, `bb04b53`) ·
+**Depends on** 01.4.2 (Done) · **Traces to** `docs/coding-standards.md`; R-077; D-039; R-079; R-080; plan:
+`docs/superpowers/plans/2026-12-11-01.4.3-results-as-values.md`
 
 As a developer, I want `ResponseError` and its `throw`s replaced by results returned as values, the one `let`
 (`src/VersionPanel.tsx`) removed, the data types and parameters made `readonly`, and the long functions split, so
@@ -699,10 +700,38 @@ that the UI code has no exceptions to the functional rules or the size limits.
 **First failing test:** a vitest test that expects the summary validator to return an error value for a malformed
 response, instead of throwing.
 
+**Evidence** (2026-12-11; logs in the git-ignored `.local/gate-logs/2026-12-11/01.4.3/`, the review in
+`.local/reviews/2026-12-11/01.4.3/`):
+
+- First failing test: "rejects a response without a version list" in `src/summary.test.ts`, rewritten to expect
+  `{ ok: false, error: "unexpected response: response.versions is not a list" }`, failed while `parseSummary` threw,
+  with the other result tests; it passes since `3cb8fe6`.
+- Criterion 1: `parseSummary` and `parseLab` return a result whose error names the field. The messages of 24
+  malformed and 2 valid responses, recorded against the throwing code (`aa35997`), hold unchanged, and 11 more pin
+  the order of the checks; in the fresh review a fuzzer found the new parsers equal to the throwing ones on 400,000
+  responses with 1 to 6 faults. Both panels show a malformed response's message, the version panel after "Could not
+  load per-version usage:", and a failed fetch's own message (`src/effects.test.ts`, `bb04b53`).
+- Criterion 2: `eslint-suppressions.json` went from 61 breaches in 8 files to 43 in 7 (`3cb8fe6`), to the 8 size
+  breaches in 3 files (`5f3f0b1`), to none, and was removed (`aa35845`); `pnpm run lint` passes, and tests refuse a
+  new list, at its default path or through a lint script's `--suppress` options.
+- Criterion 3: 20 snapshots of what the components render, recorded before any split (`aa35997`), hold unchanged
+  through every step: the controls, the tiles and the table, the version panel loading, with an error, with data and
+  with one recorded version, the lab section loading, with an error, with data, starting a run and running one. Tests
+  pin each component's initial states, and run the effects' bodies with a fake fetch, setters and timers.
+- Downloads: react and react-dom 19.1.10 with scheduler 0.26.0, development dependencies for the render tests
+  (D-039); `pnpm audit` finds no known vulnerability, and the bundle did not change with the install.
+- Gates and CI: `pnpm run gate:push` passed (pytest 3,063 passed, 6 skipped; vitest 120 passed), and CI passed on
+  every pushed commit of the story.
+- Mutation: 18 mutants of the effects, the initial states and the order of the checks; each fails the test written
+  for it.
+- Fresh review (Definition of Done, item 6), checked by a skeptic: 4 findings, 1 medium, all confirmed, none against
+  the criteria, all taken up in `bb04b53` (R-080): the untested effects, the order of the checks, the list's guard
+  and the paused M1 plan.
+
 ### 01.4.4 A coverage floor of 80 % for the TypeScript
 
 **Points** 2 · **Status** Ready · **Depends on** 01.3.5 (Done), Q-023 · **Traces to** the owner's standard
-(80 %); R-066 (the review of 01.4.5)
+(80 %); R-066 (the review of 01.4.5); R-081
 
 As the owner, I want vitest to measure coverage and fail under 80 %, so that the UI code meets the same floor as
 the rest.
@@ -712,7 +741,7 @@ the rest.
 - Given a file of `src/` that no test loads, then it counts as uncovered: vitest 4 measures only the files that the
   tests load unless `coverage.include` names `src/`.
 - Given the coverage provider, then it is `@vitest/coverage-v8` at exactly vitest's version, as vitest 4 requires.
-- Given vitest's configuration, then it collects only `src/**/*.test.ts`: no test of a worktree under
+- Given vitest's configuration, then it collects only `src/**/*.test.{ts,tsx}`: no test of a worktree under
   `.claude/worktrees/` or of a build folder.
 
 **First failing test:** `pnpm run test:coverage` does not exist today; then, a source file without tests must lower

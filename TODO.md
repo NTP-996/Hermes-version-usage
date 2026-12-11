@@ -9,15 +9,14 @@ up, and independent Ready work goes on meanwhile.
 
 ## Now
 
-01.4.3, results as values instead of the error class in `src/` (in progress; R-077 and R-079 refined it: it empties and removes
-`eslint-suppressions.json`, 61 breaches in 8 files).
-01.4.2 is Done: `lint` checks the TypeScript with ESLint's strict type-aware rules, the functional rules and the
-size limits, and refuses a focused test; `format:check` checks it with Prettier; the fresh review's 8 findings are
-taken up (R-078).
+01.4.4, a coverage floor of 80 % for the TypeScript (Ready; R-066 and R-081 refined it).
+01.4.3 is Done: the validators return results, every type and parameter of `src/` is read-only, no function
+is over the size limits, and `eslint-suppressions.json` is gone; tests that render the components (D-039) held
+their output through the refactor, and the fresh review's 4 findings are taken up (R-080).
 
 ## Next: EPIC-01, in order
 
-01.4.4 · 01.3.3 · 01.3.4 · 01.2.3 · 01.2.4 · 01.6.4 · 01.6.2 ·
+01.3.3 · 01.3.4 · 01.2.3 · 01.2.4 · 01.6.4 · 01.6.2 ·
 01.5.2 · 01.6.1 · 01.7.3 · 01.7.2 · 01.7.4 · 01.7.5
 
 **Read-only work that can run alongside, if the owner wants it:** 03.1.1 (finish the Compare design review) and
