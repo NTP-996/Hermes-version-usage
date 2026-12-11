@@ -533,13 +533,14 @@ program has started, leaves the program's child running today.
 ### 01.3.3 On commit: fast checks of the staged files
 
 **Points** 3 · **Status** In progress (2026-12-12) · **Depends on** 01.3.1 (Done), 01.3.5 (Done) · **Traces to**
-ADR-001; RK-10; R-084; plan: `docs/superpowers/plans/2026-12-12-01.3.3-staged-checks.md`
+ADR-001; RK-10; R-084; R-085; D-040; plan: `docs/superpowers/plans/2026-12-12-01.3.3-staged-checks.md`
 
 As a developer, I want the commit hook to check formatting, lint and types of the staged files and run the tests
 related to them, per language, in under five seconds warm, so that mistakes are caught at the commit without
 slowing the test-first loop.
 
-- Given staged Python files, when committing, then ruff checks and format checks them and the related tests run.
+- Given staged Python files, when committing, then ruff checks and format checks them and the related tests run,
+  but for those marked as slow, which the push gate runs (D-040).
 - Given staged TypeScript files, when committing, then type checks and the related vitest tests run (and ESLint
   and Prettier once 01.4.2 is done); Rust files get `cargo fmt --check` once 01.6.1 is done.
 - Given a typical commit, when the hook runs warm, then it takes under five seconds; the measured time is recorded.
