@@ -34,14 +34,15 @@ def gate_checks(name: str) -> list[str]:
         (
             "lint:ts",
             "eslint --flag unstable_native_nodejs_ts_config --max-warnings=0"
-            " src scripts eslint.config.ts",
+            " src scripts eslint.config.ts vitest.config.ts",
         ),
         ("format:check:py", "uv run ruff format --check hvm tests/hvm_tests"),
-        ("format:check:ts", "prettier --check src scripts eslint.config.ts"),
+        ("format:check:ts", "prettier --check src scripts eslint.config.ts vitest.config.ts"),
         ("typecheck:py", "uv run mypy"),
         ("typecheck:ts", "tsc --noEmit -p ."),
         ("test:py", "uv run pytest -q -p no:cacheprovider"),
         ("test:ts", "vitest run --allowOnly=false"),
+        ("test:coverage", "vitest run --allowOnly=false --coverage"),
         ("build", "node scripts/build.ts"),
         ("no-js", "sh scripts/no-js.sh"),
     ],
@@ -100,6 +101,7 @@ def test_the_push_gate_runs_every_check_and_leaves_all_shells_to_ci() -> None:
         "format:check",
         "typecheck",
         "test",
+        "test:coverage",
         "build",
     ]
     assert not any("HVM_REQUIRE_ALL_SHELLS" in command for command in SCRIPTS.values())
@@ -121,6 +123,7 @@ def test_the_scripts_are_the_named_checks_and_nothing_else() -> None:
         "test",
         "test:py",
         "test:ts",
+        "test:coverage",
         "build",
         "gate:commit",
         "gate:push",

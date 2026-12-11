@@ -8,6 +8,7 @@ dashboard/dist/
 .coverage
 coverage.xml
 htmlcov/
+/coverage/
 # never committed in a public repository (R-038): secrets, local settings, raw machine facts (R-036)
 .env
 .env.*

@@ -19,7 +19,7 @@ import pytest
 REPO = Path(__file__).resolve().parents[1]
 SCRIPTS: dict[str, str] = json.loads((REPO / "package.json").read_text(encoding="utf-8"))["scripts"]
 SUPPRESSIONS = REPO / "eslint-suppressions.json"
-COPIED = ("src", "scripts", "package.json", "tsconfig.json", "eslint.config.ts")
+COPIED = ("src", "scripts", "package.json", "tsconfig.json", "eslint.config.ts", "vitest.config.ts")
 
 
 def long_function() -> str:

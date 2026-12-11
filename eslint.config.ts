@@ -16,7 +16,7 @@ const typescript = "{ts,tsx,mts,cts}";
 export default defineConfig([
   {
     name: "hermes-version-usage/typescript",
-    files: [`src/**/*.${typescript}`, `scripts/**/*.${typescript}`, "eslint.config.ts"],
+    files: [`src/**/*.${typescript}`, `scripts/**/*.${typescript}`, "eslint.config.ts", "vitest.config.ts"],
     extends: [js.configs.recommended, tseslint.configs.strictTypeChecked],
     languageOptions: { parserOptions: { projectService: true } },
     linterOptions: { noInlineConfig: true },

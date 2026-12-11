@@ -17,7 +17,14 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[1]
 SCRIPTS: dict[str, str] = json.loads((REPO / "package.json").read_text(encoding="utf-8"))["scripts"]
-COPIED = ("src", "scripts", "eslint.config.ts", "package.json", ".prettierrc.json")
+COPIED = (
+    "src",
+    "scripts",
+    "eslint.config.ts",
+    "vitest.config.ts",
+    "package.json",
+    ".prettierrc.json",
+)
 
 
 def statement(width: int) -> str:
