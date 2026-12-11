@@ -22,7 +22,7 @@
     "typecheck:py": "uv run mypy",
     "typecheck:ts": "tsc --noEmit -p .",
     "test": "pnpm run test:py && pnpm run test:ts",
-    "test:py": "uv run pytest -q -p no:cacheprovider",
+    "test:py": "uv run pytest -q -p no:cacheprovider --cov=hvm --cov=dashboard --cov=plugin --cov-report=term:skip-covered --cov-fail-under=80",
     "test:ts": "vitest run --allowOnly=false",
     "test:coverage": "vitest run --allowOnly=false --coverage",
     "build": "node scripts/build.ts",
