@@ -730,8 +730,8 @@ response, instead of throwing.
 
 ### 01.4.4 A coverage floor of 80 % for the TypeScript
 
-**Points** 2 · **Status** In progress (2026-12-11) · **Depends on** 01.3.5 (Done), Q-023 · **Traces to** the
-owner's standard (80 %); R-066 (the review of 01.4.5); R-081; R-082; plan:
+**Points** 2 · **Status** Done (2026-12-12; `7acb773`, `d109213`, `a80082f`, `8b3fa45`) · **Depends on** 01.3.5
+(Done), Q-023 · **Traces to** the owner's standard (80 %); R-066 (the review of 01.4.5); R-081; R-082; R-083; plan:
 `docs/superpowers/plans/2026-12-11-01.4.4-coverage-floor.md`
 
 As the owner, I want vitest to measure coverage and fail under 80 %, so that the UI code meets the same floor as
@@ -749,6 +749,32 @@ the rest.
 
 **First failing test:** `pnpm run test:coverage` does not exist today; then, a source file without tests must lower
 the measured figure.
+
+**Evidence** (2026-12-11 and 2026-12-12; logs in the git-ignored `.local/gate-logs/2026-12-11/01.4.4/` and
+`.local/gate-logs/2026-12-12/01.4.4/`, the review in `.local/reviews/2026-12-11/01.4.4/`):
+
+- First failing test: `tests/test_coverage_ts.py` and the script names, written first, failed while
+  `test:coverage` and `vitest.config.ts` did not exist; they pass since `d109213`.
+- Criterion 1: `pnpm run test:coverage` fails when lines, branches, functions or statements of `src/` are covered
+  under 80 %; a copy with untested code fails with each measure's message, and a test pins the floor of each
+  measure. The measured values on 2026-12-12: statements 92.04 %, branches 91.15 %, functions 91.11 %, lines
+  92.4 %.
+- Criterion 2: every TypeScript file of `src/` but the tests counts, `.mts`, `.cts` and declarations included, also
+  one that no test loads (`index.tsx`, `react-shim.ts` and `sdk.ts` at 0 %); a test compares the counted files with
+  those of `src/`, an untested file of each extension lowers the figure, and a test refuses a coverage hint, which
+  would take code out of the count (`8b3fa45`, R-083).
+- Criterion 3: `@vitest/coverage-v8` 4.1.12, at vitest's exact version, pinned (19 packages, about 7.4 MB, from the
+  table "Downloads"); `pnpm audit` finds no known vulnerability.
+- Criterion 4: vitest collects `src/**/*.test.{ts,tsx}` only (R-081); a failing test in another folder, a worktree or
+  a build folder does not run, and a test refuses a file of `src/` named like a test that vitest would not collect.
+- Criterion 5: `pnpm run gate:push` runs `test:coverage` after `test` (R-082); tsc, ESLint and Prettier check
+  `vitest.config.ts`; the reports go to `coverage/`, which git ignores.
+- Gates and CI: `pnpm run gate:push` passed (pytest 3,091 passed, 6 skipped; vitest 120 passed; coverage over the
+  floor), and CI passed on every pushed commit of the story, the floor included.
+- Mutation: of 7 mutants of the configuration and 5 of the review's fixes, each fails a test.
+- Fresh review (Definition of Done, item 6), checked by a skeptic: 6 findings, 2 medium, all confirmed and all taken
+  up in `8b3fa45` (R-083): the `.mts` and `.cts` files, coverage hints, the tests' hold on each measure, declaration
+  files, tests that would not run, and two documents.
 
 ### 01.4.5 Vitest past its known vulnerabilities
 

@@ -9,14 +9,14 @@ up, and independent Ready work goes on meanwhile.
 
 ## Now
 
-01.4.4, a coverage floor of 80 % for the TypeScript (in progress; R-066, R-081 and R-082 refined it).
-01.4.3 is Done: the validators return results, every type and parameter of `src/` is read-only, no function
-is over the size limits, and `eslint-suppressions.json` is gone; tests that render the components (D-039) held
-their output through the refactor, and the fresh review's 4 findings are taken up (R-080).
+01.3.3, on commit: fast checks of the staged files (Ready).
+01.4.4 is Done: `pnpm run test:coverage` fails under 80 % for any measure of every TypeScript file of `src/`, the
+push gate runs it, so CI checks the floor (92 % of lines today), and the fresh review's 6 findings are taken up
+(R-083).
 
 ## Next: EPIC-01, in order
 
-01.3.3 · 01.3.4 · 01.2.3 · 01.2.4 · 01.6.4 · 01.6.2 ·
+01.3.4 · 01.2.3 · 01.2.4 · 01.6.4 · 01.6.2 ·
 01.5.2 · 01.6.1 · 01.7.3 · 01.7.2 · 01.7.4 · 01.7.5
 
 **Read-only work that can run alongside, if the owner wants it:** 03.1.1 (finish the Compare design review) and
