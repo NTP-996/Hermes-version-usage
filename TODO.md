@@ -9,7 +9,7 @@ up, and independent Ready work goes on meanwhile.
 
 ## Now
 
-01.3.4, on push: the full gate with coverage thresholds (Ready).
+01.3.4, on push: the full gate with coverage thresholds (in progress; R-088).
 01.3.3 is Done: the commit hook checks the staged files as the push gate does, per language, and runs their related
 tests but those marked slow, which start programs and which the push gate and CI run (D-040); over the last 22 code
 commits it took 3.4 s at the median and 4.7 s at most, and both fresh reviews' findings are taken up (R-085, R-087).

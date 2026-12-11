@@ -591,9 +591,9 @@ slowing the test-first loop.
 
 ### 01.3.4 On push: the full gate with coverage thresholds
 
-**Points** 3 · **Status** Ready · **Depends on** 01.3.1 (Done), 01.3.5 (Done), 01.3.6 (Done),
-01.3.7 (Done) ·
-**Traces to** the owner's standard (80 %)
+**Points** 3 · **Status** In progress (2026-12-12) · **Depends on** 01.3.1 (Done), 01.3.5 (Done), 01.3.6 (Done),
+01.3.7 (Done) · **Traces to** the owner's standard (80 %); R-059; R-061; R-064; R-082; R-088; plan:
+`docs/superpowers/plans/2026-12-12-01.3.4-push-gate.md`
 
 As the owner, I want the push hook to run the full gate with a coverage floor of 80 %, so that nothing that would
 fail CI is pushed.
