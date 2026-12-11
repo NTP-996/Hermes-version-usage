@@ -1,0 +1,226 @@
+/**
+ * What each component renders (story 01.4.3, D-039): recorded as snapshots before any component was split, and kept
+ * through the refactor. The two components that hold state fetch in an effect, which server rendering does not run:
+ * their `useState` calls are given the states to show, in the order the components make them.
+ */
+
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, expect, it, vi } from "vitest";
+
+import type { LabState, LabVersion } from "./lab";
+import { makeLabSection } from "./LabSection";
+import type { HermesBoxProps, HermesPluginSdk } from "./sdk";
+import type { Summary, VersionRow } from "./summary";
+import { makeVersionPanel } from "./VersionPanel";
+import { Controls, Tiles, VersionTable } from "./views";
+
+const NONE = { tokens_per_session: null, tokens_per_call: null, cost_per_session: null };
+
+function row(version: string, sessions: number, fields: Readonly<Partial<VersionRow>> = {}): VersionRow {
+  return {
+    version,
+    since: version === "earlier install" ? null : 1795694400,
+    sessions,
+    api_calls: sessions * 3,
+    input_tokens: 1000 * sessions,
+    output_tokens: 100 * sessions,
+    cache_read_tokens: 50 * sessions,
+    reasoning_tokens: 0,
+    estimated_cost_usd: 0.01 * sessions,
+    actual_cost_usd: 0,
+    tokens_per_session: sessions ? 1150 : null,
+    tokens_per_call: sessions ? 383.3 : null,
+    cost_per_session: sessions ? 0.01 : null,
+    cache_read_per_session: sessions ? 50 : null,
+    change_pct: NONE,
+    flags: NONE,
+    low_sample: false,
+    ...fields,
+  };
+}
+
+const ROWS = [
+  row("v0.24.0", 12, {
+    tokens_per_session: 1400,
+    change_pct: { tokens_per_session: 21.7, tokens_per_call: 4.2, cost_per_session: null },
+    flags: { tokens_per_session: "up", tokens_per_call: "flat", cost_per_session: null },
+  }),
+  row("v0.23.9", 3, { low_sample: true, change_pct: { ...NONE, tokens_per_session: -12.5 } }),
+  row("v0.23.4", 20),
+  row("earlier install", 7),
+];
+
+function summaryOf(versions: readonly VersionRow[]): Summary {
+  return {
+    current_version: "v0.24.0",
+    versions: [...versions],
+    models: ["local/qwen2.5-3b-64k", "openrouter/some-model"],
+    timeline: [{ label: "v0.23.4", commit: "ccc3333", since: 1795694400 }],
+    compared_metrics: ["tokens_per_session", "tokens_per_call", "cost_per_session"],
+    flag_threshold_pct: 10,
+    min_sessions_for_trend: 5,
+    earlier_install_label: "earlier install",
+  };
+}
+
+const SUMMARY = summaryOf(ROWS);
+const ONE_VERSION = summaryOf([ROWS[0] ?? row("v0.24.0", 1), row("earlier install", 7)]);
+
+function version(name: string, fields: Readonly<Partial<LabVersion>> = {}): LabVersion {
+  return { version: name, installed: true, job: null, runs: 0, ...fields };
+}
+
+const JOB = { started_at: 10, finished_at: null, total: 6, error: null, pid: 4242 };
+
+const LAB: LabState = {
+  versions: [
+    version("v0.23.4", { runs: 2, job: { ...JOB, version: "v0.23.4", state: "finished", done: 6 } }),
+    version("v0.23.5", { installed: false }),
+    version("v0.23.6", { runs: 2, job: { ...JOB, version: "v0.23.6", state: "failed", done: 3, error: "no model" } }),
+  ],
+  prompts: [
+    { id: "plain", text: "In one sentence, what is a hash map?" },
+    { id: "custom", text: "A prompt of the user's own" },
+  ],
+  runs_per_prompt: 2,
+  comparisons: [
+    {
+      prompt_id: "plain",
+      versions: {
+        "v0.23.4": {
+          runs: 2,
+          tokens_per_session: 2891,
+          tokens_per_call: 1445.5,
+          api_calls_per_session: 2,
+          change_pct: null,
+        },
+        "v0.23.6": {
+          runs: 2,
+          tokens_per_session: 3400,
+          tokens_per_call: 1700,
+          api_calls_per_session: 2,
+          change_pct: 17.6,
+        },
+      },
+    },
+    { prompt_id: "custom", versions: { "v0.23.4": { ...EMPTY_STATS() } } },
+  ],
+};
+
+function EMPTY_STATS(): LabState["comparisons"][number]["versions"][string] {
+  return { runs: 0, tokens_per_session: null, tokens_per_call: null, api_calls_per_session: null, change_pct: null };
+}
+
+const RUNNING: LabState = {
+  ...LAB,
+  versions: [version("v0.23.4", { runs: 2, job: { ...JOB, version: "v0.23.4", state: "running", done: 2 } })],
+};
+
+function box(name: string): React.ComponentType<HermesBoxProps> {
+  return function Box({ className, children }: Readonly<HermesBoxProps>): React.ReactElement {
+    return (
+      <div data-host={name} className={className}>
+        {children}
+      </div>
+    );
+  };
+}
+
+const SDK: HermesPluginSdk = {
+  React,
+  components: { Card: box("Card"), CardContent: box("CardContent") },
+  fetchJSON: () => new Promise<unknown>(() => undefined),
+};
+
+const ignore = (): undefined => undefined;
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+/** Render `element` with its component's `useState` calls answered, in order, by `states`. */
+function renderWith(states: readonly unknown[], element: Readonly<React.ReactElement>): string {
+  const spy = vi.spyOn(React, "useState");
+  states.forEach((state) => {
+    spy.mockImplementationOnce((() => [state, ignore]) as unknown as typeof React.useState);
+  });
+  return renderToStaticMarkup(element);
+}
+
+it.each([
+  ["a version compared with an older one", { version: "v0.24.0", compareWith: "v0.23.9" }],
+  ["a version compared with nothing", { version: "v0.23.9", compareWith: null }],
+])("the controls render %s", (_case, selection) => {
+  const html = renderToStaticMarkup(
+    <Controls
+      summary={SUMMARY}
+      selection={selection}
+      model="local/qwen2.5-3b-64k"
+      source="interactive"
+      onSelect={ignore}
+      onModel={ignore}
+      onSource={ignore}
+    />,
+  );
+
+  expect(html).toMatchSnapshot();
+});
+
+it.each([
+  ["no comparison", ROWS[0], null],
+  ["a comparison with enough sessions", ROWS[0], ROWS[2]],
+  ["a comparison with few sessions", ROWS[0], ROWS[1]],
+  ["a version with no sessions", row("v0.25.0", 0), ROWS[0]],
+])("the tiles render %s", (_case, shown, compare) => {
+  const html = renderToStaticMarkup(<Tiles summary={SUMMARY} row={shown ?? row("v0", 1)} compare={compare ?? null} />);
+
+  expect(html).toMatchSnapshot();
+});
+
+it("the table renders every version, the running one and the selected one marked", () => {
+  expect(renderToStaticMarkup(<VersionTable summary={SUMMARY} selected="v0.23.9" />)).toMatchSnapshot();
+});
+
+const PANEL_STATES: readonly (readonly [string, readonly unknown[]])[] = [
+  ["loading the first time", ["", "all", { status: "loading", previous: null }, null]],
+  [
+    "loading again over the last data",
+    ["m", "automated", { status: "loading", previous: SUMMARY }, { version: "v0.24.0", compareWith: "v0.23.4" }],
+  ],
+  ["an error", ["", "all", { status: "error", message: "unexpected response: response is not an object" }, null]],
+  ["the data", ["", "all", { status: "ready", summary: SUMMARY }, { version: "v0.24.0", compareWith: "v0.23.4" }]],
+  [
+    "the data without a comparison",
+    ["", "all", { status: "ready", summary: SUMMARY }, { version: "v0.23.4", compareWith: null }],
+  ],
+  [
+    "one recorded version",
+    ["", "all", { status: "ready", summary: ONE_VERSION }, { version: "v0.24.0", compareWith: null }],
+  ],
+  [
+    "data whose selected version is gone",
+    ["", "all", { status: "ready", summary: SUMMARY }, { version: "v9", compareWith: null }],
+  ],
+];
+
+it.each(PANEL_STATES)("the version panel renders %s", (_case, states) => {
+  const Panel = makeVersionPanel(SDK);
+
+  expect(renderWith(states, <Panel />)).toMatchSnapshot();
+});
+
+const LAB_STATES: readonly (readonly [string, readonly unknown[]])[] = [
+  ["loading", [null, null, false]],
+  ["an error before any data", [null, "unexpected response: response is not an object", false]],
+  ["the data", [LAB, null, false]],
+  ["the data while a run starts", [LAB, null, true]],
+  ["a running test", [RUNNING, null, false]],
+  ["the data and an error", [LAB, "HTTP 500", false]],
+];
+
+it.each(LAB_STATES)("the lab section renders %s", (_case, states) => {
+  const Lab = makeLabSection(SDK);
+
+  expect(renderWith(states, <Lab />)).toMatchSnapshot();
+});

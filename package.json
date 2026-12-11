@@ -38,6 +38,8 @@
     "eslint-plugin-functional": "10.0.1",
     "husky": "9.1.7",
     "prettier": "3.10.2",
+    "react": "19.1.10",
+    "react-dom": "19.1.10",
     "typescript": "5.8.3",
     "typescript-eslint": "8.75.0",
     "vitest": "4.1.12"
