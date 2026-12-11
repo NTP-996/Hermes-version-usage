@@ -15,6 +15,7 @@ import re
 import shutil
 import subprocess
 import sysconfig
+from functools import cache
 from pathlib import Path
 
 import pytest
@@ -39,10 +40,9 @@ AT = "@"
 NO_REPLY = "12345+someone" + AT + "users.noreply.github.com"
 PRIVATE = "someone" + AT + "example.org"
 HOME = "/" + "home/"  # in two parts, which the privacy check of this file's own commit lets pass
-# The git variables that reach the gate: the user's configuration files, as the tests set them, and
-# git's own programs, which git hands its hooks here but may not everywhere.
-KEPT = {"GIT_CONFIG_GLOBAL", "GIT_CONFIG_NOSYSTEM"}
-MAY_KEEP = {"GIT_EXEC_PATH"}
+# The git variables that reach the gate: the user's configuration files and git's own programs, as
+# the tests set them.
+KEPT = {"GIT_CONFIG_GLOBAL", "GIT_CONFIG_NOSYSTEM", "GIT_EXEC_PATH"}
 FAILING = ("failing_test.py", "def test_failing() -> None:\n    assert False\n")
 # A stand-in for pnpm: it records how the hook called it, and fails as the gate would when the
 # working tree holds a failing test.
@@ -53,11 +53,20 @@ STAND_IN = """#!/bin/sh
   printf 'volta: %s\\n' "${VOLTA_FEATURE_PNPM-}"
   env | sed -n 's/^\\(GIT_[A-Za-z0-9_]*\\)=.*/git: \\1/p' | sort
 } > "$STAND_IN_RECORD"
+echo "the gate's report"
 if [ -e failing_test.py ]; then
   echo "failing_test.py::test_failing FAILED" >&2
   exit 1
 fi
 """
+
+
+@cache
+def programs() -> str:
+    """The folder of git's own programs, which git also hands its hooks."""
+    return subprocess.run(
+        ["git", "--exec-path"], capture_output=True, text=True, check=True
+    ).stdout.strip()
 
 
 def environment(tmp_path: Path) -> dict[str, str]:
@@ -76,6 +85,7 @@ def environment(tmp_path: Path) -> dict[str, str]:
         "HOME": str(tmp_path),
         "GIT_CONFIG_GLOBAL": os.devnull,
         "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_EXEC_PATH": programs(),
         "GIT_AUTHOR_NAME": "someone",
         "GIT_AUTHOR_EMAIL": NO_REPLY,
         "GIT_COMMITTER_NAME": "someone",
@@ -201,8 +211,9 @@ def test_a_push_runs_the_gate_from_the_root_without_gits_variables(
 
     assert result.returncode == 0, result.stderr
     assert record(tmp_path)[:3] == ["args: run gate:push", f"folder: {clone}", "volta: 1"]
-    assert KEPT <= variables(tmp_path) <= KEPT | MAY_KEEP
-    assert "push checks: pnpm run gate:push" in result.stderr
+    assert variables(tmp_path) == KEPT
+    assert "push checks: pnpm run gate:push\nthe gate's report\n" in result.stderr
+    assert result.stdout == ""  # left to git, whose --porcelain writes there
     assert pushed(tmp_path).startswith("feat(01.3.4): a change\n")
 
 
@@ -223,7 +234,7 @@ def test_a_push_from_a_linked_worktree_gives_the_gate_none_of_gits_variables(
 
     assert result.returncode == 0, result.stderr
     assert record(tmp_path)[:2] == ["args: run gate:push", f"folder: {worktree}"]
-    assert KEPT <= variables(tmp_path) <= KEPT | MAY_KEEP
+    assert variables(tmp_path) == KEPT
     assert "a change in a worktree" in pushed(tmp_path)
 
 
@@ -244,8 +255,17 @@ def test_a_push_from_a_linked_worktree_gives_the_gate_none_of_gits_variables(
             {"GIT_AUTHOR_EMAIL": PRIVATE},
             "the privacy check refuses it",
         ),
+        (
+            "docs(01.3.4): notes",
+            (("notes.md", "a line\n"),),
+            {"GIT_COMMITTER_EMAIL": PRIVATE},
+            "the privacy check refuses it",
+        ),
+        (f"docs(01.3.4): see {HOME}zed/x", (), {}, "the privacy check refuses it"),
+        # Judged by the files of its own commit: the index, clean when the hook runs, holds none.
+        ("docs(pm): notes", (("tool.sh", "echo\n"),), {}, "the message check refuses it"),
     ],
-    ids=["message", "added line", "author"],
+    ids=["message", "added line", "author", "committer", "message's privacy", "pm with code"],
 )
 def test_a_commit_that_a_recheck_refuses_is_not_pushed(
     clone: Path,
@@ -264,6 +284,25 @@ def test_a_commit_that_a_recheck_refuses_is_not_pushed(
     assert refusal in result.stderr
     assert record(tmp_path) == []  # the re-check comes first, and refuses at once
     assert message not in pushed(tmp_path)
+
+
+@pytest.mark.slow
+def test_a_commit_that_github_committed_passes(clone: Path, tmp_path: Path) -> None:
+    # GitHub commits with an address of its own what it merges or what is edited on its site.
+    commit(
+        tmp_path,
+        clone,
+        "docs(01.3.4): notes",
+        ("notes.md", "a line\n"),
+        GIT_COMMITTER_NAME="GitHub",
+        GIT_COMMITTER_EMAIL="noreply" + AT + "github.com",
+    )
+
+    result = push(tmp_path, clone, "main")
+
+    assert result.returncode == 0, result.stderr
+    assert "re-checked 1 commits of HEAD not on origin" in result.stderr
+    assert pushed(tmp_path).startswith("docs(01.3.4): notes\n")
 
 
 @pytest.mark.slow
@@ -303,7 +342,7 @@ def test_a_deletion_rechecks_nothing(clone: Path, tmp_path: Path) -> None:
     result = push(tmp_path, clone, "--delete", "old")
 
     assert result.returncode == 0, result.stderr
-    assert "re-checked" not in result.stderr
+    assert "push checks: the re-check" not in result.stderr
     assert "fix stuff" not in pushed(tmp_path)
 
 
@@ -326,22 +365,100 @@ def test_a_ref_that_is_not_checked_out_is_refused(clone: Path, tmp_path: Path) -
 
 
 @pytest.mark.slow
+@pytest.mark.parametrize(("checked_out", "other"), [("aaa", "zzz"), ("zzz", "aaa")])
+def test_a_push_of_two_refs_is_refused_when_one_is_not_checked_out(
+    clone: Path, tmp_path: Path, checked_out: str, other: str
+) -> None:
+    # Both orders of the names, whatever order git gives the hook its lines in.
+    assert git(tmp_path, clone, "branch", other).returncode == 0
+    assert git(tmp_path, clone, "checkout", "-q", "-b", checked_out).returncode == 0
+    commit(tmp_path, clone, "feat(01.3.4): a change", ("notes.md", "a line\n"))
+
+    result = push(tmp_path, clone, checked_out, other)
+
+    assert result.returncode != 0
+    assert f"push checks: refs/heads/{other} is not checked out" in result.stderr
+    assert "a change" not in pushed(tmp_path)
+
+
+@pytest.mark.slow
+def test_an_annotated_tag_of_the_commit_checked_out_may_be_pushed(
+    clone: Path, tmp_path: Path
+) -> None:
+    commit(tmp_path, clone, "feat(01.3.4): a change", ("notes.md", "a line\n"))
+    assert git(tmp_path, clone, "tag", "-a", "v1", "-m", "a tag").returncode == 0
+
+    result = push(tmp_path, clone, "v1")
+
+    assert result.returncode == 0, result.stderr
+    assert "re-checked 1 commits of HEAD not on origin" in result.stderr
+    assert record(tmp_path)[0] == "args: run gate:push"
+
+
+@pytest.mark.slow
+def test_a_push_whose_working_tree_git_cannot_read_is_refused(clone: Path, tmp_path: Path) -> None:
+    commit(tmp_path, clone, "feat(01.3.4): a change", ("notes.md", "a line\n"))
+    (clone / ".git" / "index").write_bytes(b"not an index")
+
+    result = push(tmp_path, clone, "main")
+
+    assert result.returncode != 0
+    assert "push checks: git status failed: the push checks cannot tell what the gate checks" in (
+        result.stderr
+    )
+    assert record(tmp_path) == []
+
+
+@pytest.mark.slow
 def test_the_files_that_differ_from_the_commit_pushed_are_named(
     clone: Path, tmp_path: Path
 ) -> None:
-    commit(tmp_path, clone, "feat(01.3.4): notes", ("notes.md", "a line\n"))
+    made = commit(tmp_path, clone, "feat(01.3.4): notes", ("notes.md", "a line\n"))
     write(clone, "notes.md", "a line, changed\n")
     write(clone, "scratch.txt", "not tracked\n")
 
     result = push(tmp_path, clone, "main")
 
     assert result.returncode == 0, result.stderr
+    short = git(tmp_path, clone, "rev-parse", "--short", made).stdout.strip()
     named = result.stderr.split(
-        "push checks: the gate checks the working tree, where these files differ"
+        "push checks: the gate checks the working tree, where these files differ from "
+        f"{short}, the commit pushed:\n"
     )
     assert len(named) == 2, result.stderr
     assert " M notes.md\n" in named[1]
     assert "?? scratch.txt\n" in named[1]
+
+
+@pytest.mark.slow
+def test_a_push_with_no_commit_checked_out_is_refused(clone: Path, tmp_path: Path) -> None:
+    assert git(tmp_path, clone, "checkout", "-q", "--orphan", "empty").returncode == 0
+
+    result = push(tmp_path, clone, "main")
+
+    assert result.returncode != 0
+    assert "push checks: no commit is checked out, and the gate checks the working tree" in (
+        result.stderr
+    )
+    assert record(tmp_path) == []
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize(
+    "args", [[], ["origin", "url", "more"], [""]], ids=["none", "three", "empty"]
+)
+def test_a_wrong_call_is_a_usage_error(clone: Path, args: list[str]) -> None:
+    result = subprocess.run(
+        ["sh", "scripts/push-checks.sh", *args],
+        cwd=clone,
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert result.returncode == 2
+    assert result.stderr.startswith("usage: sh scripts/push-checks.sh <remote> [<url>]")
 
 
 @pytest.mark.slow

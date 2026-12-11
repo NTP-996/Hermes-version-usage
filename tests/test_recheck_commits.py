@@ -226,6 +226,22 @@ def test_with_a_remote_the_commits_that_none_of_its_branches_holds_are_rechecked
     )
 
 
+def test_with_a_remote_the_branches_of_another_remote_do_not_count(
+    repo: Path, tmp_path: Path
+) -> None:
+    since = starts(repo)
+    remote(repo, tmp_path)
+    commit(repo, "feat(01.3.4): a clean change", "notes.md")
+    assert git(repo, "init", "-q", "--bare", str(tmp_path / "other.git")).returncode == 0
+    assert git(repo, "remote", "add", "other", str(tmp_path / "other.git")).returncode == 0
+    assert git(repo, "push", "-q", "other", "HEAD").returncode == 0
+
+    result = recheck(repo, *since, "--remote", "origin", "HEAD")
+
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.startswith("re-checked 1 commits of HEAD not on origin: ")
+
+
 def test_with_a_remote_that_holds_every_commit_nothing_is_rechecked(
     repo: Path, tmp_path: Path
 ) -> None:
@@ -302,8 +318,21 @@ def test_a_start_that_this_clone_lacks_stops_the_recheck(repo: Path) -> None:
         ["--remote", "origin", "main", "HEAD"],
         ["--remote", "origin"],
         ["--remote"],
+        ["--remote", "", "HEAD"],
+        ["--remote", "origin", "no-such-commit"],
     ],
-    ids=["nothing", "base", "head", "three", "option", "remote-two", "remote-none", "remote"],
+    ids=[
+        "nothing",
+        "base",
+        "head",
+        "three",
+        "option",
+        "remote-two",
+        "remote-none",
+        "remote",
+        "remote-empty",
+        "remote-head",
+    ],
 )
 def test_a_wrong_call_is_a_usage_error(repo: Path, args: list[str]) -> None:
     result = (

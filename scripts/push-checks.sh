@@ -31,10 +31,7 @@ while read -r ref object _; do
     *[!0]*) ;;
     *) continue ;;
   esac
-  tip=$(git rev-parse -q --verify "$object^{commit}") || {
-    say "$ref is no commit: the push checks cannot check it"
-    exit 1
-  }
+  tip=$(git rev-parse -q --verify "$object^{commit}")
   if [ "$tip" != "$head" ]; then
     say "$ref is not checked out, and the gate checks the working tree: check it out to push it"
     exit 1
@@ -50,7 +47,10 @@ if [ -n "$sends" ]; then
   }
 fi
 
-changes=$(git status --porcelain) || exit 1
+changes=$(git status --porcelain) || {
+  say "git status failed: the push checks cannot tell what the gate checks"
+  exit 1
+}
 if [ -n "$changes" ]; then
   say "the gate checks the working tree, where these files differ from $(git rev-parse --short HEAD), the commit pushed:"
   printf '%s\n' "$changes" >&2
@@ -70,7 +70,7 @@ VOLTA_FEATURE_PNPM=1 # Volta then runs the pnpm that package.json pins (R-042)
 export VOLTA_FEATURE_PNPM
 
 say "pnpm run gate:push"
-pnpm run gate:push </dev/null >&2 || {
+pnpm run gate:push >&2 || {
   say "pnpm run gate:push failed: the push is refused"
   exit 1
 }
