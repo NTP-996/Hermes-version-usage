@@ -56,14 +56,14 @@ pnpm run no-js                          # no JavaScript file is tracked (D-026, 
 pnpm run lint                           # ruff check ., then ESLint on src/, scripts/ and the two configurations
 pnpm run format:check                   # ruff format --check on hvm and tests/hvm_tests, then prettier --check
 pnpm run typecheck                      # mypy, then tsc
-pnpm run test                           # pytest (3,132 passed, 6 skipped: fish, elvish, pwsh not installed), vitest
+pnpm run test                           # pytest (3,150 passed, 6 skipped: fish, elvish, pwsh not installed), vitest
 pnpm run test:coverage                  # vitest with coverage of src/: under 80 % fails
 pnpm run build                          # the esbuild bundle; a warning fails it
 ```
 
 `pnpm run gate:commit` runs the checks that the pre-commit hook runs (01.3.3, R-085): per language, the gate's lint,
-format and type checks of the files a commit adds, changes or removes, and the tests related to them. Two more
-commands, not gates:
+format and type checks of the files a commit adds, changes or removes, and the tests related to them but those
+marked slow, which start programs (D-040). Two more commands, not gates:
 
 ```bash
 uv run pytest -q -p no:cacheprovider -rs   # lists every skipped test and why

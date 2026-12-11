@@ -45,6 +45,7 @@ rules), with `ports.py` and `adapters/` for everything outside. In force.
 | A test for the happy path and for each named failure case of the story | In force |
 | Tests never touch the real home: hvm's tests run under an isolated home, and a tripwire fails the run if anything in the real home changes | In force |
 | Timing tests compare against an interleaved baseline (median difference), never an absolute wall time | In force |
+| A Python test file whose tests start programs carries `pytestmark = pytest.mark.slow`, and only such a file does: the commit hook leaves its tests to the push gate, which runs every test (D-040). A test starts a program when its body, or a fixture of the test, its class or its module, starts one, directly or through the code it tests; what a fixture of the session or a package starts, or a teardown, counts for no test | In force: `tests/conftest.py` hears each start through Python's audit events and fails a test that starts a program unmarked, and a run of the whole suite fails on a file marked slow whose tests start none (01.3.3) |
 | Shell behaviour is tested in every shell hvm supports. `HVM_REQUIRE_ALL_SHELLS=1` makes the shim contract tests fail instead of skip when dash, bash, zsh or busybox is missing; a missing fish, elvish or pwsh only skips, so CI also fails on unexpected skips | In force; required in CI (01.7.1) |
 | Coverage at least 80 %, checked by the gate | TypeScript: in force, the push gate's `test:coverage` over every file of `src/` (01.4.4; 92 % of lines on 2026-12-11). Python: target, 01.3.4; 95 % measured on 2026-12-05 |
 | Test cases shared between a Python reference and its Rust port live in data files both test suites read | Target, 02.3.1 (D-015) |
@@ -59,7 +60,7 @@ rules), with `ports.py` and `adapters/` for everything outside. In force.
 | TypeScript: ESLint (typescript-eslint's strict type-aware rules, `eslint-plugin-functional`, the size limits; warnings fail; a focused test fails; an inline comment switches no rule off) and Prettier (width 120) | In force (01.4.2) |
 | Rust: pinned toolchain, rustfmt, clippy (pedantic; `unwrap` denied), `cargo test`, coverage, `cargo audit` | Target, 01.6.1 |
 | One script name per check, used by hooks, CI and documents alike | In force for the package scripts and the documents (01.3.5), and in CI, which calls the gate by its name and its own checks by their commands (01.7.1, R-070); the pre-commit hook runs the script that `gate:commit` names (01.3.3), and the push hook will run the gate (01.3.4) |
-| Husky: fast checks on commit, the full gate on push | On commit in force: the privacy check, then the gate's lint, format and type checks of the files a commit adds, changes or removes, and their related tests (01.3.2, 01.3.3, R-085). On push: target, 01.3.4 |
+| Husky: fast checks on commit, the full gate on push | On commit in force: the privacy check, then the gate's lint, format and type checks of the files a commit adds, changes or removes, and their related tests but those marked slow (01.3.2, 01.3.3, R-085, D-040). On push: target, 01.3.4 |
 | CI runs the push gate for every language, plus dependency audits | In force (01.7.1): on every push and pull request; Rust joins through the gate (01.6.1) |
 
 ## Searching before writing
