@@ -9,7 +9,7 @@ up, and independent Ready work goes on meanwhile.
 
 ## Now
 
-01.4.3, results as values instead of the error class in `src/` (Ready; R-077 refined it: it empties and removes
+01.4.3, results as values instead of the error class in `src/` (in progress; R-077 and R-079 refined it: it empties and removes
 `eslint-suppressions.json`, 61 breaches in 8 files).
 01.4.2 is Done: `lint` checks the TypeScript with ESLint's strict type-aware rules, the functional rules and the
 size limits, and refuses a focused test; `format:check` checks it with Prettier; the fresh review's 8 findings are

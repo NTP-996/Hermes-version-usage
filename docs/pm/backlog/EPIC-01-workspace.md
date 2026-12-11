@@ -681,8 +681,8 @@ the style is enforced by tools, not by memory.
 
 ### 01.4.3 Results as values instead of the error class in `src/`
 
-**Points** 3 · **Status** Ready · **Depends on** 01.4.2 (Done) · **Traces to** `docs/coding-standards.md`;
-R-077
+**Points** 5 · **Status** In progress (2026-12-11) · **Depends on** 01.4.2 (Done) · **Traces to**
+`docs/coding-standards.md`; R-077; D-039; R-079; plan: `docs/superpowers/plans/2026-12-11-01.4.3-results-as-values.md`
 
 As a developer, I want `ResponseError` and its `throw`s replaced by results returned as values, the one `let`
 (`src/VersionPanel.tsx`) removed, the data types and parameters made `readonly`, and the long functions split, so
@@ -693,6 +693,8 @@ that the UI code has no exceptions to the functional rules or the size limits.
 - Given the exception list from 01.4.2, `eslint-suppressions.json` (61 breaches in 8 files when 01.4.2 wrote it:
   25 parameters and 16 types not read-only, 7 `throw`s, 6 functions over 49 lines, 3 mutations, 2 functions over
   complexity 10, 1 `let`, 1 class), when the story is done, then it is empty and removed, and `pnpm run lint` passes.
+- Given each component of `src/`, rendered to HTML by a test written before any of them is split (D-039), when the
+  story is done, then each renders the same HTML in the same states as before: loading, an error, the data.
 
 **First failing test:** a vitest test that expects the summary validator to return an error value for a malformed
 response, instead of throwing.
