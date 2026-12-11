@@ -36,7 +36,8 @@ def gate_checks(name: str) -> list[str]:
             "eslint --flag unstable_native_nodejs_ts_config --max-warnings=0"
             " src scripts eslint.config.ts",
         ),
-        ("format:check", "uv run ruff format --check hvm tests/hvm_tests"),
+        ("format:check:py", "uv run ruff format --check hvm tests/hvm_tests"),
+        ("format:check:ts", "prettier --check src scripts eslint.config.ts"),
         ("typecheck:py", "uv run mypy"),
         ("typecheck:ts", "tsc --noEmit -p ."),
         ("test:py", "uv run pytest -q -p no:cacheprovider"),
@@ -81,8 +82,9 @@ def test_the_typescript_tests_refuse_a_test_left_focused(
     assert ("Unexpected .only modifier" in output) == bool(only), output
 
 
-def test_lint_typecheck_and_test_each_run_the_python_and_the_typescript_half() -> None:
+def test_lint_format_typecheck_and_test_each_run_the_python_and_the_typescript_half() -> None:
     assert SCRIPTS["lint"] == "pnpm run lint:py && pnpm run lint:ts"
+    assert SCRIPTS["format:check"] == "pnpm run format:check:py && pnpm run format:check:ts"
     assert SCRIPTS["typecheck"] == "pnpm run typecheck:py && pnpm run typecheck:ts"
     assert SCRIPTS["test"] == "pnpm run test:py && pnpm run test:ts"
 
@@ -111,6 +113,8 @@ def test_the_scripts_are_the_named_checks_and_nothing_else() -> None:
         "lint:py",
         "lint:ts",
         "format:check",
+        "format:check:py",
+        "format:check:ts",
         "typecheck",
         "typecheck:py",
         "typecheck:ts",

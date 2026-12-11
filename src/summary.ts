@@ -89,9 +89,7 @@ function parseRow(raw: unknown, path: string): VersionRow {
 /** Validate the API response instead of trusting its shape; throws with the offending path. */
 export function parseSummary(raw: unknown): Summary {
   const o = obj(raw, "response");
-  const metrics = list(o, "compared_metrics", "response").filter((m): m is Metric =>
-    METRICS.includes(m as Metric),
-  );
+  const metrics = list(o, "compared_metrics", "response").filter((m): m is Metric => METRICS.includes(m as Metric));
   return {
     current_version: str(o, "current_version", "response"),
     versions: list(o, "versions", "response").map((row, i) => parseRow(row, `versions[${i}]`)),

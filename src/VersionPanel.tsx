@@ -74,9 +74,9 @@ export function makeVersionPanel(sdk: HermesPluginSdk): React.ComponentType {
               />
               {hasOneRecordedVersion(summary) ? (
                 <p className="vu-note">
-                  Only one recorded Hermes version so far ({summary.current_version}). “
-                  {summary.earlier_install_label}” covers sessions from before this checkout existed, version
-                  unknown. Real comparisons start after your next <code>hermes update</code>.
+                  Only one recorded Hermes version so far ({summary.current_version}). “{summary.earlier_install_label}”
+                  covers sessions from before this checkout existed, version unknown. Real comparisons start after your
+                  next <code>hermes update</code>.
                 </p>
               ) : null}
               {row ? <Tiles summary={summary} row={row} compare={compare} /> : null}

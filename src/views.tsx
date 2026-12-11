@@ -141,7 +141,12 @@ export function Tiles({ summary, row, compare }: TilesProps): React.ReactElement
         {tile("Tokens / session", row.tokens_per_session, compare?.tokens_per_session ?? null, formatTokens)}
         {tile("Tokens / API call", row.tokens_per_call, compare?.tokens_per_call ?? null, formatTokens)}
         {tile("Cost / session", row.cost_per_session, compare?.cost_per_session ?? null, formatCost)}
-        {tile("Cache reads / session", row.cache_read_per_session, compare?.cache_read_per_session ?? null, formatTokens)}
+        {tile(
+          "Cache reads / session",
+          row.cache_read_per_session,
+          compare?.cache_read_per_session ?? null,
+          formatTokens,
+        )}
       </div>
       <p className="vu-caption">
         {compare
@@ -189,9 +194,9 @@ export function VersionTable({ summary, selected }: { summary: Summary; selected
         </tbody>
       </table>
       <p className="vu-caption vu-footnote">
-        Local estimates from session records, the same numbers the Analytics page hides by default: they
-        count main-agent responses only; auxiliary calls (compression, titles, vision, search), retries and
-        cache writes are not included, so check your provider's billing for real spend.
+        Local estimates from session records, the same numbers the Analytics page hides by default: they count
+        main-agent responses only; auxiliary calls (compression, titles, vision, search), retries and cache writes are
+        not included, so check your provider's billing for real spend.
       </p>
     </div>
   );

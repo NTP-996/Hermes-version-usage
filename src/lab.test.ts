@@ -31,7 +31,10 @@ function payload(jobs: Record<string, unknown> = {}) {
     ],
     runs_per_prompt: 2,
     comparisons: [
-      { prompt_id: "plain", versions: { "v0.23.4": stats(2, 2891), "v0.23.5": stats(0, null), "v0.23.6": stats(2, 3400, 17.6) } },
+      {
+        prompt_id: "plain",
+        versions: { "v0.23.4": stats(2, 2891), "v0.23.5": stats(0, null), "v0.23.6": stats(2, 3400, 17.6) },
+      },
     ],
   };
 }

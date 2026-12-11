@@ -112,9 +112,7 @@ describe("reconcileSelection", () => {
 
 describe("hasOneRecordedVersion", () => {
   it("is true when only the earlier install accompanies the running version", () => {
-    expect(hasOneRecordedVersion(parseSummary(payload([row("v0.24.0", 4), row("earlier install", 2)])))).toBe(
-      true,
-    );
+    expect(hasOneRecordedVersion(parseSummary(payload([row("v0.24.0", 4), row("earlier install", 2)])))).toBe(true);
   });
 
   it("is false once a second recorded version exists", () => {
