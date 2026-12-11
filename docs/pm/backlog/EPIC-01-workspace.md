@@ -532,8 +532,8 @@ program has started, leaves the program's child running today.
 
 ### 01.3.3 On commit: fast checks of the staged files
 
-**Points** 3 · **Status** Ready · **Depends on** 01.3.1 (Done), 01.3.5 (Done) · **Traces to** ADR-001;
-RK-10
+**Points** 3 · **Status** In progress (2026-12-12) · **Depends on** 01.3.1 (Done), 01.3.5 (Done) · **Traces to**
+ADR-001; RK-10; R-084; plan: `docs/superpowers/plans/2026-12-12-01.3.3-staged-checks.md`
 
 As a developer, I want the commit hook to check formatting, lint and types of the staged files and run the tests
 related to them, per language, in under five seconds warm, so that mistakes are caught at the commit without

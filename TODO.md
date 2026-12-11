@@ -9,7 +9,7 @@ up, and independent Ready work goes on meanwhile.
 
 ## Now
 
-01.3.3, on commit: fast checks of the staged files (Ready).
+01.3.3, on commit: fast checks of the staged files (in progress; R-084).
 01.4.4 is Done: `pnpm run test:coverage` fails under 80 % for any measure of every TypeScript file of `src/`, the
 push gate runs it, so CI checks the floor (92 % of lines today), and the fresh review's 6 findings are taken up
 (R-083).
