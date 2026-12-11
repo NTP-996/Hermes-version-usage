@@ -59,7 +59,7 @@ rules), with `ports.py` and `adapters/` for everything outside. In force.
 | TypeScript: ESLint (typescript-eslint's strict type-aware rules, `eslint-plugin-functional`, the size limits; warnings fail; a focused test fails; an inline comment switches no rule off) and Prettier (width 120) | In force (01.4.2) |
 | Rust: pinned toolchain, rustfmt, clippy (pedantic; `unwrap` denied), `cargo test`, coverage, `cargo audit` | Target, 01.6.1 |
 | One script name per check, used by hooks, CI and documents alike | In force for the package scripts and the documents (01.3.5), and in CI, which calls the gate by its name and its own checks by their commands (01.7.1, R-070); the pre-commit hook runs the script that `gate:commit` names (01.3.3), and the push hook will run the gate (01.3.4) |
-| Husky: fast checks on commit, the full gate on push | On commit in force: the privacy check, then the checks of the staged files and their related tests (01.3.2, 01.3.3; 3.3 s warm for a typical commit). On push: target, 01.3.4 |
+| Husky: fast checks on commit, the full gate on push | On commit in force: the privacy check, then the gate's lint, format and type checks of the files a commit adds, changes or removes, and their related tests (01.3.2, 01.3.3, R-085). On push: target, 01.3.4 |
 | CI runs the push gate for every language, plus dependency audits | In force (01.7.1): on every push and pull request; Rust joins through the gate (01.6.1) |
 
 ## Searching before writing

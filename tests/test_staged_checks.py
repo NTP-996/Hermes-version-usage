@@ -1,9 +1,10 @@
 """Story 01.3.3: on commit, fast checks of the staged files, per language.
 
-scripts/staged-checks.sh checks the files a commit stages the way the push gate checks the whole
-repository, and runs the tests related to them (R-084). The pre-commit hook runs it after the
-privacy check, and so does `pnpm run gate:commit`. The tests run it in throwaway repositories that
-hold a copy of this repository's configuration and link its Python environment and node_modules.
+scripts/staged-checks.sh runs the push gate's checks on the files a commit adds, changes or
+removes, and the tests related to them (R-084, R-085). The pre-commit hook runs it once the privacy
+check passed, and so does `pnpm run gate:commit`. The tests run it in throwaway repositories laid
+out as this one, with a copy of its configuration and links to its Python environment and
+node_modules; some commit through the hook itself.
 """
 
 from __future__ import annotations
@@ -19,7 +20,6 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[1]
 CHECKS = REPO / "scripts" / "staged-checks.sh"
-HOOK = REPO / ".husky" / "pre-commit"
 SCRIPTS: dict[str, str] = json.loads((REPO / "package.json").read_text(encoding="utf-8"))["scripts"]
 CONFIGURATION = (
     "pyproject.toml",
@@ -29,14 +29,24 @@ CONFIGURATION = (
     "vitest.config.ts",
     ".prettierrc.json",
 )
+# The folders whose Python the gate's format check reads.
+FORMATTED = SCRIPTS["format:check:py"].split("--check ")[1].split()
 NO_REPLY = "12345+someone@users.noreply.github.com"
+HOME = "/" + "home/"  # in two parts, which the privacy check of this file's own commit lets pass
 SHELLCHECK = shutil.which(
     "shellcheck", path=os.pathsep.join((sysconfig.get_path("scripts"), os.environ["PATH"]))
 )
 
 CALC = "dashboard/version_usage/calc.py"
+CALC_DOCUMENTED = 'def double(n: int) -> int:\n    """Twice n."""\n    return n * 2\n'
 STAMP = "dashboard/version_usage/stamp.py"
 STAMP_AGAIN = 'MESSAGE = "a commit of the test, again"\n'
+PROBE = "dashboard/version_usage/probe.py"
+LOADED = "dashboard/version_usage/loaded.py"
+CALC_TS = "src/calc.ts"
+CALC_TS_DOCUMENTED = "// Twice n.\nexport const double = (n: number): number => n * 2;\n"
+# The git variables the tools see when the tests run the checks: those of environment() below.
+KEPT = ["GIT_CONFIG_GLOBAL", "GIT_CONFIG_NOSYSTEM"]
 # A test that runs git in a repository of its own, as many of this repository's tests do.
 STAMP_TEST = """import subprocess
 from pathlib import Path
@@ -58,7 +68,23 @@ def test_a_commit_in_a_repository_of_its_own(tmp_path: Path) -> None:
     git("tag", "v1.0.0")
     assert git("log", "--format=%s") == MESSAGE + "\\n"
 """
-# What the tools see of git's variables, when the checks are run with those a hook gets.
+
+
+def conftest(number: int) -> str:
+    """A conftest.py whose fixture gives `number`, in lines (the privacy check would read an escaped
+    line break before the decorator as an e-mail address)."""
+    lines = [
+        "import pytest",
+        "",
+        "",
+        "@pytest.fixture",
+        "def number() -> int:",
+        f"    return {number}",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+# What the tools see of git's variables.
 PROBE_TEST = """import os
 
 from version_usage.probe import KEPT
@@ -67,12 +93,20 @@ from version_usage.probe import KEPT
 def test_only_the_variables_of_the_user_reach_the_tools() -> None:
     assert sorted(name for name in os.environ if name.startswith("GIT_")) == KEPT
 """
+# A module loaded by its name at run time, as hvm loads its use cases: no import line names it.
+LOADED_TEST = """import importlib
+
+
+def test_the_module_loads_by_its_name() -> None:
+    assert importlib.import_module("version_usage.loaded").NAME == "loaded"
+"""
 FILES = {
     ".gitignore": ".venv\nnode_modules\n.mypy_cache\n.ruff_cache\n__pycache__\n",
     "dashboard/version_usage/__init__.py": "",
     CALC: "def double(n: int) -> int:\n    return n * 2\n",
     STAMP: 'MESSAGE = "a commit of the test"\n',
-    "dashboard/version_usage/probe.py": "KEPT: list[str] = []\n",
+    PROBE: f"KEPT: list[str] = {json.dumps(KEPT)}\n",
+    LOADED: 'NAME = "loaded"\n',
     "hvm/__init__.py": "",
     "plugin/__init__.py": "",
     "tests/test_calc.py": (
@@ -81,7 +115,15 @@ FILES = {
     ),
     "tests/test_stamp.py": STAMP_TEST,
     "tests/test_probe.py": PROBE_TEST,
-    "src/calc.ts": "export const double = (n: number): number => n * 2;\n",
+    "tests/test_loaded.py": LOADED_TEST,
+    "tests/test_shared.py": "SHARED = 2\n\n\ndef test_shared() -> None:\n    assert SHARED == 2\n",
+    "tests/test_user.py": (  # an import over lines, as many of this repository's tests have
+        "from test_shared import (\n    SHARED,\n)\n\n\n"
+        "def test_user() -> None:\n    assert SHARED * 2 == 4\n"
+    ),
+    "tests/unit/conftest.py": conftest(2),
+    "tests/unit/test_unit.py": "def test_number(number: int) -> None:\n    assert number == 2\n",
+    CALC_TS: "export const double = (n: number): number => n * 2;\n",
     "src/calc.test.ts": (
         'import { expect, it } from "vitest";\n\nimport { double } from "./calc";\n\n'
         'it("doubles", () => {\n  expect(double(2)).toBe(4);\n});\n'
@@ -93,7 +135,8 @@ def environment(root: Path) -> dict[str, str]:
     """The user's tools on the PATH, no global git configuration, outside an agent's session.
 
     No git variable of the calling process: if these tests ran inside a hook, git's would name the
-    user's repository."""
+    user's repository. One mypy cache for the session's throwaway repositories (pytest makes them
+    side by side), where mypy would start cold each time."""
     keep = {
         key: value
         for key, value in os.environ.items()
@@ -109,6 +152,7 @@ def environment(root: Path) -> dict[str, str]:
         "GIT_AUTHOR_EMAIL": NO_REPLY,
         "GIT_COMMITTER_NAME": "someone",
         "GIT_COMMITTER_EMAIL": NO_REPLY,
+        "MYPY_CACHE_DIR": str(root.parent.parent / "mypy-cache"),
         "NO_COLOR": "1",
     }
 
@@ -131,7 +175,7 @@ def write(repo: Path, name: str, text: str) -> None:
 
 @pytest.fixture
 def repo(tmp_path: Path) -> Path:
-    """A throwaway repository with a Python module and a TypeScript module, each with its test."""
+    """A throwaway repository with Python and TypeScript modules and their tests."""
     root = tmp_path / "repo"
     root.mkdir()
     for name in CONFIGURATION:
@@ -160,7 +204,10 @@ def check(repo: Path, **variables: str) -> subprocess.CompletedProcess[str]:
 
 def stage(repo: Path, name: str, text: str) -> None:
     write(repo, name, text)
-    assert git(repo, "add", name).returncode == 0
+    assert git(repo, "add", "--", name).returncode == 0
+
+
+# Python
 
 
 def test_a_staged_python_file_with_a_lint_error_is_refused(repo: Path) -> None:
@@ -172,13 +219,36 @@ def test_a_staged_python_file_with_a_lint_error_is_refused(repo: Path) -> None:
     assert "staged checks: ruff check failed" in result.stderr
 
 
-def test_a_staged_python_file_that_is_not_formatted_is_refused(repo: Path) -> None:
-    stage(repo, CALC, "def double(n: int) -> int:\n    return n*2\n")
+@pytest.mark.parametrize("folder", FORMATTED)
+def test_unformatted_python_where_the_gate_checks_the_format_is_refused(
+    repo: Path, folder: str
+) -> None:
+    stage(repo, f"{folder}/probe_format.py", "X = 1+1\n")
 
     result = check(repo)
 
     assert result.returncode == 1
     assert "staged checks: ruff format failed" in result.stderr
+
+
+def test_the_format_of_other_python_is_left_alone_as_in_the_gate(repo: Path) -> None:
+    # format:check:py reads hvm's Python only (REVIEW-8).
+    stage(repo, CALC, "def double(n: int) -> int:\n    return n*2\n")
+
+    result = check(repo)
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "ruff format" not in result.stderr
+
+
+def test_a_staged_python_file_with_a_type_error_is_refused(repo: Path) -> None:
+    # mypy runs over the project, as typecheck:py does (REVIEW-2).
+    stage(repo, CALC, 'def double(n: int) -> int:\n    return "twice"\n')
+
+    result = check(repo)
+
+    assert result.returncode == 1
+    assert "staged checks: mypy failed" in result.stderr
 
 
 def test_a_staged_module_whose_test_fails_is_refused(repo: Path) -> None:
@@ -192,17 +262,210 @@ def test_a_staged_module_whose_test_fails_is_refused(repo: Path) -> None:
 
 
 def test_a_clean_python_commit_passes_and_runs_the_related_tests(repo: Path) -> None:
-    stage(repo, CALC, 'def double(n: int) -> int:\n    """Twice n."""\n    return n * 2\n')
+    stage(repo, CALC, CALC_DOCUMENTED)
 
     result = check(repo)
 
     assert result.returncode == 0, result.stdout + result.stderr
-    assert "staged checks: pytest tests/test_calc.py" in result.stderr
+    assert "staged checks: mypy\n" in result.stderr
+    assert "staged checks: pytest tests/test_calc.py\n" in result.stderr
     assert "1 passed" in result.stdout
 
 
+def test_the_tests_named_after_a_staged_module_run(repo: Path) -> None:
+    # No import line names a module loaded at run time; its test's name does (REVIEW-4).
+    stage(repo, LOADED, 'NAME = "something else"\n')
+
+    result = check(repo)
+
+    assert result.returncode == 1
+    assert "staged checks: pytest tests/test_loaded.py\n" in result.stderr
+
+
+@pytest.mark.parametrize(
+    "command",
+    [["rm", "-q", LOADED], ["mv", LOADED, "dashboard/version_usage/loaded_again.py"]],
+    ids=["removed", "renamed"],
+)
+def test_a_module_that_tests_still_load_cannot_go(repo: Path, command: list[str]) -> None:
+    # A removed or renamed module's tests are found by its old name (REVIEW-3).
+    assert git(repo, *command).returncode == 0
+
+    result = check(repo)
+
+    assert result.returncode == 1
+    assert "staged checks: pytest tests/test_loaded.py\n" in result.stderr
+    assert "staged checks: pytest failed" in result.stderr
+
+
+def test_a_renamed_file_is_checked_under_its_new_name(repo: Path) -> None:
+    spare = "dashboard/version_usage/spare.py"
+    lines = "ONE = 1\nTWO = 2\nTHREE = 3\nFOUR = 4\nFIVE = 5\n"
+    stage(repo, spare, lines)
+    assert git(repo, "commit", "-q", "-m", "a spare module").returncode == 0
+    assert git(repo, "mv", spare, spare.replace("spare", "spare_again")).returncode == 0
+    stage(repo, spare.replace("spare", "spare_again"), "import os\n\n" + lines)
+
+    result = check(repo)
+
+    assert result.returncode == 1
+    assert "staged checks: ruff check failed" in result.stderr
+
+
+def test_a_staged_conftest_runs_the_tests_of_its_folder(repo: Path) -> None:
+    stage(repo, "tests/unit/conftest.py", conftest(3))
+
+    result = check(repo)
+
+    assert result.returncode == 1
+    assert "staged checks: pytest tests/unit/test_unit.py\n" in result.stderr
+
+
+def test_the_tests_that_import_a_staged_test_file_run(repo: Path) -> None:
+    stage(
+        repo,
+        "tests/test_shared.py",
+        "SHARED = 3\n\n\ndef test_shared() -> None:\n    assert SHARED == 3\n",
+    )
+
+    result = check(repo)
+
+    assert result.returncode == 1
+    assert "staged checks: pytest tests/test_shared.py tests/test_user.py\n" in result.stderr
+
+
+def test_a_staged_test_file_without_a_test_yet_passes(repo: Path) -> None:
+    # pytest finds no test in it, which the gate's run of every test does not mind (REVIEW-9).
+    stage(repo, "tests/test_later.py", '"""Tests to come."""\n')
+
+    result = check(repo)
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "staged checks: pytest tests/test_later.py\n" in result.stderr
+
+
+def test_python_under_spikes_is_left_out_as_in_the_gate(repo: Path) -> None:
+    stage(repo, "spikes/scratch.py", "import os\n")
+
+    result = check(repo)
+
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+# Names
+
+
+def test_a_name_git_quotes_is_refused_and_named(repo: Path) -> None:
+    stage(repo, 'dashboard/version_usage/a"b.py', "B = 1\n")
+
+    result = check(repo)
+
+    assert result.returncode == 1
+    assert (
+        'staged checks: "dashboard/version_usage/a\\"b.py": a name with a quote, a backslash or a '
+        "control character cannot be checked; rename the file\n" in result.stderr
+    )
+
+
+def test_a_name_beyond_ascii_is_checked(repo: Path) -> None:
+    stage(repo, "dashboard/version_usage/café.py", "import os\n")
+
+    result = check(repo)
+
+    assert result.returncode == 1
+    assert "staged checks: ruff check failed" in result.stderr
+
+
+def test_a_name_that_starts_with_a_dash_is_checked_as_a_name(repo: Path) -> None:
+    # A leading dash is a name, not an option; no import can name the module (REVIEW-6).
+    stage(repo, "-probe.py", 'PROBE = "a name, not an option"\n')
+
+    result = check(repo)
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "staged checks: ruff check\n" in result.stderr
+    assert "pytest" not in result.stderr
+
+
+# The working tree, and what the commit holds
+
+
+def test_a_partly_staged_file_is_checked_as_it_is_and_named(repo: Path) -> None:
+    stage(repo, CALC, CALC_DOCUMENTED)
+    write(repo, CALC, CALC_DOCUMENTED.replace("n.", "n!"))
+
+    result = check(repo)
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert (
+        f"staged checks: {CALC} has changes that are not staged: the checks read it as it is in "
+        "the working tree\n" in result.stderr
+    )
+
+
+def test_the_files_the_commit_does_not_hold_are_named(repo: Path) -> None:
+    # The tools read the working tree, as the push gate's do; only CI checks the commit itself.
+    stage(repo, CALC, CALC_DOCUMENTED)
+    write(repo, STAMP, 'MESSAGE = "not staged"\n')
+    write(repo, "dashboard/version_usage/extra.py", "EXTRA = 1\n")
+
+    result = check(repo)
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert (
+        f"staged checks: {STAMP} has changes that are not staged: the checks read it as it is in "
+        "the working tree\n" in result.stderr
+    )
+    assert (
+        "staged checks: dashboard/version_usage/extra.py is not tracked: the checks read it, the "
+        "commit does not hold it\n" in result.stderr
+    )
+
+
+def test_a_commit_of_other_files_checks_nothing_and_says_so(repo: Path) -> None:
+    stage(repo, "README.md", "A line.\n")
+    stage(repo, "lab/notes.txt", "A note.\n")
+
+    result = check(repo)
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert result.stderr == (
+        "staged checks: no Python or TypeScript file is staged or removed: nothing is checked\n"
+    )
+
+
+def test_without_the_python_environment_it_says_so_and_makes_none(repo: Path) -> None:
+    (repo / ".venv").unlink()
+    stage(repo, CALC, CALC_DOCUMENTED)
+
+    result = check(repo)
+
+    assert result.returncode == 1
+    assert (
+        "staged checks: the Python environment .venv is missing: run uv sync --frozen\n"
+        in result.stderr
+    )
+    assert not (repo / ".venv").exists()
+
+
+def test_without_node_modules_it_says_so(repo: Path) -> None:
+    (repo / "node_modules").unlink()
+    stage(repo, CALC_TS, CALC_TS_DOCUMENTED)
+
+    result = check(repo)
+
+    assert result.returncode == 1
+    assert (
+        "staged checks: node_modules is missing: run pnpm install --frozen-lockfile\n"
+        in result.stderr
+    )
+
+
+# TypeScript
+
+
 def test_a_staged_typescript_file_with_a_type_error_is_refused(repo: Path) -> None:
-    stage(repo, "src/calc.ts", 'export const double = (n: number): number => "twice";\n')
+    stage(repo, CALC_TS, 'export const double = (n: number): number => "twice";\n')
 
     result = check(repo)
 
@@ -213,7 +476,7 @@ def test_a_staged_typescript_file_with_a_type_error_is_refused(repo: Path) -> No
 def test_a_staged_typescript_file_with_a_lint_error_is_refused(repo: Path) -> None:
     stage(
         repo,
-        "src/calc.ts",
+        CALC_TS,
         "export function double(n: number): number {\n  let m = n;\n  m *= 2;\n  return m;\n}\n",
     )
 
@@ -224,7 +487,7 @@ def test_a_staged_typescript_file_with_a_lint_error_is_refused(repo: Path) -> No
 
 
 def test_a_staged_typescript_file_that_is_not_formatted_is_refused(repo: Path) -> None:
-    stage(repo, "src/calc.ts", "export const double = (n: number): number => n*2\n")
+    stage(repo, CALC_TS, "export const double = (n: number): number => n*2\n")
 
     result = check(repo)
 
@@ -233,7 +496,7 @@ def test_a_staged_typescript_file_that_is_not_formatted_is_refused(repo: Path) -
 
 
 def test_a_staged_typescript_file_whose_test_fails_is_refused(repo: Path) -> None:
-    stage(repo, "src/calc.ts", "export const double = (n: number): number => n * 3;\n")
+    stage(repo, CALC_TS, "export const double = (n: number): number => n * 3;\n")
 
     result = check(repo)
 
@@ -241,47 +504,57 @@ def test_a_staged_typescript_file_whose_test_fails_is_refused(repo: Path) -> Non
     assert "staged checks: vitest failed" in result.stderr
 
 
-def test_a_commit_of_other_files_checks_nothing(repo: Path) -> None:
-    stage(repo, "README.md", "A line.\n")
-    assert git(repo, "rm", "-q", CALC).returncode == 0
+def test_a_clean_typescript_commit_passes_and_runs_the_related_tests(repo: Path) -> None:
+    stage(repo, CALC_TS, CALC_TS_DOCUMENTED)
 
     result = check(repo)
 
     assert result.returncode == 0, result.stdout + result.stderr
-    assert result.stderr == "staged checks: no Python or TypeScript file is staged\n"
+    assert f"staged checks: vitest related {CALC_TS}\n" in result.stderr
+    assert "1 passed" in result.stdout
 
 
-def test_a_partly_staged_file_is_checked_as_it_is_and_named(repo: Path) -> None:
-    stage(repo, CALC, 'def double(n: int) -> int:\n    """Twice n."""\n    return n * 2\n')
-    write(repo, CALC, 'def double(n: int) -> int:\n    """Twice n!"""\n    return n * 2\n')
+def test_a_typescript_module_still_imported_cannot_go(repo: Path) -> None:
+    assert git(repo, "rm", "-q", CALC_TS).returncode == 0
 
     result = check(repo)
 
-    assert result.returncode == 0, result.stdout + result.stderr
-    assert (
-        f"staged checks: {CALC} has changes that are not staged; "
-        "it is checked as it is in the working tree" in result.stderr
-    )
+    assert result.returncode == 1
+    assert "staged checks: tsc failed" in result.stderr
 
 
-def test_the_hook_runs_the_privacy_check_then_the_staged_checks() -> None:
-    # "&&": a refusal of the privacy check stops the commit even where the hook runs without sh -e.
-    assert HOOK.read_text(encoding="utf-8") == (
-        "sh scripts/privacy-check.sh && sh scripts/staged-checks.sh\n"
-    )
+def test_a_staged_stylesheet_is_formatted_as_in_the_gate(repo: Path) -> None:
+    # format:check:ts runs Prettier on every file of src/ and scripts/ it knows (REVIEW-3).
+    stage(repo, "src/style.css", ".probe{color:red}\n")
+
+    result = check(repo)
+
+    assert result.returncode == 1
+    assert "staged checks: prettier failed" in result.stderr
+
+
+def test_a_focused_test_in_the_working_tree_is_refused(repo: Path) -> None:
+    # ESLint reads the staged files only; vitest refuses a focused test it runs.
+    stage(repo, CALC_TS, CALC_TS_DOCUMENTED)
+    write(repo, "src/calc.test.ts", FILES["src/calc.test.ts"].replace("it(", "it.only("))
+
+    result = check(repo)
+
+    assert result.returncode == 1
+    assert "staged checks: vitest failed" in result.stderr
+
+
+# How the checks are called
 
 
 def test_gate_commit_runs_the_staged_checks() -> None:
     assert SCRIPTS["gate:commit"] == "sh scripts/staged-checks.sh"
 
 
-def test_the_staged_checks_lint_and_format_as_the_gate_does() -> None:
-    text = CHECKS.read_text(encoding="utf-8")
-    lint_options = SCRIPTS["lint:ts"].split(" src ")[0]  # the options before the paths
+def test_eslint_runs_with_the_options_of_the_gate() -> None:
+    options = SCRIPTS["lint:ts"].split(" src ")[0].removeprefix("eslint ")
 
-    assert lint_options.replace("eslint", "node_modules/.bin/eslint", 1) in text
-    assert "ruff check --force-exclude" in text  # spikes/ stays excluded, as in the gate
-    assert "ruff format --check --force-exclude" in text
+    assert f"node_modules/.bin/eslint {options} -- " in CHECKS.read_text(encoding="utf-8")
 
 
 def test_the_staged_checks_pass_shellcheck() -> None:
@@ -291,6 +564,9 @@ def test_the_staged_checks_pass_shellcheck() -> None:
     )
 
     assert result.returncode == 0, result.stdout
+
+
+# Through the hook
 
 
 @pytest.fixture
@@ -317,6 +593,26 @@ def commit(repo: Path, form: str) -> subprocess.CompletedProcess[str]:
     if form == "all":
         return git(repo, "commit", "-q", "-a", "-m", "a change")
     return git(repo, "commit", "-q", "-m", "a change", "--", STAMP)
+
+
+def test_the_hook_refuses_a_commit_that_fails_a_check(hooked: Path) -> None:
+    stage(hooked, CALC, "import os\n\n\ndef double(n: int) -> int:\n    return n * 2\n")
+
+    result = git(hooked, "commit", "-q", "-m", "a change")
+
+    assert result.returncode != 0
+    assert "staged checks: ruff check failed" in result.stderr
+    assert git(hooked, "log", "--format=%s").stdout == "the hook\nthe first commit\n"
+
+
+def test_the_hook_runs_the_staged_checks_once_the_privacy_check_passed(hooked: Path) -> None:
+    stage(hooked, CALC, f"import os\n\n# {HOME}zed/notes.txt\n")
+
+    result = git(hooked, "commit", "-q", "-m", "a change")
+
+    assert result.returncode != 0
+    assert f"{CALC}:3: a home path, {HOME}zed" in result.stderr.splitlines()
+    assert "staged checks" not in result.stderr
 
 
 @pytest.mark.parametrize("form", ["plain", "all", "path"])
@@ -349,10 +645,7 @@ def test_a_commit_in_a_linked_worktree_leaves_the_repository_alone(
 
 
 def test_the_tools_get_only_the_git_variables_of_the_user(repo: Path) -> None:
-    kept = ["GIT_CONFIG_GLOBAL", "GIT_CONFIG_NOSYSTEM", "GIT_EXEC_PATH"]
-    stage(
-        repo, "dashboard/version_usage/probe.py", f"KEPT: list[str] = {kept!r}\n".replace("'", '"')
-    )
+    stage(repo, PROBE, f"KEPT: list[str] = {json.dumps([*KEPT, 'GIT_EXEC_PATH'])}\n")
     exec_path = subprocess.run(
         ["git", "--exec-path"], capture_output=True, text=True, check=True
     ).stdout.strip()
@@ -370,4 +663,4 @@ def test_the_tools_get_only_the_git_variables_of_the_user(repo: Path) -> None:
     )
 
     assert result.returncode == 0, result.stdout + result.stderr
-    assert "staged checks: pytest tests/test_probe.py" in result.stderr
+    assert "staged checks: pytest tests/test_probe.py\n" in result.stderr
