@@ -182,6 +182,25 @@ it("the table renders every version, the running one and the selected one marked
   expect(renderToStaticMarkup(<VersionTable summary={SUMMARY} selected="v0.23.9" />)).toMatchSnapshot();
 });
 
+/** What a component passes to its `useState` calls, in order: its own initial states. */
+function initialStates(element: Readonly<React.ReactElement>): readonly unknown[] {
+  const spy = vi.spyOn(React, "useState");
+  renderToStaticMarkup(element);
+  return spy.mock.calls.map((args: readonly unknown[]) => args[0]);
+}
+
+it("the version panel starts with no filters, loading, and nothing picked", () => {
+  const Panel = makeVersionPanel(SDK);
+
+  expect(initialStates(<Panel />)).toEqual(["", "all", { status: "loading", previous: null }, null]);
+});
+
+it("the lab section starts with no data, no message, and no run starting", () => {
+  const Lab = makeLabSection(SDK);
+
+  expect(initialStates(<Lab />)).toEqual([null, null, false]);
+});
+
 const PANEL_STATES: readonly (readonly [string, readonly unknown[]])[] = [
   ["loading the first time", ["", "all", { status: "loading", previous: null }, null]],
   [

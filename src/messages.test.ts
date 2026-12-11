@@ -108,6 +108,38 @@ it.each([
     "unexpected response: versions[0].flags.tokens_per_session is not a trend",
   ],
   [
+    "a metric's change before its flag",
+    summary({
+      versions: [
+        row({
+          change_pct: { ...METRICS, tokens_per_session: "x" },
+          flags: { ...METRICS, tokens_per_session: "sideways" },
+        }),
+      ],
+    }),
+    "unexpected response: versions[0].change_pct.tokens_per_session is not a number",
+  ],
+  [
+    "the sample size before the metrics",
+    summary({ versions: [row({ low_sample: "no", change_pct: { ...METRICS, tokens_per_session: "x" } })] }),
+    "unexpected response: versions[0].low_sample is not a boolean",
+  ],
+  [
+    "the models before the timeline",
+    summary({ models: "all", timeline: "none" }),
+    "unexpected response: response.models is not a list",
+  ],
+  [
+    "the version before its start",
+    summary({ versions: [row({ version: 5, since: "then" })] }),
+    "unexpected response: versions[0].version is not a string",
+  ],
+  [
+    "the threshold before the minimum of sessions",
+    summary({ flag_threshold_pct: "ten", min_sessions_for_trend: "five" }),
+    "unexpected response: response.flag_threshold_pct is not a number",
+  ],
+  [
     "a change that is no number",
     summary({ versions: [row({ change_pct: { ...METRICS, cost_per_session: "x" } })] }),
     "unexpected response: versions[0].change_pct.cost_per_session is not a number",
@@ -165,6 +197,37 @@ it.each([
     "unexpected response: versions[0].installed is not a boolean",
   ],
   ["a prompt", lab({ prompts: [{ id: "plain", text: 3 }] }), "unexpected response: prompts[0].text is not a string"],
+  [
+    "the prompts before the runs per prompt",
+    lab({ prompts: "none", runs_per_prompt: "two" }),
+    "unexpected response: response.prompts is not a list",
+  ],
+  [
+    "a figure's runs before its tokens",
+    lab({
+      comparisons: [
+        {
+          prompt_id: "plain",
+          versions: {
+            v1: {
+              runs: "x",
+              tokens_per_session: null,
+              tokens_per_call: "y",
+              api_calls_per_session: null,
+              change_pct: null,
+            },
+          },
+        },
+      ],
+    }),
+    "unexpected response: comparisons[0].versions.v1.runs is not a number",
+  ],
+  [
+    "a job's message before its process",
+    lab({ versions: [{ version: "v1", installed: true, job: { ...JOB, error: 5, pid: "p" }, runs: 0 }] }),
+    "unexpected response: versions[0].job.error is not a string",
+  ],
+  ["a version without a job", lab({ versions: [{ version: "v1", installed: true, runs: 0 }] }), "no error"],
   [
     "a comparison's figures before its prompt",
     lab({ comparisons: [{ prompt_id: 4, versions: { v1: { runs: "x" } } }] }),

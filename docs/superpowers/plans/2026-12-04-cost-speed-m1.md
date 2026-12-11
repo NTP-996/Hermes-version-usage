@@ -1272,7 +1272,7 @@ it("explains verdicts", () => {
   expect(verdictText("not_comparable_yet", null, { n: 12, floor: 20 })).toBe("not comparable yet (12 of 20 tasks)");
   expect(verdictText("increase", { value: 0.18, low: 0.12, high: 0.25, n: 60 }, null)).toBe("+18 % (12 to 25 %)");
 });
-it("rejects a v1 payload", () => { expect(() => parseSummary(V1_FIXTURE)).toThrow(); });
+it("rejects a v1 payload", () => { expect(parseSummary(V1_FIXTURE).ok).toBe(false); }); // a result since 01.4.3
 ```
 
 - [ ] **Step 2: Run them.** `uv run pytest tests/cost_speed/test_card.py -v && pnpm vitest run`. Expected: FAIL.

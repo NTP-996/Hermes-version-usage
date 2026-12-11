@@ -340,3 +340,8 @@ def test_todays_files_pass(planted: dict[str, set[str]]) -> None:
 def test_there_is_no_exception_list() -> None:
     # 01.4.3 emptied the list that 01.4.2 left; a new one, also from --suppress-all, fails here.
     assert not SUPPRESSIONS.exists()
+
+
+def test_no_lint_script_reads_or_writes_an_exception_list() -> None:
+    # --suppressions-location reads a list kept elsewhere, --suppress-all writes one (R-080).
+    assert [name for name, command in SCRIPTS.items() if "--suppress" in command] == []

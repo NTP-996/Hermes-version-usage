@@ -27,7 +27,37 @@ function shownSummary(load: LoadState): Summary | null {
   return load.status === "loading" ? load.previous : null;
 }
 
-/** Fetch the summary for the filters, again whenever they change, and keep the user's picks where they still fit. */
+/**
+ * Load the summary for the filters, and keep the user's picks where they still fit; the function it returns cancels
+ * the load, as the effect's cleanup when the filters change or the panel goes.
+ */
+export function startSummaryLoad(
+  sdk: Pick<HermesPluginSdk, "fetchJSON">,
+  filters: Readonly<{ model: string; source: SourceFilter }>,
+  setLoad: React.Dispatch<React.SetStateAction<LoadState>>,
+  setSelection: React.Dispatch<React.SetStateAction<Selection | null>>,
+): () => void {
+  const effect = new AbortController();
+  setLoad((prev) => ({ status: "loading", previous: prev.status === "ready" ? prev.summary : null }));
+  const query = new URLSearchParams({ model: filters.model, source: filters.source }).toString();
+  sdk
+    .fetchJSON(`${SUMMARY_URL}?${query}`)
+    .then((raw) => {
+      if (effect.signal.aborted) return;
+      const shown = loaded(raw);
+      setLoad(shown);
+      if (shown.status === "ready") setSelection((prev) => reconcileSelection(prev, shown.summary));
+    })
+    .catch((error: unknown) => {
+      if (!effect.signal.aborted)
+        setLoad({ status: "error", message: error instanceof Error ? error.message : String(error) });
+    });
+  return () => {
+    effect.abort();
+  };
+}
+
+/** Load the summary again whenever the filters change. */
 function useSummaryLoad(
   sdk: HermesPluginSdk,
   filters: Readonly<{ model: string; source: SourceFilter }>,
@@ -35,26 +65,7 @@ function useSummaryLoad(
   setSelection: React.Dispatch<React.SetStateAction<Selection | null>>,
 ): void {
   const { model, source } = filters;
-  React.useEffect(() => {
-    const effect = new AbortController(); // aborted when the filters change or the panel goes
-    setLoad((prev) => ({ status: "loading", previous: prev.status === "ready" ? prev.summary : null }));
-    const query = new URLSearchParams({ model, source }).toString();
-    sdk
-      .fetchJSON(`${SUMMARY_URL}?${query}`)
-      .then((raw) => {
-        if (effect.signal.aborted) return;
-        const shown = loaded(raw);
-        setLoad(shown);
-        if (shown.status === "ready") setSelection((prev) => reconcileSelection(prev, shown.summary));
-      })
-      .catch((error: unknown) => {
-        if (!effect.signal.aborted)
-          setLoad({ status: "error", message: error instanceof Error ? error.message : String(error) });
-      });
-    return () => {
-      effect.abort();
-    };
-  }, [model, source]);
+  React.useEffect(() => startSummaryLoad(sdk, { model, source }, setLoad, setSelection), [model, source]);
 }
 
 function PanelHeader({ loading }: { readonly loading: boolean }): React.ReactElement {

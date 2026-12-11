@@ -126,15 +126,55 @@ function LabTables(props: LabTablesProps): React.ReactElement {
   );
 }
 
-/** Poll the lab every few seconds while a test runs. */
-function usePolling(running: string | null, load: () => void): void {
-  React.useEffect(() => {
-    if (running === null) return undefined;
-    const timer = window.setInterval(load, POLL_MS);
-    return () => {
-      window.clearInterval(timer);
-    };
-  }, [running, load]);
+/** Load the lab's state: its data and no message, or the message of what failed, with the data kept. */
+export function loadLab(
+  sdk: Pick<HermesPluginSdk, "fetchJSON">,
+  setLab: (lab: LabState) => void,
+  setError: (error: string | null) => void,
+): void {
+  sdk
+    .fetchJSON(LAB_URL)
+    .then((raw) => {
+      const parsed = parseLab(raw);
+      if (parsed.ok) {
+        setLab(parsed.value);
+        setError(null);
+      } else {
+        setError(parsed.error);
+      }
+    })
+    .catch((e: unknown) => {
+      setError(errorText(e));
+    });
+}
+
+/** Poll the lab every few seconds while a test runs; the function it returns stops, as the effect's cleanup. */
+export function startPolling(running: string | null, load: () => void): (() => void) | undefined {
+  if (running === null) return undefined;
+  const timer = globalThis.setInterval(load, POLL_MS);
+  return () => {
+    globalThis.clearInterval(timer);
+  };
+}
+
+/** Start the tests of a version, then load the lab again; the buttons wait while the request is under way. */
+export function startRun(
+  sdk: Pick<HermesPluginSdk, "fetchJSON">,
+  version: string,
+  load: () => void,
+  setStarting: (starting: boolean) => void,
+  setError: (error: string | null) => void,
+): void {
+  setStarting(true);
+  sdk
+    .fetchJSON(`${LAB_URL}/run?version=${encodeURIComponent(version)}`, { method: "POST" })
+    .then(load)
+    .catch((e: unknown) => {
+      setError(errorText(e));
+    })
+    .finally(() => {
+      setStarting(false);
+    });
 }
 
 interface LabView {
@@ -150,39 +190,14 @@ function useLab(sdk: HermesPluginSdk): LabView {
   const [lab, setLab] = React.useState<LabState | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const [starting, setStarting] = React.useState(false);
-
   const load = React.useCallback(() => {
-    sdk
-      .fetchJSON(LAB_URL)
-      .then((raw) => {
-        const parsed = parseLab(raw);
-        if (parsed.ok) {
-          setLab(parsed.value);
-          setError(null);
-        } else {
-          setError(parsed.error);
-        }
-      })
-      .catch((e: unknown) => {
-        setError(errorText(e));
-      });
+    loadLab(sdk, setLab, setError);
   }, [sdk]);
-
   React.useEffect(load, [load]);
   const running = lab ? runningVersion(lab) : null;
-  usePolling(running, load);
-
+  React.useEffect(() => startPolling(running, load), [running, load]);
   const run = (version: string) => {
-    setStarting(true);
-    sdk
-      .fetchJSON(`${LAB_URL}/run?version=${encodeURIComponent(version)}`, { method: "POST" })
-      .then(load)
-      .catch((e: unknown) => {
-        setError(errorText(e));
-      })
-      .finally(() => {
-        setStarting(false);
-      });
+    startRun(sdk, version, load, setStarting, setError);
   };
   return { lab, error, running, busy: running !== null || starting, run };
 }

@@ -2,7 +2,8 @@
 // functional rules of docs/coding-standards.md and its size limits, and no focused test. Node loads this file as it
 // is and strips the types, under ESLint's flag unstable_native_nodejs_ts_config (package.json, lint:ts), so no
 // loader package is needed. No breach is excepted: story 01.4.3 emptied and removed the list of exceptions that
-// 01.4.2 left, and tests/test_lint_ts.py refuses a new one. An inline comment cannot switch a rule off.
+// 01.4.2 left, and tests/test_lint_ts.py refuses a new one: eslint-suppressions.json, or a list that a lint script
+// reads or writes with --suppress options. An inline comment cannot switch a rule off.
 import js from "@eslint/js";
 import functional from "eslint-plugin-functional";
 import { defineConfig } from "eslint/config";
