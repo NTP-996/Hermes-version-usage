@@ -153,7 +153,8 @@ skip.
    this whole scan itself before every push (grep or a short script), and its result stops the push until every match is
    judged: its exit status is never hidden, for example behind a pipe (R-052). It runs also with the pre-commit hook
    of 01.3.2: the hook adds the checks it covers and replaces none of this. Known false positives: the SSH remote
-   `git@github.com`, the placeholder paths (`/home/user`, `/home/u`, `/home/someone`) and made-up test values. No
+   `git@github.com`, the placeholder paths (`/home/user`, `/home/u`, `/home/someone`), made-up test values, and the
+   names of public packages in `pnpm-lock.yaml`, once each matching line is checked to be one (D-038). No
    pattern list is committed: it would hold the very names it looks for, so it stays in `.local/`.
 2. The commits themselves: `git log --format='%an %ae %cn %ce' origin/<branch>..HEAD` shows only the agreed name
    and the no-reply address, and the messages (`git log --format=%B origin/<branch>..HEAD`) pass the scan of item 1
