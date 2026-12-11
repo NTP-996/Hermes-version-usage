@@ -24,6 +24,9 @@ from hvm_tests.integration.test_drift_cli import (
     hvm_home,
 )
 
+# It starts programs: the commit hook leaves it to the push gate (D-040).
+pytestmark = pytest.mark.slow
+
 RELEASES = ("v0.23.3", "v0.23.4", "v0.23.5", "v0.23.6", "v0.24.0-rc1")
 SHA = "0123456789abcdef0123456789abcdef01234567"
 

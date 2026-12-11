@@ -22,6 +22,9 @@ from hvm_tests.integration.test_drift_cli import (
     hvm_home,
 )
 
+# It starts programs: the commit hook leaves it to the push gate (D-040).
+pytestmark = pytest.mark.slow
+
 HEADER = "# Hermes version for this folder and its subfolders (hvm).\n"
 ORIGIN = "https://example.invalid/hermes-agent.git"  # never contacted: pin reads the cache only
 CREDENTIALED = "https://someone:s3cret@example.invalid/hermes-agent.git"  # never contacted either

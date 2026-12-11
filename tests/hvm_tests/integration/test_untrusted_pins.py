@@ -14,6 +14,9 @@ import pytest
 
 from hvm_tests.integration.test_drift_cli import Hvm, LiveHermes, go_to
 
+# It starts programs: the commit hook leaves it to the push gate (D-040).
+pytestmark = pytest.mark.slow
+
 KEY = "sk-proj-FAKEKEY0123456789"  # shaped like an API key, and a valid version word
 VARIABLE = "KEY=fake-secret"  # the first line of a .env file, and not a valid version
 SECRETS = ("FAKEKEY", "fake-secret")
