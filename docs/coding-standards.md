@@ -23,11 +23,11 @@ hvm's code (`hvm/`, `tests/hvm_tests/`, `scripts/install-hvm.sh`) is on the bran
 | Rule | Status |
 |---|---|
 | Pure functions by default: the same input gives the same output, nothing outside is changed | In force for TypeScript (R-029). Rust and Python: target until Q-016 is answered; hvm's `core/` already follows it |
-| Immutable data: `readonly` types and no mutation of inputs (TypeScript); frozen dataclasses (Python); owned values and no interior mutability without a reason (Rust) | TypeScript: in force for new code; existing `src/` types: target, 01.4.3. Rust and Python: target until Q-016; hvm's `core/` already uses frozen dataclasses |
-| Results as values: errors are returned (a result or union type), not thrown. The existing `ResponseError` class and its `throw`s in `src/` are replaced | New TypeScript code: in force. Existing code: target, 01.4.3 |
-| No classes in TypeScript | New code: in force. Existing: target, 01.4.3 |
+| Immutable data: `readonly` types and no mutation of inputs (TypeScript); frozen dataclasses (Python); owned values and no interior mutability without a reason (Rust) | TypeScript: in force, checked by lint, with no exception since 01.4.3. Rust and Python: target until Q-016; hvm's `core/` already uses frozen dataclasses |
+| Results as values: errors are returned (a result or union type), not thrown | TypeScript: in force, checked by lint; `src/validate.ts` gives `Result<T>`, and `ResponseError` and its `throw`s are gone (01.4.3) |
+| No classes in TypeScript | In force, checked by lint (01.4.2, 01.4.3) |
 | Side effects (files, processes, network, clock) at the edges, behind ports passed in as parameters; the core takes plain data | In force (hvm: `core/`, `ports.py`, `adapters/`, `usecases/`, `cli/`; the plugin: `dashboard/version_usage/` pure logic under `plugin_api.py`) |
-| Lint rules that check the functional style in TypeScript | In force (01.4.2); today's breaches are listed in `eslint-suppressions.json` until 01.4.3 |
+| Lint rules that check the functional style in TypeScript | In force (01.4.2), with no exception since 01.4.3: `eslint-suppressions.json` is removed, and a test refuses a new list |
 | Functions stay small: under 50 lines, nesting at most 3 levels, complexity at most 10 | In force: checked by lint in TypeScript (01.4.2), a review rule elsewhere |
 
 ## Layering

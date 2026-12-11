@@ -40,7 +40,7 @@ enforced by Husky; Miniconda instead of venv; the WBS, epic → feature → user
 |---|---|---|
 | Python environment | uv (`.venv`) | Miniconda (01.5.2) |
 | Git hooks | Husky: the commit-message check (01.3.1), the privacy check (01.3.2) | fast checks on commit (01.3.3), the full gate on push (01.3.4) |
-| TypeScript checks | `tsc` strict, vitest, ESLint with strict type-aware and functional rules, Prettier (01.4.2) | the listed exceptions in `eslint-suppressions.json` gone (01.4.3) |
+| TypeScript checks | `tsc` strict; vitest, with tests that render the components (01.4.3); ESLint with strict type-aware and functional rules and no exception (01.4.2, 01.4.3); Prettier (01.4.2) | unchanged |
 | JavaScript | none tracked: the push gate's `no-js` check fails on one (01.4.1) | unchanged; a file a Hermes plugin host requires may be tracked once a story adds it (D-036) |
 | Rust | none | a Cargo workspace in the gate (01.6.1) |
 | CI | GitHub Actions on every push and pull request: the push gate with every shell, the audits, the re-check of the commits `main` lacks (01.7.1) | Rust through the gate (01.6.1) |
@@ -56,7 +56,7 @@ pnpm run no-js                          # no JavaScript file is tracked (D-026, 
 pnpm run lint                           # ruff check ., then ESLint on src/, scripts/ and eslint.config.ts
 pnpm run format:check                   # ruff format --check on hvm and tests/hvm_tests, then prettier --check
 pnpm run typecheck                      # mypy, then tsc
-pnpm run test                           # pytest (3,066 passed, 6 skipped: fish, elvish, pwsh not installed), vitest
+pnpm run test                           # pytest (3,062 passed, 6 skipped: fish, elvish, pwsh not installed), vitest
 pnpm run build                          # the esbuild bundle; a warning fails it
 ```
 
