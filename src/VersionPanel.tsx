@@ -21,6 +21,88 @@ export function loaded(raw: unknown): LoadState {
   return parsed.ok ? { status: "ready", summary: parsed.value } : { status: "error", message: parsed.error };
 }
 
+/** The data to show: the loaded summary, or while loading again, the last one. */
+function shownSummary(load: LoadState): Summary | null {
+  if (load.status === "ready") return load.summary;
+  return load.status === "loading" ? load.previous : null;
+}
+
+/** Fetch the summary for the filters, again whenever they change, and keep the user's picks where they still fit. */
+function useSummaryLoad(
+  sdk: HermesPluginSdk,
+  filters: Readonly<{ model: string; source: SourceFilter }>,
+  setLoad: React.Dispatch<React.SetStateAction<LoadState>>,
+  setSelection: React.Dispatch<React.SetStateAction<Selection | null>>,
+): void {
+  const { model, source } = filters;
+  React.useEffect(() => {
+    const effect = new AbortController(); // aborted when the filters change or the panel goes
+    setLoad((prev) => ({ status: "loading", previous: prev.status === "ready" ? prev.summary : null }));
+    const query = new URLSearchParams({ model, source }).toString();
+    sdk
+      .fetchJSON(`${SUMMARY_URL}?${query}`)
+      .then((raw) => {
+        if (effect.signal.aborted) return;
+        const shown = loaded(raw);
+        setLoad(shown);
+        if (shown.status === "ready") setSelection((prev) => reconcileSelection(prev, shown.summary));
+      })
+      .catch((error: unknown) => {
+        if (!effect.signal.aborted)
+          setLoad({ status: "error", message: error instanceof Error ? error.message : String(error) });
+      });
+    return () => {
+      effect.abort();
+    };
+  }, [model, source]);
+}
+
+function PanelHeader({ loading }: { readonly loading: boolean }): React.ReactElement {
+  return (
+    <header className="vu-header">
+      <h3 className="vu-title">Tokens by Hermes version</h3>
+      <p className="vu-subtitle">Spot when a Hermes update makes sessions cost more.</p>
+      {loading ? <span className="vu-muted">Loading…</span> : null}
+    </header>
+  );
+}
+
+function LoadError({ load }: { readonly load: LoadState }): React.ReactElement | null {
+  if (load.status !== "error") return null;
+  return (
+    <p className="vu-error" role="alert">
+      Could not load per-version usage: {load.message}
+    </p>
+  );
+}
+
+function OneVersionNote({ summary }: { readonly summary: Summary }): React.ReactElement | null {
+  if (!hasOneRecordedVersion(summary)) return null;
+  return (
+    <p className="vu-note">
+      Only one recorded Hermes version so far ({summary.current_version}). “{summary.earlier_install_label}” covers
+      sessions from before this checkout existed, version unknown. Real comparisons start after your next{" "}
+      <code>hermes update</code>.
+    </p>
+  );
+}
+
+type PanelBodyProps = React.ComponentProps<typeof Controls>;
+
+function PanelBody(props: PanelBodyProps): React.ReactElement {
+  const { summary, selection } = props;
+  const row = summary.versions.find((v) => v.version === selection.version) ?? null;
+  const compare = summary.versions.find((v) => v.version === selection.compareWith) ?? null;
+  return (
+    <>
+      <Controls {...props} />
+      <OneVersionNote summary={summary} />
+      {row ? <Tiles summary={summary} row={row} compare={compare} /> : null}
+      <VersionTable summary={summary} selected={selection.version} />
+    </>
+  );
+}
+
 export function makeVersionPanel(sdk: HermesPluginSdk): React.ComponentType {
   const { Card, CardContent } = sdk.components;
 
@@ -29,66 +111,24 @@ export function makeVersionPanel(sdk: HermesPluginSdk): React.ComponentType {
     const [source, setSource] = React.useState<SourceFilter>("all");
     const [load, setLoad] = React.useState<LoadState>({ status: "loading", previous: null });
     const [selection, setSelection] = React.useState<Selection | null>(null);
-
-    React.useEffect(() => {
-      const effect = new AbortController(); // aborted when the filters change or the panel goes
-      setLoad((prev) => ({ status: "loading", previous: prev.status === "ready" ? prev.summary : null }));
-      const query = new URLSearchParams({ model, source }).toString();
-      sdk
-        .fetchJSON(`${SUMMARY_URL}?${query}`)
-        .then((raw) => {
-          if (effect.signal.aborted) return;
-          const shown = loaded(raw);
-          setLoad(shown);
-          if (shown.status === "ready") setSelection((prev) => reconcileSelection(prev, shown.summary));
-        })
-        .catch((error: unknown) => {
-          if (!effect.signal.aborted)
-            setLoad({ status: "error", message: error instanceof Error ? error.message : String(error) });
-        });
-      return () => {
-        effect.abort();
-      };
-    }, [model, source]);
-
-    const summary = load.status === "ready" ? load.summary : load.status === "loading" ? load.previous : null;
-    const row = summary?.versions.find((v) => v.version === selection?.version) ?? null;
-    const compare = summary?.versions.find((v) => v.version === selection?.compareWith) ?? null;
+    useSummaryLoad(sdk, { model, source }, setLoad, setSelection);
+    const summary = shownSummary(load);
 
     return (
       <Card className="vu-panel">
         <CardContent className="vu-content">
-          <header className="vu-header">
-            <h3 className="vu-title">Tokens by Hermes version</h3>
-            <p className="vu-subtitle">Spot when a Hermes update makes sessions cost more.</p>
-            {load.status === "loading" ? <span className="vu-muted">Loading…</span> : null}
-          </header>
-          {load.status === "error" ? (
-            <p className="vu-error" role="alert">
-              Could not load per-version usage: {load.message}
-            </p>
-          ) : null}
+          <PanelHeader loading={load.status === "loading"} />
+          <LoadError load={load} />
           {summary && selection ? (
-            <>
-              <Controls
-                summary={summary}
-                selection={selection}
-                model={model}
-                source={source}
-                onSelect={setSelection}
-                onModel={setModel}
-                onSource={setSource}
-              />
-              {hasOneRecordedVersion(summary) ? (
-                <p className="vu-note">
-                  Only one recorded Hermes version so far ({summary.current_version}). “{summary.earlier_install_label}”
-                  covers sessions from before this checkout existed, version unknown. Real comparisons start after your
-                  next <code>hermes update</code>.
-                </p>
-              ) : null}
-              {row ? <Tiles summary={summary} row={row} compare={compare} /> : null}
-              <VersionTable summary={summary} selected={selection.version} />
-            </>
+            <PanelBody
+              summary={summary}
+              selection={selection}
+              model={model}
+              source={source}
+              onSelect={setSelection}
+              onModel={setModel}
+              onSource={setSource}
+            />
           ) : null}
         </CardContent>
       </Card>

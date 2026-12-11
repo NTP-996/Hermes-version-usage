@@ -28,77 +28,86 @@ interface ControlsProps {
   readonly onSource: (source: SourceFilter) => void;
 }
 
+interface PickerProps {
+  readonly label: string;
+  readonly value: string;
+  readonly onChange: (value: string) => void;
+  readonly children: React.ReactNode;
+}
+
+/** A labelled picker: the label's text, then its options in a select. */
+function Picker({ label, value, onChange, children }: PickerProps): React.ReactElement {
+  return (
+    <label className="vu-field">
+      {label}
+      <select
+        value={value}
+        onChange={(e) => {
+          onChange(e.target.value);
+        }}
+      >
+        {children}
+      </select>
+    </label>
+  );
+}
+
+function optionsOf(values: readonly string[]): React.ReactElement[] {
+  return values.map((v) => (
+    <option key={v} value={v}>
+      {v}
+    </option>
+  ));
+}
+
 export function Controls(props: ControlsProps): React.ReactElement {
   const { summary, selection } = props;
   const versions = summary.versions.map((row) => row.version);
   return (
     <div className="vu-controls">
-      <label className="vu-field">
-        Version
-        <select
-          value={selection.version}
-          onChange={(e) => {
-            const version = e.target.value;
-            props.onSelect({ version, compareWith: selection.compareWith === version ? null : selection.compareWith });
-          }}
-        >
-          {versions.map((v) => (
-            <option key={v} value={v}>
-              {v}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="vu-field">
-        Compare with
-        <select
-          value={selection.compareWith ?? ""}
-          onChange={(e) => {
-            props.onSelect({ ...selection, compareWith: e.target.value || null });
-          }}
-        >
-          <option value="">Nothing</option>
-          {versions
-            .filter((v) => v !== selection.version)
-            .map((v) => (
-              <option key={v} value={v}>
-                {v}
-              </option>
-            ))}
-        </select>
-      </label>
-      <label className="vu-field">
-        Model
-        <select
-          value={props.model}
-          onChange={(e) => {
-            props.onModel(e.target.value);
-          }}
-        >
-          <option value="">All models</option>
-          {summary.models.map((m) => (
-            <option key={m} value={m}>
-              {m}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="vu-field">
-        Sessions
-        <select
-          value={props.source}
-          onChange={(e) => {
-            if (isSource(e.target.value)) props.onSource(e.target.value);
-          }}
-        >
-          {(Object.keys(SOURCE_LABELS) as SourceFilter[]).map((key) => (
-            <option key={key} value={key}>
-              {SOURCE_LABELS[key]}
-            </option>
-          ))}
-        </select>
-      </label>
+      <Picker
+        label="Version"
+        value={selection.version}
+        onChange={(version) => {
+          props.onSelect({ version, compareWith: selection.compareWith === version ? null : selection.compareWith });
+        }}
+      >
+        {optionsOf(versions)}
+      </Picker>
+      <Picker
+        label="Compare with"
+        value={selection.compareWith ?? ""}
+        onChange={(version) => {
+          props.onSelect({ ...selection, compareWith: version || null });
+        }}
+      >
+        <option value="">Nothing</option>
+        {optionsOf(versions.filter((v) => v !== selection.version))}
+      </Picker>
+      <Picker label="Model" value={props.model} onChange={props.onModel}>
+        <option value="">All models</option>
+        {optionsOf(summary.models)}
+      </Picker>
+      <SourcePicker source={props.source} onSource={props.onSource} />
     </div>
+  );
+}
+
+function SourcePicker({ source, onSource }: Pick<ControlsProps, "source" | "onSource">): React.ReactElement {
+  return (
+    <Picker
+      label="Sessions"
+      value={source}
+      onChange={(value) => {
+        if (isSource(value)) onSource(value);
+      }}
+    >
+      {(Object.keys(SOURCE_LABELS) as SourceFilter[]).map((key) => (
+        <option key={key} value={key}>
+          {SOURCE_LABELS[key]}
+        </option>
+      ))}
+    </Picker>
   );
 }
 
@@ -122,17 +131,48 @@ interface TilesProps {
   readonly compare: VersionRow | null;
 }
 
+type TileKey = "tokens_per_session" | "tokens_per_call" | "cost_per_session" | "cache_read_per_session";
+
+interface TileSpec {
+  readonly label: string;
+  readonly key: TileKey;
+  readonly show: (value: number | null) => string;
+}
+
+const TILES: readonly TileSpec[] = [
+  { label: "Tokens / session", key: "tokens_per_session", show: formatTokens },
+  { label: "Tokens / API call", key: "tokens_per_call", show: formatTokens },
+  { label: "Cost / session", key: "cost_per_session", show: formatCost },
+  { label: "Cache reads / session", key: "cache_read_per_session", show: formatTokens },
+];
+
+interface TileProps {
+  readonly label: string;
+  readonly value: string;
+  readonly delta: React.ComponentProps<typeof Delta> | null;
+}
+
+function Tile({ label, value, delta }: TileProps): React.ReactElement {
+  return (
+    <div className="vu-tile">
+      <span className="vu-tile-label">{label}</span>
+      <span className="vu-tile-value">{value}</span>
+      {delta ? <Delta pct={delta.pct} flag={delta.flag} few={delta.few} /> : null}
+    </div>
+  );
+}
+
+function caption(row: VersionRow, compare: VersionRow | null, few: boolean): string {
+  if (compare === null) return "Pick a version to compare with.";
+  return `${row.version} compared with ${compare.version}${few ? " (few sessions, treat as a hint)" : ""}.`;
+}
+
 export function Tiles({ summary, row, compare }: TilesProps): React.ReactElement {
   const few = compare !== null && Math.min(row.sessions, compare.sessions) < summary.min_sessions_for_trend;
-  const tile = (label: string, now: number | null, before: number | null, show: (v: number | null) => string) => {
-    const pct = compare ? pctChange(now, before) : null;
-    return (
-      <div className="vu-tile" key={label}>
-        <span className="vu-tile-label">{label}</span>
-        <span className="vu-tile-value">{show(now)}</span>
-        {compare ? <Delta pct={pct} flag={trend(pct, summary.flag_threshold_pct)} few={few} /> : null}
-      </div>
-    );
+  const delta = (key: TileKey): TileProps["delta"] => {
+    if (compare === null) return null;
+    const pct = pctChange(row[key], compare[key]);
+    return { pct, flag: trend(pct, summary.flag_threshold_pct), few };
   };
   return (
     <div className="vu-tiles-block">
@@ -142,21 +182,11 @@ export function Tiles({ summary, row, compare }: TilesProps): React.ReactElement
           <span className="vu-tile-value">{row.sessions}</span>
           {compare ? <span className="vu-delta vu-none">vs {compare.sessions}</span> : null}
         </div>
-        {tile("Tokens / session", row.tokens_per_session, compare?.tokens_per_session ?? null, formatTokens)}
-        {tile("Tokens / API call", row.tokens_per_call, compare?.tokens_per_call ?? null, formatTokens)}
-        {tile("Cost / session", row.cost_per_session, compare?.cost_per_session ?? null, formatCost)}
-        {tile(
-          "Cache reads / session",
-          row.cache_read_per_session,
-          compare?.cache_read_per_session ?? null,
-          formatTokens,
-        )}
+        {TILES.map(({ label, key, show }) => (
+          <Tile key={label} label={label} value={show(row[key])} delta={delta(key)} />
+        ))}
       </div>
-      <p className="vu-caption">
-        {compare
-          ? `${row.version} compared with ${compare.version}${few ? " (few sessions, treat as a hint)" : ""}.`
-          : "Pick a version to compare with."}
-      </p>
+      <p className="vu-caption">{caption(row, compare, few)}</p>
     </div>
   );
 }

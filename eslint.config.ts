@@ -1,10 +1,8 @@
 // ESLint for the TypeScript of this repository (story 01.4.2): typescript-eslint's strict type-aware rules, the
 // functional rules of docs/coding-standards.md and its size limits, and no focused test. Node loads this file as it
 // is and strips the types, under ESLint's flag unstable_native_nodejs_ts_config (package.json, lint:ts), so no
-// loader package is needed. Today's breaches of the functional rules and the size limits are listed in
-// eslint-suppressions.json: temporary exceptions owned by story 01.4.3, which empties the list. ESLint fails on a
-// breach beyond a listed count and on a listed one that no longer occurs in a file it lints; tests/test_lint_ts.py
-// checks that the list only shrinks and names only files that exist. An inline comment cannot switch a rule off.
+// loader package is needed. No breach is excepted: story 01.4.3 emptied and removed the list of exceptions that
+// 01.4.2 left, and tests/test_lint_ts.py refuses a new one. An inline comment cannot switch a rule off.
 import js from "@eslint/js";
 import functional from "eslint-plugin-functional";
 import { defineConfig } from "eslint/config";

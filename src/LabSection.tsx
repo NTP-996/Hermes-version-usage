@@ -31,137 +31,167 @@ function Cell({ stats }: { readonly stats: LabPromptStats | undefined }): React.
   );
 }
 
-function LabTables({
-  lab,
-  busy,
-  onRun,
-}: {
+interface LabTablesProps {
   readonly lab: LabState;
   readonly busy: boolean;
-  readonly onRun: (v: string) => void;
-}) {
+  readonly onRun: (version: string) => void;
+}
+
+/** Each version, its test status and runs, and a button that starts its tests. */
+function StatusTable({ lab, busy, onRun }: LabTablesProps): React.ReactElement {
+  return (
+    <div className="vu-table-wrap">
+      <table className="vu-table">
+        <thead>
+          <tr>
+            <th scope="col">Version</th>
+            <th scope="col">Status</th>
+            <th scope="col">Runs</th>
+            <th scope="col">
+              <span className="vu-sr">Action</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {lab.versions.map((v) => (
+            <tr key={v.version}>
+              <th scope="row">{v.version}</th>
+              <td>{jobLabel(v)}</td>
+              <td>{v.runs}</td>
+              <td>
+                <button
+                  type="button"
+                  className="vu-button"
+                  disabled={!v.installed || busy}
+                  onClick={() => {
+                    onRun(v.version);
+                  }}
+                >
+                  {v.runs ? "Run again" : "Run tests"}
+                </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** Each test prompt's tokens per session on each version. */
+function ComparisonTable({ lab }: { readonly lab: LabState }): React.ReactElement {
   const promptText = (id: string) => lab.prompts.find((p) => p.id === id)?.text;
   return (
-    <>
-      <div className="vu-table-wrap">
-        <table className="vu-table">
-          <thead>
-            <tr>
-              <th scope="col">Version</th>
-              <th scope="col">Status</th>
-              <th scope="col">Runs</th>
-              <th scope="col">
-                <span className="vu-sr">Action</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
+    <div className="vu-table-wrap">
+      <table className="vu-table">
+        <thead>
+          <tr>
+            <th scope="col">Test prompt (tokens / session)</th>
             {lab.versions.map((v) => (
-              <tr key={v.version}>
-                <th scope="row">{v.version}</th>
-                <td>{jobLabel(v)}</td>
-                <td>{v.runs}</td>
-                <td>
-                  <button
-                    type="button"
-                    className="vu-button"
-                    disabled={!v.installed || busy}
-                    onClick={() => {
-                      onRun(v.version);
-                    }}
-                  >
-                    {v.runs ? "Run again" : "Run tests"}
-                  </button>
-                </td>
-              </tr>
+              <th scope="col" key={v.version}>
+                {v.version}
+              </th>
             ))}
-          </tbody>
-        </table>
-      </div>
-      <div className="vu-table-wrap">
-        <table className="vu-table">
-          <thead>
-            <tr>
-              <th scope="col">Test prompt (tokens / session)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {lab.comparisons.map((c) => (
+            <tr key={c.prompt_id}>
+              <th scope="row" title={promptText(c.prompt_id)}>
+                {PROMPT_LABELS[c.prompt_id] ?? c.prompt_id}
+              </th>
               {lab.versions.map((v) => (
-                <th scope="col" key={v.version}>
-                  {v.version}
-                </th>
+                <td key={v.version}>
+                  <Cell stats={c.versions[v.version]} />
+                </td>
               ))}
             </tr>
-          </thead>
-          <tbody>
-            {lab.comparisons.map((c) => (
-              <tr key={c.prompt_id}>
-                <th scope="row" title={promptText(c.prompt_id)}>
-                  {PROMPT_LABELS[c.prompt_id] ?? c.prompt_id}
-                </th>
-                {lab.versions.map((v) => (
-                  <td key={v.version}>
-                    <Cell stats={c.versions[v.version]} />
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function LabTables(props: LabTablesProps): React.ReactElement {
+  return (
+    <>
+      <StatusTable {...props} />
+      <ComparisonTable lab={props.lab} />
       <p className="vu-caption">
-        Average over {lab.runs_per_prompt} runs per prompt on the local qwen2.5-3b model; the change is against the
-        previous version that has runs. A run takes about a minute here, so a version takes ten or so.
+        Average over {props.lab.runs_per_prompt} runs per prompt on the local qwen2.5-3b model; the change is against
+        the previous version that has runs. A run takes about a minute here, so a version takes ten or so.
       </p>
     </>
   );
+}
+
+/** Poll the lab every few seconds while a test runs. */
+function usePolling(running: string | null, load: () => void): void {
+  React.useEffect(() => {
+    if (running === null) return undefined;
+    const timer = window.setInterval(load, POLL_MS);
+    return () => {
+      window.clearInterval(timer);
+    };
+  }, [running, load]);
+}
+
+interface LabView {
+  readonly lab: LabState | null;
+  readonly error: string | null;
+  readonly running: string | null;
+  readonly busy: boolean;
+  readonly run: (version: string) => void;
+}
+
+/** The lab's state from the server, polled while a test runs, and a way to start the tests of a version. */
+function useLab(sdk: HermesPluginSdk): LabView {
+  const [lab, setLab] = React.useState<LabState | null>(null);
+  const [error, setError] = React.useState<string | null>(null);
+  const [starting, setStarting] = React.useState(false);
+
+  const load = React.useCallback(() => {
+    sdk
+      .fetchJSON(LAB_URL)
+      .then((raw) => {
+        const parsed = parseLab(raw);
+        if (parsed.ok) {
+          setLab(parsed.value);
+          setError(null);
+        } else {
+          setError(parsed.error);
+        }
+      })
+      .catch((e: unknown) => {
+        setError(errorText(e));
+      });
+  }, [sdk]);
+
+  React.useEffect(load, [load]);
+  const running = lab ? runningVersion(lab) : null;
+  usePolling(running, load);
+
+  const run = (version: string) => {
+    setStarting(true);
+    sdk
+      .fetchJSON(`${LAB_URL}/run?version=${encodeURIComponent(version)}`, { method: "POST" })
+      .then(load)
+      .catch((e: unknown) => {
+        setError(errorText(e));
+      })
+      .finally(() => {
+        setStarting(false);
+      });
+  };
+  return { lab, error, running, busy: running !== null || starting, run };
 }
 
 export function makeLabSection(sdk: HermesPluginSdk): React.ComponentType {
   const { Card, CardContent } = sdk.components;
 
   function LabSection(): React.ReactElement {
-    const [lab, setLab] = React.useState<LabState | null>(null);
-    const [error, setError] = React.useState<string | null>(null);
-    const [starting, setStarting] = React.useState(false);
-
-    const load = React.useCallback(() => {
-      sdk
-        .fetchJSON(LAB_URL)
-        .then((raw) => {
-          const parsed = parseLab(raw);
-          if (parsed.ok) {
-            setLab(parsed.value);
-            setError(null);
-          } else {
-            setError(parsed.error);
-          }
-        })
-        .catch((e: unknown) => {
-          setError(errorText(e));
-        });
-    }, []);
-
-    React.useEffect(load, [load]);
-    const running = lab ? runningVersion(lab) : null;
-    React.useEffect(() => {
-      if (running === null) return undefined;
-      const timer = window.setInterval(load, POLL_MS);
-      return () => {
-        window.clearInterval(timer);
-      };
-    }, [running, load]);
-
-    const run = (version: string) => {
-      setStarting(true);
-      sdk
-        .fetchJSON(`${LAB_URL}/run?version=${encodeURIComponent(version)}`, { method: "POST" })
-        .then(load)
-        .catch((e: unknown) => {
-          setError(errorText(e));
-        })
-        .finally(() => {
-          setStarting(false);
-        });
-    };
-
+    const { lab, error, running, busy, run } = useLab(sdk);
     return (
       <Card className="vu-panel">
         <CardContent className="vu-content">
@@ -177,7 +207,7 @@ export function makeLabSection(sdk: HermesPluginSdk): React.ComponentType {
               {error}
             </p>
           ) : null}
-          {lab ? <LabTables lab={lab} busy={running !== null || starting} onRun={run} /> : null}
+          {lab ? <LabTables lab={lab} busy={busy} onRun={run} /> : null}
         </CardContent>
       </Card>
     );

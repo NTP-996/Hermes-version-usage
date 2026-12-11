@@ -2,10 +2,9 @@
 
 `lint` runs `lint:py` (ruff), then `lint:ts`: ESLint with typescript-eslint's strict type-aware
 rules, the functional rules and the size limits of docs/coding-standards.md, over src/, scripts/ and
-the ESLint configuration. Today's breaches that the story leaves are listed in
-eslint-suppressions.json, temporary exceptions owned by 01.4.3. The tests copy what ESLint reads
-into a throwaway folder that links this repository's node_modules, plant breaches there, and run
-`lint:ts` as package.json writes it, once per fixture.
+the ESLint configuration. No breach is excepted: 01.4.3 emptied and removed the list that 01.4.2
+left. The tests copy what ESLint reads into a throwaway folder that links this repository's
+node_modules, plant breaches there, and run `lint:ts` as package.json writes it, once per fixture.
 """
 
 from __future__ import annotations
@@ -20,9 +19,7 @@ import pytest
 REPO = Path(__file__).resolve().parents[1]
 SCRIPTS: dict[str, str] = json.loads((REPO / "package.json").read_text(encoding="utf-8"))["scripts"]
 SUPPRESSIONS = REPO / "eslint-suppressions.json"
-COPIED = ("src", "scripts", "package.json", "tsconfig.json", "eslint.config.ts", SUPPRESSIONS.name)
-UNUSED = "There are suppressions left that do not occur anymore"
-Linted = tuple[subprocess.CompletedProcess[str], dict[str, set[str]]]
+COPIED = ("src", "scripts", "package.json", "tsconfig.json", "eslint.config.ts")
 
 
 def long_function() -> str:
@@ -329,7 +326,7 @@ def test_the_build_scripts_one_exemption_is_its_exit_status(
     assert rules == ["functional/immutable-data"]  # the planted mutation, not process.exitCode
 
 
-def test_todays_files_pass_but_for_the_listed_exceptions(planted: dict[str, set[str]]) -> None:
+def test_todays_files_pass(planted: dict[str, set[str]]) -> None:
     today = {
         name: rules
         for name, rules in planted.items()
@@ -340,112 +337,6 @@ def test_todays_files_pass_but_for_the_listed_exceptions(planted: dict[str, set[
     assert today == {name: set() for name in today}
 
 
-def test_the_exception_list_holds_only_what_01_4_3_owns() -> None:
-    # 01.4.3 empties this list: the functional rules and the size limits, in src/ only.
-    owned = {
-        "functional/no-classes",
-        "functional/no-let",
-        "functional/no-throw-statements",
-        "functional/immutable-data",
-        "functional/type-declaration-immutability",
-        "functional/prefer-immutable-types",
-        "complexity",
-        "max-lines-per-function",
-    }
-    listed = json.loads(SUPPRESSIONS.read_text(encoding="utf-8"))
-
-    assert listed
-    assert all(name.startswith("src/") for name in listed)
-    assert {rule for rules in listed.values() for rule in rules} <= owned
-
-
-# The list as 01.4.2 left it: 61 breaches in 8 files. It may only shrink (REVIEW-3).
-BASELINE: dict[str, dict[str, int]] = {
-    "src/LabSection.tsx": {"functional/prefer-immutable-types": 3, "max-lines-per-function": 3},
-    "src/VersionPanel.tsx": {
-        "complexity": 1,
-        "functional/no-let": 1,
-        "functional/prefer-immutable-types": 1,
-        "functional/type-declaration-immutability": 1,
-        "max-lines-per-function": 2,
-    },
-    "src/lab.ts": {
-        "functional/immutable-data": 1,
-        "functional/no-throw-statements": 1,
-        "functional/prefer-immutable-types": 2,
-        "functional/type-declaration-immutability": 5,
-    },
-    "src/sdk.ts": {
-        "functional/prefer-immutable-types": 3,
-        "functional/type-declaration-immutability": 3,
-    },
-    "src/summary.test.ts": {"functional/prefer-immutable-types": 1},
-    "src/summary.ts": {
-        "functional/immutable-data": 2,
-        "functional/no-throw-statements": 1,
-        "functional/prefer-immutable-types": 4,
-        "functional/type-declaration-immutability": 4,
-    },
-    "src/validate.ts": {
-        "functional/no-classes": 1,
-        "functional/no-throw-statements": 5,
-        "functional/prefer-immutable-types": 6,
-        "functional/type-declaration-immutability": 1,
-    },
-    "src/views.tsx": {
-        "complexity": 1,
-        "functional/prefer-immutable-types": 5,
-        "functional/type-declaration-immutability": 2,
-        "max-lines-per-function": 1,
-    },
-}
-
-
-def test_the_exception_list_only_shrinks() -> None:
-    listed = json.loads(SUPPRESSIONS.read_text(encoding="utf-8"))
-
-    assert sum(sum(rules.values()) for rules in BASELINE.values()) == 61
-    for name, rules in listed.items():
-        for rule, entry in rules.items():
-            assert entry["count"] <= BASELINE.get(name, {}).get(rule, 0), (name, rule)
-
-
-def test_every_file_on_the_exception_list_exists() -> None:
-    # ESLint checks the entries of the files it lints: one of a deleted file would stay (REVIEW-4).
-    listed = json.loads(SUPPRESSIONS.read_text(encoding="utf-8"))
-
-    assert [name for name in listed if not (REPO / name).is_file()] == []
-
-
-@pytest.fixture(scope="module")
-def changed_exceptions(tmp_path_factory: pytest.TempPathFactory) -> Linted:
-    """Lint a copy in which one file's listed breaches are gone, and one more breach is added."""
-    root = make_copy(tmp_path_factory.mktemp("exceptions") / "copy")
-    listed = json.loads((root / SUPPRESSIONS.name).read_text(encoding="utf-8"))
-    assert "src/LabSection.tsx" in listed  # its long functions, until 01.4.3 splits them
-    (root / "src" / "LabSection.tsx").write_text(
-        "export const makeLabSection = (): (() => null) => () => null;\n", encoding="utf-8"
-    )
-    validate = root / "src" / "validate.ts"
-    added = validate.read_text(encoding="utf-8") + "\nexport class Planted {}\n"
-    validate.write_text(added, encoding="utf-8")
-
-    result = lint(root)
-
-    return result, rules_by_file(result, root)
-
-
-def test_a_listed_breach_that_is_gone_fails_until_the_list_is_pruned(
-    changed_exceptions: Linted,
-) -> None:
-    result, _ = changed_exceptions
-
-    assert result.returncode != 0
-    assert UNUSED in result.stdout + result.stderr
-
-
-def test_a_breach_beyond_the_listed_count_fails(changed_exceptions: Linted) -> None:
-    result, rules = changed_exceptions
-
-    assert result.returncode != 0
-    assert "functional/no-classes" in rules["src/validate.ts"]
+def test_there_is_no_exception_list() -> None:
+    # 01.4.3 emptied the list that 01.4.2 left; a new one, also from --suppress-all, fails here.
+    assert not SUPPRESSIONS.exists()
