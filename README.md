@@ -169,6 +169,8 @@ Requirements: Node 22.18 or later + pnpm (pinned via Volta), Python 3.12+ with [
 export VOLTA_FEATURE_PNPM=1                       # with Volta: only then is pnpm the pinned version
 pnpm install --frozen-lockfile && uv sync --frozen
 pnpm run gate:push                               # every check; it names the first that fails
+pnpm run verify                                  # the same, then each check's result once more at the end
+pnpm run verify:story 01.2.3                     # a story against its criteria: STORY VERIFIED, or what is missing
 ```
 
 The checks also run one by one: `pnpm run no-js` (no JavaScript file is tracked), `lint` (ruff, then ESLint),

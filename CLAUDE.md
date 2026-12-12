@@ -56,7 +56,7 @@ pnpm run no-js                          # no JavaScript file is tracked (D-026, 
 pnpm run lint                           # ruff check ., then ESLint on src/, scripts/ and the two configurations
 pnpm run format:check                   # ruff format --check on hvm and tests/hvm_tests, then prettier --check
 pnpm run typecheck                      # mypy, then tsc
-pnpm run test                           # pytest with coverage (3,217 passed, 6 skipped: no fish, elvish, pwsh), vitest
+pnpm run test                           # pytest with coverage (3,310 passed, 6 skipped: no fish, elvish, pwsh), vitest
 pnpm run test:coverage                  # vitest with coverage of src/: under 80 % fails
 pnpm run build                          # the esbuild bundle; a warning fails it
 ```
@@ -66,11 +66,17 @@ format and type checks of the files a commit adds, changes or removes, and the t
 marked slow, which start programs (D-040). `git push` runs the pre-push hook (01.3.4, R-088, R-089): it pushes only
 the commit checked out, from a working tree that does not differ from it (D-041), re-checks the commits that the
 remote's `main` lacks, as CI does, then runs `pnpm run gate:push`; a push that sends no commit runs no check (D-042).
-One more command, not a gate:
+Three more commands, none of them a gate:
 
 ```bash
+pnpm run verify                            # the gate, then each check's line once more at the end (01.2.3)
+pnpm run verify:story <id>                 # a story against its criteria: STORY VERIFIED, or what is missing
 uv run pytest -q -p no:cacheprovider -rs   # lists every skipped test and why
 ```
+
+The story check (01.2.3, R-090) reads the story's criteria, evidence and status in its epic file, asks git for the
+tests and commits they name, runs `pnpm run verify`, and wants a working tree that does not differ from `HEAD`: run
+it on the commit that records a story as Done, before pushing it (`docs/pm/definition-of-ready-and-done.md`).
 
 Coverage is a gate at 80 %: `pnpm run test` for Python (`hvm`, `dashboard` and `plugin`: 94.57 % on 2026-12-12),
 `pnpm run test:coverage` for TypeScript (92 % of lines on 2026-12-11).

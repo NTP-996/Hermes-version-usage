@@ -29,6 +29,20 @@ A story is Ready when all of these hold:
 
 A story is Done when every item is true. No partial credit.
 
+The story check, `pnpm run verify:story <id>`, ends in `STORY VERIFIED` on the commit that records the story's
+evidence and its status Done, before that commit is pushed (01.2.3, R-090). It checks what a program can, and lists
+what is missing:
+
+- item 1, as far as each criterion has evidence: a bullet under the story's `**Evidence**` that starts with the
+  criterion's number, as `Criterion 2`, `Criteria 3 and 4`, `Criteria 1, 2 and 5` or `Criteria 1 to 3`; and each
+  test the evidence names in backticks is defined in a tracked Python file;
+- item 2, as far as a bullet of the evidence starts with `First failing test`;
+- item 3: it runs `pnpm run verify`, the push gate with a line for each check;
+- item 9, as far as committed: the working tree does not differ from `HEAD`;
+- item 10: the status says Done (or Accepted) and names commits that this clone holds.
+
+Whether the evidence is true and enough stays the reviewer's (item 6), and the other items stay the session's.
+
 **Built right**
 
 1. Each acceptance criterion is met, with evidence recorded under the story in its epic file: a test name, a command
