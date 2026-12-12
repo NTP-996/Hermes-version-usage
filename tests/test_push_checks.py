@@ -1,11 +1,12 @@
 """Story 01.3.4: on push, the full gate, after a re-check of the commits the push sends.
 
-The pre-push hook runs scripts/push-checks.sh (R-088). It pushes only the commit checked out, since
-the gate checks the working tree, and names the files that differ from it; it re-checks the commits
-that no branch of the remote holds, as CI re-checks those that main lacks (R-059, R-061, R-064);
-then it runs `pnpm run gate:push` without git's variables. The tests push from throwaway clones to
-bare repositories of their own, through Husky's own wrapper, with a stand-in for pnpm that records
-how it is called and fails, as the gate would, when the commit holds a failing test.
+The pre-push hook runs scripts/push-checks.sh (R-088, R-089). A push that sends no commit needs no
+check (D-042). Any other pushes only the commit checked out, from a working tree that does not
+differ from it, since the gate checks the working tree (D-041). The hook re-checks the commits that
+the remote's main lacks, as CI does (R-059, R-061, R-064), then runs `pnpm run gate:push` without
+git's variables and without the pusher's pytest and coverage settings. The tests push from throwaway
+clones to bare repositories of their own, through Husky's own wrapper, with a stand-in for pnpm that
+records how it is called and fails, as the gate would, when the commit holds a failing test.
 """
 
 from __future__ import annotations
@@ -15,6 +16,7 @@ import re
 import shutil
 import subprocess
 import sysconfig
+from collections.abc import Callable
 from functools import cache
 from pathlib import Path
 
@@ -52,6 +54,9 @@ STAND_IN = """#!/bin/sh
   printf 'folder: %s\\n' "$(pwd)"
   printf 'volta: %s\\n' "${VOLTA_FEATURE_PNPM-}"
   env | sed -n 's/^\\(GIT_[A-Za-z0-9_]*\\)=.*/git: \\1/p' | sort
+  env | sed -n -e 's/^\\(PYTEST_[A-Za-z0-9_]*\\)=.*/setting: \\1/p' \\
+    -e 's/^\\(COVERAGE_[A-Za-z0-9_]*\\)=.*/setting: \\1/p' \\
+    -e 's/^\\(COV_CORE_[A-Za-z0-9_]*\\)=.*/setting: \\1/p' | sort
 } > "$STAND_IN_RECORD"
 echo "the gate's report"
 if [ -e failing_test.py ]; then
@@ -144,6 +149,13 @@ def variables(tmp_path: Path) -> set[str]:
     return {line.removeprefix("git: ") for line in record(tmp_path) if line.startswith("git: ")}
 
 
+def settings(tmp_path: Path) -> set[str]:
+    """The pytest and coverage variables that the stand-in for pnpm got."""
+    return {
+        line.removeprefix("setting: ") for line in record(tmp_path) if line.startswith("setting: ")
+    }
+
+
 def husky(root: Path) -> None:
     """Husky's wrapper in a working tree, as `pnpm install` makes it; git ignores it."""
     for name in (".husky/_/pre-push", ".husky/_/h", ".husky/_/.gitignore"):
@@ -186,8 +198,16 @@ def clone(tmp_path: Path) -> Path:
     return root
 
 
-def push(tmp_path: Path, root: Path, *args: str) -> subprocess.CompletedProcess[str]:
-    return git(tmp_path, root, "push", "-q", "origin", *args)
+def push(
+    tmp_path: Path, root: Path, *args: str, **variables: str
+) -> subprocess.CompletedProcess[str]:
+    return git(tmp_path, root, "push", "-q", "origin", *args, **variables)
+
+
+def without_hook(tmp_path: Path, root: Path, *args: str) -> None:
+    """Push as a clone without the hook does, or as GitHub's site adds commits."""
+    pushing = git(tmp_path, root, "-c", "core.hooksPath=/dev/null", "push", "-q", *args)
+    assert pushing.returncode == 0, pushing.stderr
 
 
 @pytest.mark.slow
@@ -206,12 +226,18 @@ def test_a_push_runs_the_gate_from_the_root_without_gits_variables(
     clone: Path, tmp_path: Path
 ) -> None:
     commit(tmp_path, clone, "feat(01.3.4): a change", ("notes.md", "a line\n"))
+    configured = {
+        "GIT_CONFIG_SYSTEM": os.devnull,
+        "GIT_CONFIG_COUNT": "1",
+        "GIT_CONFIG_KEY_0": "advice.detachedHead",
+        "GIT_CONFIG_VALUE_0": "false",
+    }
 
-    result = push(tmp_path, clone, "main")
+    result = push(tmp_path, clone, "main", **configured)
 
     assert result.returncode == 0, result.stderr
     assert record(tmp_path)[:3] == ["args: run gate:push", f"folder: {clone}", "volta: 1"]
-    assert variables(tmp_path) == KEPT
+    assert variables(tmp_path) == KEPT | set(configured)
     assert "push checks: pnpm run gate:push\nthe gate's report\n" in result.stderr
     assert result.stdout == ""  # left to git, whose --porcelain writes there
     assert pushed(tmp_path).startswith("feat(01.3.4): a change\n")
@@ -301,7 +327,7 @@ def test_a_commit_that_github_committed_passes(clone: Path, tmp_path: Path) -> N
     result = push(tmp_path, clone, "main")
 
     assert result.returncode == 0, result.stderr
-    assert "re-checked 1 commits of HEAD not on origin" in result.stderr
+    assert "re-checked 1 commits of refs/remotes/origin/main..HEAD: " in result.stderr
     assert pushed(tmp_path).startswith("docs(01.3.4): notes\n")
 
 
@@ -332,18 +358,108 @@ def test_a_new_branch_rechecks_its_own_commits(clone: Path, tmp_path: Path) -> N
 
 
 @pytest.mark.slow
-def test_a_deletion_rechecks_nothing(clone: Path, tmp_path: Path) -> None:
+def test_a_push_with_nothing_new_runs_no_check(clone: Path, tmp_path: Path) -> None:
+    # Git runs the hook also when the remote holds every commit, with no line on standard input.
+    write(clone, "scratch.txt", "work in progress\n")  # which a push that sends nothing ignores
+
+    result = push(tmp_path, clone, "main")
+
+    assert result.returncode == 0, result.stderr
+    assert "push checks: the push sends no commit: nothing to check (D-042)\n" in result.stderr
+    assert record(tmp_path) == []
+
+
+@pytest.mark.slow
+def test_a_deletion_runs_no_check(clone: Path, tmp_path: Path) -> None:
     commit(tmp_path, clone, "fix stuff")
-    setup = git(
-        tmp_path, clone, "-c", "core.hooksPath=/dev/null", "push", "-q", "origin", "HEAD:old"
-    )
-    assert setup.returncode == 0, setup.stderr
+    without_hook(tmp_path, clone, "origin", "HEAD:old")
+    assert git(tmp_path, clone, "checkout", "-q", "--orphan", "empty").returncode == 0
+    write(clone, "scratch.txt", "work in progress\n")
 
     result = push(tmp_path, clone, "--delete", "old")
 
     assert result.returncode == 0, result.stderr
-    assert "push checks: the re-check" not in result.stderr
+    assert "push checks: the push sends no commit: nothing to check (D-042)\n" in result.stderr
+    assert record(tmp_path) == []
     assert "fix stuff" not in pushed(tmp_path)
+
+
+@pytest.mark.slow
+def test_a_commit_that_only_another_branch_of_the_remote_holds_is_rechecked(
+    clone: Path, tmp_path: Path
+) -> None:
+    # CI re-checks every commit that main lacks: a branch made on GitHub's site, or one this clone
+    # keeps after the remote deleted it, can hold commits that never met the hook (R-089).
+    assert git(tmp_path, clone, "checkout", "-q", "-b", "side").returncode == 0
+    made = commit(tmp_path, clone, "fix stuff")
+    without_hook(tmp_path, clone, "origin", "side")
+    assert git(tmp_path, clone, "checkout", "-q", "main").returncode == 0
+    assert git(tmp_path, clone, "merge", "-q", "--ff-only", "side").returncode == 0
+
+    result = push(tmp_path, clone, "main")
+
+    assert result.returncode != 0
+    assert (
+        "push checks: the re-check of the commits that origin/main lacks, as CI re-checks them\n"
+    ) in result.stderr
+    assert f"{made[:7]} fix stuff: the message check refuses it" in result.stderr
+    assert record(tmp_path) == []
+
+
+@pytest.mark.slow
+def test_without_a_main_of_the_remote_the_commits_none_of_its_branches_holds_are_rechecked(
+    clone: Path, tmp_path: Path
+) -> None:
+    assert git(tmp_path, tmp_path, "init", "-q", "--bare", "backup.git").returncode == 0
+    added = git(tmp_path, clone, "remote", "add", "backup", str(tmp_path / "backup.git"))
+    assert added.returncode == 0, added.stderr
+    without_hook(tmp_path, clone, "backup", "HEAD:refs/heads/side")
+    commit(tmp_path, clone, "feat(01.3.4): a change", ("notes.md", "a line\n"))
+
+    result = git(tmp_path, clone, "push", "-q", "backup", "HEAD:refs/heads/side")
+
+    assert result.returncode == 0, result.stderr
+    assert (
+        "push checks: the re-check of the commits that no branch of the remote holds, as this "
+        "clone knows no main of it\n"
+    ) in result.stderr
+    assert "re-checked 1 commits of HEAD not on backup: " in result.stderr
+
+
+@pytest.mark.slow
+def test_a_url_is_shown_without_its_user_part(clone: Path, tmp_path: Path) -> None:
+    # The hook gets the URL as typed, which may hold a token: git hides it, and so must the hook.
+    url = "https://someone:FAKE-TOKEN" + AT + "example.org/repo.git"
+    instead = f"url.{(tmp_path / 'origin.git').as_uri()}.insteadOf={url}"
+    commit(tmp_path, clone, "feat(01.3.4): a change", ("notes.md", "a line\n"))
+
+    result = git(tmp_path, clone, "-c", instead, "push", "-q", url, "HEAD:refs/heads/main")
+
+    assert result.returncode == 0, result.stderr
+    assert "FAKE-TOKEN" not in result.stderr + result.stdout
+    assert "re-checked 4 commits of HEAD not on https://example.org/repo.git: " in result.stderr
+
+
+@pytest.mark.slow
+def test_the_pushers_pytest_and_coverage_settings_do_not_reach_the_gate(
+    clone: Path, tmp_path: Path
+) -> None:
+    # CI has none of them, and PYTEST_ADDOPTS=--no-cov alone would switch the floor of 80 % off.
+    commit(tmp_path, clone, "feat(01.3.4): a change", ("notes.md", "a line\n"))
+
+    result = push(
+        tmp_path,
+        clone,
+        "main",
+        PYTEST_ADDOPTS="--no-cov",
+        PYTEST_PLUGINS="none",
+        COVERAGE_RCFILE=os.devnull,
+        COV_CORE_SOURCE="none",
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert record(tmp_path)[0] == "args: run gate:push"
+    assert settings(tmp_path) == set()
 
 
 @pytest.mark.slow
@@ -391,7 +507,7 @@ def test_an_annotated_tag_of_the_commit_checked_out_may_be_pushed(
     result = push(tmp_path, clone, "v1")
 
     assert result.returncode == 0, result.stderr
-    assert "re-checked 1 commits of HEAD not on origin" in result.stderr
+    assert "re-checked 1 commits of refs/remotes/origin/main..HEAD: " in result.stderr
     assert record(tmp_path)[0] == "args: run gate:push"
 
 
@@ -409,29 +525,88 @@ def test_a_push_whose_working_tree_git_cannot_read_is_refused(clone: Path, tmp_p
     assert record(tmp_path) == []
 
 
+def changed(root: Path, tmp_path: Path) -> None:
+    write(root, "notes.md", "a line, changed\n")
+
+
+def staged(root: Path, tmp_path: Path) -> None:
+    changed(root, tmp_path)
+    assert git(tmp_path, root, "add", "notes.md").returncode == 0
+
+
+def deleted(root: Path, tmp_path: Path) -> None:
+    (root / "notes.md").unlink()
+
+
+def untracked(root: Path, tmp_path: Path) -> None:
+    write(root, "scratch.txt", "not tracked\n")
+
+
+def untracked_unshown(root: Path, tmp_path: Path) -> None:
+    assert git(tmp_path, root, "config", "status.showUntrackedFiles", "no").returncode == 0
+    untracked(root, tmp_path)
+
+
+def skipped(root: Path, tmp_path: Path) -> None:
+    assert git(tmp_path, root, "update-index", "--skip-worktree", "notes.md").returncode == 0
+    changed(root, tmp_path)
+
+
+def assumed(root: Path, tmp_path: Path) -> None:
+    assert git(tmp_path, root, "update-index", "--assume-unchanged", "notes.md").returncode == 0
+    changed(root, tmp_path)
+
+
+UNCOMPARED = "notes.md: git is told not to compare it"
+
+
 @pytest.mark.slow
-def test_the_files_that_differ_from_the_commit_pushed_are_named(
-    clone: Path, tmp_path: Path
+@pytest.mark.parametrize(
+    ("differ", "line"),
+    [
+        (changed, " M notes.md"),
+        (staged, "M  notes.md"),
+        (deleted, " D notes.md"),
+        (untracked, "?? scratch.txt"),
+        (untracked_unshown, "?? scratch.txt"),
+        (skipped, UNCOMPARED),
+        (assumed, UNCOMPARED),
+    ],
+    ids=["changed", "staged", "deleted", "untracked", "untracked unshown", "skip", "assume"],
+)
+def test_a_push_from_a_working_tree_that_differs_from_the_commit_is_refused(
+    clone: Path, tmp_path: Path, differ: Callable[[Path, Path], None], line: str
 ) -> None:
     made = commit(tmp_path, clone, "feat(01.3.4): notes", ("notes.md", "a line\n"))
-    write(clone, "notes.md", "a line, changed\n")
-    write(clone, "scratch.txt", "not tracked\n")
+    differ(clone, tmp_path)
+
+    result = push(tmp_path, clone, "main")
+
+    assert result.returncode != 0
+    short = git(tmp_path, clone, "rev-parse", "--short", made).stdout.strip()
+    assert (
+        f"push checks: the working tree differs from {short}, the commit pushed: commit, stash or "
+        f"remove these files first (D-041)\n{line}\n"
+    ) in result.stderr
+    assert "push checks: the re-check" not in result.stderr
+    assert record(tmp_path) == []
+    assert "notes" not in pushed(tmp_path)
+
+
+@pytest.mark.slow
+def test_a_file_that_git_ignores_does_not_count(clone: Path, tmp_path: Path) -> None:
+    commit(tmp_path, clone, "build(01.3.4): ignore the logs", (".gitignore", "*.log\n"))
+    write(clone, "run.log", "a line\n")
 
     result = push(tmp_path, clone, "main")
 
     assert result.returncode == 0, result.stderr
-    short = git(tmp_path, clone, "rev-parse", "--short", made).stdout.strip()
-    named = result.stderr.split(
-        "push checks: the gate checks the working tree, where these files differ from "
-        f"{short}, the commit pushed:\n"
-    )
-    assert len(named) == 2, result.stderr
-    assert " M notes.md\n" in named[1]
-    assert "?? scratch.txt\n" in named[1]
+    assert record(tmp_path)[0] == "args: run gate:push"
 
 
 @pytest.mark.slow
 def test_a_push_with_no_commit_checked_out_is_refused(clone: Path, tmp_path: Path) -> None:
+    commit(tmp_path, clone, "feat(01.3.4): a change", ("notes.md", "a line\n"))
     assert git(tmp_path, clone, "checkout", "-q", "--orphan", "empty").returncode == 0
 
     result = push(tmp_path, clone, "main")

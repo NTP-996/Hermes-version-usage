@@ -261,12 +261,16 @@ def test_with_a_remote_that_this_clone_knows_no_branch_of_every_commit_counts(
     since = starts(repo)
     commit(repo, "feat(01.3.4): a clean change", "notes.md")
 
-    result = recheck(repo, *since, "--remote", "https://example.org/repo.git", "HEAD")
+    # Shown without its user part, which may hold a token: git hides it too (R-089).
+    url = "https://someone:FAKE-TOKEN" + "@" + "example.org/repo.git"
+
+    result = recheck(repo, *since, "--remote", url, "HEAD")
 
     assert result.returncode == 0, result.stderr
     assert result.stdout.startswith(
         "re-checked 4 commits of HEAD not on https://example.org/repo.git: the message of 3 "
     )
+    assert "FAKE-TOKEN" not in result.stdout + result.stderr
 
 
 def test_a_check_that_cannot_run_stops_the_recheck(repo: Path, tmp_path: Path) -> None:

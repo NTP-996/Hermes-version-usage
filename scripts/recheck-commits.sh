@@ -52,7 +52,8 @@ while [ "$#" -gt 0 ]; do
 done
 if [ -n "$remote" ]; then
   [ "$#" -eq 1 ] || usage
-  range="$1 not on $remote"
+  # A URL is shown without its user part, which may hold a token: git hides it too (R-089).
+  range="$1 not on $(printf '%s\n' "$remote" | sed 's#^\([A-Za-z][A-Za-z0-9+.-]*://\)[^/]*@#\1#')"
   head=$(git rev-parse -q --verify "$1^{commit}") || usage
 else
   [ "$#" -eq 1 ] || [ "$#" -eq 2 ] || usage
