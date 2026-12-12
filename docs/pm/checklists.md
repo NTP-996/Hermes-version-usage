@@ -62,7 +62,7 @@ installs the system packages in step 4):
    `VOLTA_FEATURE_PNPM=1` exported and `pnpm --version` printing the pin (R-042),
    `pnpm install --frozen-lockfile && uv sync --frozen` (both worked online on a fresh clone on 2026-12-07: a failure is
    a fix to this checklist), the gate, `pnpm run gate:push` (`CLAUDE.md`), and
-   `uv run pytest -q -p no:cacheprovider -rs` for the list of skips. Last count: 3,166 passed and 6 skipped (fish,
+   `uv run pytest -q -p no:cacheprovider -rs` for the list of skips. Last count: 3,217 passed and 6 skipped (fish,
    elvish and pwsh not installed). Run the tests as a normal user: as root, the file-permission tests skip. With
    `HVM_REQUIRE_ALL_SHELLS=1` the shim contract tests fail when dash, bash, zsh or busybox is missing; a missing fish,
    elvish, pwsh, strace, `zsh/zpty` module or older Python only adds skips (the shell tests look for fish, elvish and
@@ -124,9 +124,9 @@ skip.
 
 ## Before a commit
 
-1. The gate passes: `pnpm run gate:push` (`CLAUDE.md`). Coverage did not drop (Python: the coverage command in
-   `CLAUDE.md`; TypeScript: the four figures that the gate's `test:coverage` prints, against the ones last recorded,
-   since the gate fails only under 80 %). One exception, for a machine whose tools are not installed yet (the
+1. The gate passes: `pnpm run gate:push` (`CLAUDE.md`). Coverage did not drop (Python: the total that the gate's
+   `test:py` prints; TypeScript: the four figures that its `test:coverage` prints; each against the figures last
+   recorded, since the gate fails only under 80 %). One exception, for a machine whose tools are not installed yet (the
    arrival): a commit that changes only documents (Markdown: `docs/`, `TODO.md`, `CLAUDE.md`, `README.md`) may be made
    without the gates passing. Until the tools are installed ("New machine", step 4) they are not even run, because
    `uv run` and Volta would download. The commit message names the gates as not run or failing, and the story's evidence
@@ -141,8 +141,9 @@ skip.
    example ones, a key or token, or a raw byte-order mark or bidi control character; once the privacy check passed,
    the pre-commit hook checks the staged files and runs their related tests, but for those marked slow (01.3.3,
    D-040). Made-up values: a home path is `/home/user`, `/home/u` or `/home/someone`; an address uses an example
-   domain; a key says FAKE or EXAMPLE; code builds an invisible character from an escape (LL-08). The hooks do not read the commit message: the push scan
-   does, and CI's re-check reads it once it is pushed (01.7.1).
+   domain; a key says FAKE or EXAMPLE; code builds an invisible character from an escape (LL-08). The commit hooks
+   check no message for privacy: the push scan does, as do the push hook's re-check before the push (01.3.4) and
+   CI's after it (01.7.1).
 
 ## Before a push to the public repository
 
@@ -167,6 +168,14 @@ skip.
    privacy read before the push: a fresh agent with the list above and R-036.
 4. Push the current branch. Never `main`, never `--force`. At least every 30 minutes while working: check the time
    (`date`) at each larger step, because a reminder scheduled in the session fires only while the session waits.
+   The pre-push hook (01.3.4) refuses a ref that is not checked out and a working tree that differs from the commit
+   pushed (commit, stash or remove such files first: D-041), re-checks the commits that the remote's `main` lacks
+   (their messages and privacy, as CI does), then runs the full gate, so a push takes the gate's time (about 100 s); a
+   push that sends no commit runs no check (D-042). It replaces none of items 1 to 3, and runs only where
+   `pnpm install` has run. It checks commits, not tags: a tag, which needs the owner's yes, gets its tagger e-mail and
+   message checked by hand against item 1 (R-089). The gate keeps git's connection to GitHub idle for its whole run:
+   a push that stalls after the gate has passed is stopped by its process id and pushed again with SSH keepalives,
+   `GIT_SSH_COMMAND='ssh -o ServerAliveInterval=15' git push ...`.
 
 ## Session end
 

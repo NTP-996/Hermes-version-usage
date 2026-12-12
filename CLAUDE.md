@@ -39,12 +39,12 @@ enforced by Husky; Miniconda instead of venv; the WBS, epic → feature → user
 | Area | Runs today | Target, and its story |
 |---|---|---|
 | Python environment | uv (`.venv`) | Miniconda (01.5.2) |
-| Git hooks | Husky: the commit-message check (01.3.1); on commit, the privacy check (01.3.2), then the fast checks of the staged files (01.3.3) | the full gate on push (01.3.4) |
+| Git hooks | Husky: the commit-message check (01.3.1); on commit, the privacy check (01.3.2), then the fast checks of the staged files (01.3.3); on push, from a working tree that does not differ from the commit, the re-check of the commits the remote's `main` lacks, then the full gate (01.3.4) | unchanged |
 | TypeScript checks | `tsc` strict; vitest, with tests that render the components (01.4.3); ESLint with strict type-aware and functional rules and no exception (01.4.2, 01.4.3); Prettier (01.4.2) | unchanged |
 | JavaScript | none tracked: the push gate's `no-js` check fails on one (01.4.1) | unchanged; a file a Hermes plugin host requires may be tracked once a story adds it (D-036) |
 | Rust | none | a Cargo workspace in the gate (01.6.1) |
 | CI | GitHub Actions on every push and pull request: the push gate with every shell, the audits, the re-check of the commits `main` lacks (01.7.1) | Rust through the gate (01.6.1) |
-| Coverage | TypeScript: a floor of 80 % in the push gate, `test:coverage` (01.4.4); Python: measured (95 %), not enforced | Python's floor of 80 % (01.3.4) |
+| Coverage | A floor of 80 % in the push gate: Python, `test:py` over `hvm`, `dashboard` and `plugin` (01.3.4); TypeScript, `test:coverage` over `src/` (01.4.4) | unchanged |
 
 ## Commands (today)
 
@@ -56,29 +56,33 @@ pnpm run no-js                          # no JavaScript file is tracked (D-026, 
 pnpm run lint                           # ruff check ., then ESLint on src/, scripts/ and the two configurations
 pnpm run format:check                   # ruff format --check on hvm and tests/hvm_tests, then prettier --check
 pnpm run typecheck                      # mypy, then tsc
-pnpm run test                           # pytest (3,166 passed, 6 skipped: fish, elvish, pwsh not installed), vitest
+pnpm run test                           # pytest with coverage (3,217 passed, 6 skipped: no fish, elvish, pwsh), vitest
 pnpm run test:coverage                  # vitest with coverage of src/: under 80 % fails
 pnpm run build                          # the esbuild bundle; a warning fails it
 ```
 
 `pnpm run gate:commit` runs the checks that the pre-commit hook runs (01.3.3, R-085): per language, the gate's lint,
 format and type checks of the files a commit adds, changes or removes, and the tests related to them but those
-marked slow, which start programs (D-040). Two more commands, not gates:
+marked slow, which start programs (D-040). `git push` runs the pre-push hook (01.3.4, R-088, R-089): it pushes only
+the commit checked out, from a working tree that does not differ from it (D-041), re-checks the commits that the
+remote's `main` lacks, as CI does, then runs `pnpm run gate:push`; a push that sends no commit runs no check (D-042).
+One more command, not a gate:
 
 ```bash
 uv run pytest -q -p no:cacheprovider -rs   # lists every skipped test and why
-uv run pytest -q -p no:cacheprovider --cov=hvm --cov=dashboard --cov=plugin --cov-report=term   # 95 % on 2026-12-05
 ```
 
-TypeScript coverage is a gate: `pnpm run test:coverage` (92 % of lines on 2026-12-11).
+Coverage is a gate at 80 %: `pnpm run test` for Python (`hvm`, `dashboard` and `plugin`: 94.57 % on 2026-12-12),
+`pnpm run test:coverage` for TypeScript (92 % of lines on 2026-12-11).
 
 ## Always
 
 - Test-first: a failing test, then the code, then tidy up.
 - Commit and push at least every 30 minutes while working; one topic per commit; Conventional Commits with the
   story id as the scope (`feat(01.4.2): …`), or `pm` for bookkeeping and for the owner's decisions, questions and
-  calls; the commit-msg hook checks it (01.3.1). It runs only where `pnpm install` has run, so a new clone or
-  worktree runs `pnpm install` before its first commit, and it is never skipped (no `--no-verify`, no `HUSKY=0`);
+  calls; the commit-msg hook checks it (01.3.1). The hooks run only where `pnpm install` has run, so a new clone or
+  worktree runs `pnpm install` before its first commit or push, and they are never skipped (no `--no-verify`, no
+  `HUSKY=0`);
   end each message with the attribution trailers.
 - A commit that changes only documents may be made while the tools are not installed yet (the arrival), without
   the gates. Its message says so (`docs/pm/checklists.md`, "Before a commit").

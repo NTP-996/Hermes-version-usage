@@ -9,14 +9,14 @@ up, and independent Ready work goes on meanwhile.
 
 ## Now
 
-01.3.4, on push: the full gate with coverage thresholds (in progress; R-088).
-01.3.3 is Done: the commit hook checks the staged files as the push gate does, per language, and runs their related
-tests but those marked slow, which start programs and which the push gate and CI run (D-040); over the last 22 code
-commits it took 3.4 s at the median and 4.7 s at most, and both fresh reviews' findings are taken up (R-085, R-087).
+01.2.3, the `verify` commands: one that runs every check, and a story check that ends in `STORY VERIFIED` (Ready).
+01.3.4 is Done: the push hook refuses a working tree that differs from the commit (D-041), runs no check for a push
+that sends no commit (D-042), re-checks the commits that the remote's `main` lacks, as CI does, and runs the whole
+gate, with Python's floor of 80 %; the fresh review's findings are taken up or recorded (R-089).
 
 ## Next: EPIC-01, in order
 
-01.2.3 · 01.2.4 · 01.6.4 · 01.6.2 · 01.5.2 ·
+01.2.4 · 01.6.4 · 01.6.2 · 01.5.2 ·
 01.6.1 · 01.7.3 · 01.7.2 · 01.7.4 · 01.7.5
 
 **Read-only work that can run alongside, if the owner wants it:** 03.1.1 (finish the Compare design review) and

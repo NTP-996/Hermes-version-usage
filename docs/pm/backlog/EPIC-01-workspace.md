@@ -591,7 +591,8 @@ slowing the test-first loop.
 
 ### 01.3.4 On push: the full gate with coverage thresholds
 
-**Points** 3 · **Status** In progress (2026-12-12) · **Depends on** 01.3.1 (Done), 01.3.5 (Done), 01.3.6 (Done),
+**Points** 3 · **Status** Done (2026-12-12; `ee3b462`, `2c09595`, `e61bb84`, `151c176`, `1e8ffe5`, `0303e9e`,
+`89d7ddf` and the commit that closes it) · **Depends on** 01.3.1 (Done), 01.3.5 (Done), 01.3.6 (Done),
 01.3.7 (Done) · **Traces to** the owner's standard (80 %); R-059; R-061; R-064; R-082; R-088; D-041; D-042;
 R-089; plan:
 `docs/superpowers/plans/2026-12-12-01.3.4-push-gate.md`
@@ -614,6 +615,52 @@ fail CI is pushed.
 - Given 01.4.4 is done, then the TypeScript coverage floor is part of the same gate.
 
 **First failing test:** a push with a failing test goes through today.
+
+**Evidence** (2026-12-12; logs in the git-ignored `.local/gate-logs/2026-12-12/01.3.4/`, the review and its check in
+`.local/reviews/2026-12-12/01.3.4/`):
+
+- First failing test: `tests/test_push_checks.py`, written first, failed 12 of its 13 tests while
+  `scripts/push-checks.sh` and `.husky/pre-push` did not exist; in `test_a_push_whose_gate_fails_is_refused` the push
+  of a failing test went through. The 13th, a deletion, passed with no hook at all. They pass since `151c176`.
+- Criterion 1: a push that sends commits runs `pnpm run gate:push` from the root of the working tree, also from a
+  linked worktree, with `VOLTA_FEATURE_PNPM=1`, without git's variables but those of the user's configuration and of
+  git's own programs, and without the pusher's pytest and coverage settings; a failing gate refuses the push
+  (`test_a_push_whose_gate_fails_is_refused`, `test_a_push_runs_the_gate_from_the_root_without_gits_variables`,
+  `test_a_push_from_a_linked_worktree_gives_the_gate_none_of_gits_variables`,
+  `test_the_pushers_pytest_and_coverage_settings_do_not_reach_the_gate`). A push that sends no commit runs no check
+  (D-042; `test_a_push_with_nothing_new_runs_no_check`, `test_a_deletion_runs_no_check`).
+- Criterion 2: a working tree that differs from the commit pushed refuses the push and is named: a file changed,
+  staged, deleted or not tracked (also where git is set to show none), and one git is told not to compare
+  (D-041; `test_a_push_from_a_working_tree_that_differs_from_the_commit_is_refused`, 7 cases); an ignored file does
+  not count (`test_a_file_that_git_ignores_does_not_count`). A ref that is not checked out is refused, also as one of
+  two refs, as is a push with no commit checked out.
+- Criteria 3 and 4: before the gate, the hook re-checks with `scripts/recheck-commits.sh` the commits that the
+  remote's `main` lacks, the range CI re-checks (R-089). A message that never met the commit-msg hook, an added home
+  path, a private author or committer e-mail, a home path in the message and a `pm` commit of code, judged by its own
+  files, are refused before the gate runs (`test_a_commit_that_a_recheck_refuses_is_not_pushed`, 6 cases); a commit
+  GitHub committed passes. A commit that only another branch of the remote holds is re-checked
+  (`test_a_commit_that_only_another_branch_of_the_remote_holds_is_rechecked`); without a `main` of the remote, the
+  commits that no branch of it holds are; a URL's user part is never shown
+  (`test_a_url_is_shown_without_its_user_part`).
+- Criterion 5: `test:py` measures `hvm`, `dashboard` and `plugin`, with the Python processes the tests start, and
+  fails under 80 % (`tests/test_coverage_py.py`: pytest with its options exits 1 on a package covered at 70 % and 0
+  at 80 %). Today 94.57 %; the suite takes 88 s with coverage instead of 78 s.
+- Criterion 6: the gate runs `test:coverage` after `test` (R-082, pinned by `tests/test_package_scripts.py`), so the
+  hook checks TypeScript's floor in the same run.
+- The story's own pushes went through its hook: each re-checked its commits and ran the whole gate in about 100 s.
+  One push stalled after the gate had passed, as the connection git opens before the hook went quiet; stopped by its
+  process id, it went through with SSH keepalives, which the checklist "Before a push" now names.
+- The plan's "standard input closed": the gate inherits git's pipe, which the hook has read to its end; the two are
+  the same for the gate, and `1e8ffe5` dropped the redirection.
+- Gates and CI: `pnpm run gate:push` passed after the last change (pytest 3,217 passed, 6 skipped; Python coverage
+  94.57 %; vitest 120 passed; coverage 92.04 % of statements, 91.15 % of branches, 91.11 % of functions, 92.4 % of
+  lines), and CI passed on each push of the story.
+- Mutation: of 45 mutants of `scripts/push-checks.sh` and 9 of the `--remote` lines of `scripts/recheck-commits.sh`,
+  each fails a test.
+- Fresh review (Definition of Done, item 6), checked by a skeptic: 12 findings, 3 of them medium; the skeptic
+  confirmed all 12, rated R1 and R3 low, and found two more. R1 and R3 went to the owner as Q-035 and Q-036 (D-041,
+  D-042); R2, R5, R6, R7, R10 and R11 are taken up in `89d7ddf`; R4, R8, R9, R12, a dry run and a branch without the
+  hook are recorded with their reasons (R-089).
 
 ## Feature 01.4: TypeScript only, in a functional style
 
