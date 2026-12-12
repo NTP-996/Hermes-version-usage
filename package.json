@@ -29,6 +29,8 @@
     "no-js": "sh scripts/no-js.sh",
     "gate:commit": "sh scripts/staged-checks.sh",
     "gate:push": "sh scripts/gate.sh gate:push no-js lint format:check typecheck test test:coverage build",
+    "verify": "sh scripts/verify.sh",
+    "verify:story": "sh scripts/verify-story.sh",
     "prepare": "husky"
   },
   "devDependencies": {

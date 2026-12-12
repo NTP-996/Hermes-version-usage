@@ -1,4 +1,7 @@
-"""Tests for the package scripts that give each check one name (story 01.3.5)."""
+"""Tests for the package scripts that give each check one name (story 01.3.5).
+
+The gate writes a line for each check, and the `verify` commands have names of their own (01.2.3).
+"""
 
 from __future__ import annotations
 
@@ -133,9 +136,18 @@ def test_the_scripts_are_the_named_checks_and_nothing_else() -> None:
         "build",
         "gate:commit",
         "gate:push",
+        "verify",
+        "verify:story",
         "prepare",
     }
     assert SCRIPTS["prepare"] == "husky"  # pnpm install installs Husky's hooks (01.3.1)
+
+
+def test_the_verify_commands_run_their_scripts() -> None:
+    # `verify` is no second name for the gate's checks: it runs the gate by its name, in its script,
+    # and reports each check (01.2.3). `pnpm run verify:story <id>` hands the id to the story check.
+    assert SCRIPTS["verify"] == "sh scripts/verify.sh"
+    assert SCRIPTS["verify:story"] == "sh scripts/verify-story.sh"
 
 
 def fake_pnpm(tmp_path: Path, failing: str) -> tuple[dict[str, str], Path]:
@@ -186,13 +198,47 @@ def test_the_gate_stops_at_the_first_failing_check_and_names_it(tmp_path: Path) 
 
 
 @pytest.mark.slow
+def test_the_gate_writes_a_line_for_each_check(tmp_path: Path) -> None:
+    # Passed, failed, or not run after a failure (01.2.3): `verify` repeats these lines.
+    env, _ = fake_pnpm(tmp_path, failing="typecheck")
+
+    result = run_gate(env, "gate:push", "lint", "format:check", "typecheck", "test", "build")
+
+    assert result.returncode == 1
+    assert result.stdout.splitlines() == [
+        "gate:push: lint passed",
+        "gate:push: format:check passed",
+    ]
+    assert result.stderr.splitlines() == [
+        "gate:push: typecheck failed",
+        "gate:push: not run: test build",
+    ]
+
+
+@pytest.mark.slow
+def test_a_last_check_that_fails_leaves_none_not_run(tmp_path: Path) -> None:
+    env, _ = fake_pnpm(tmp_path, failing="test")
+
+    result = run_gate(env, "gate:push", "lint", "test")
+
+    assert result.returncode == 1
+    assert result.stdout.splitlines() == ["gate:push: lint passed"]
+    assert result.stderr.splitlines() == ["gate:push: test failed"]
+
+
+@pytest.mark.slow
 def test_the_gate_passes_when_every_check_passes(tmp_path: Path) -> None:
     env, ran = fake_pnpm(tmp_path, failing="none")
 
     result = run_gate(env, "gate:commit", "lint", "format:check")
 
     assert result.returncode == 0
-    assert "gate:commit: every check passed" in result.stdout
+    assert result.stdout.splitlines() == [
+        "gate:commit: lint passed",
+        "gate:commit: format:check passed",
+        "gate:commit: every check passed (lint format:check)",
+    ]
+    assert result.stderr == ""
     assert [line[0] for line in ran_lines(ran)] == ["lint", "format:check"]
 
 
