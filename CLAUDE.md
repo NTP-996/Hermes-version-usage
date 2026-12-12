@@ -56,7 +56,7 @@ pnpm run no-js                          # no JavaScript file is tracked (D-026, 
 pnpm run lint                           # ruff check ., then ESLint on src/, scripts/ and the two configurations
 pnpm run format:check                   # ruff format --check on hvm and tests/hvm_tests, then prettier --check
 pnpm run typecheck                      # mypy, then tsc
-pnpm run test                           # pytest with coverage (3,310 passed, 6 skipped: no fish, elvish, pwsh), vitest
+pnpm run test                           # pytest with coverage (3,441 passed, 6 skipped: no fish, elvish, pwsh), vitest
 pnpm run test:coverage                  # vitest with coverage of src/: under 80 % fails
 pnpm run build                          # the esbuild bundle; a warning fails it
 ```
@@ -74,8 +74,8 @@ pnpm run verify:story <id>                 # a story against its criteria: STORY
 uv run pytest -q -p no:cacheprovider -rs   # lists every skipped test and why
 ```
 
-The story check (01.2.3, R-090) reads the story's criteria, evidence and status in its epic file, asks git for the
-tests and commits they name, runs `pnpm run verify`, and wants a working tree that does not differ from `HEAD`: run
+The story check (01.2.3, R-090, R-091) reads the story's criteria, evidence and status in its epic file, asks git for
+the tests and commits they name, runs `pnpm run verify`, and wants a working tree that does not differ from `HEAD`: run
 it on the commit that records a story as Done, before pushing it (`docs/pm/definition-of-ready-and-done.md`).
 
 Coverage is a gate at 80 %: `pnpm run test` for Python (`hvm`, `dashboard` and `plugin`: 94.57 % on 2026-12-12),

@@ -30,18 +30,25 @@ A story is Ready when all of these hold:
 A story is Done when every item is true. No partial credit.
 
 The story check, `pnpm run verify:story <id>`, ends in `STORY VERIFIED` on the commit that records the story's
-evidence and its status Done, before that commit is pushed (01.2.3, R-090). It checks what a program can, and lists
-what is missing:
+evidence and its status Done, before that commit is pushed (01.2.3, R-090, R-091). It checks what a program can, and
+lists what is missing:
 
-- item 1, as far as each criterion has evidence: a bullet under the story's `**Evidence**` that starts with the
-  criterion's number, as `Criterion 2`, `Criteria 3 and 4`, `Criteria 1, 2 and 5` or `Criteria 1 to 3`; and each
-  test the evidence names in backticks is defined in a tracked Python file;
-- item 2, as far as a bullet of the evidence starts with `First failing test`;
+- item 1, as far as each criterion has evidence. The criteria are the `- Given` bullets at the margin, before the
+  story's first failing test. The evidence of a criterion is a `- ` bullet under the story's `**Evidence**` that
+  starts with the criterion's number, as `Criterion 2`, `Criteria 3 and 4`, `Criteria 1, 2 and 5` or
+  `Criteria 1 to 3`, and goes on with text. Each test the evidence names in backticks, by its name or after its
+  file, class or module, is defined in a Python file under `tests/` that `HEAD` holds;
+- item 2, as far as a bullet of the evidence starts with `First failing test` and goes on with text;
 - item 3: it runs `pnpm run verify`, the push gate with a line for each check;
-- item 9, as far as committed: the working tree does not differ from `HEAD`;
-- item 10: the status says Done (or Accepted) and names commits that this clone holds.
+- item 9, as far as committed: the working tree does not differ from `HEAD`, before the run and after it, `HEAD`
+  stays where it was, and git tracks the epic file;
+- item 10: the status is `Done (…)` or `Accepted (…)` and nothing else, and names commits that are in `HEAD`'s
+  history, or that a branch or tag of this clone holds.
 
-Whether the evidence is true and enough stays the reviewer's (item 6), and the other items stay the session's.
+What it sees and cannot read is missing too, and listed by its line: a bullet among the criteria that is no
+`- Given` bullet at the margin, a `Given` bullet after them and outside the evidence, a bullet of the evidence that
+starts like a label and is none (`- - Criterion 5`, `Criteria 2-3`), a line that starts a comment. Whether the
+evidence is true and enough stays the reviewer's (item 6), and the other items stay the session's.
 
 **Built right**
 

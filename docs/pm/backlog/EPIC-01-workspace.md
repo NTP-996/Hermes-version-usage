@@ -121,7 +121,7 @@ the project stands today, while code I have not accepted stays off `main`.
   `hvm-r1`, word for word in the same file: no new detail. Every commit has the agreed identity. `main`'s own
   checks passed on the branch with no download (R-051): ruff, mypy, pytest (58 passed), `pnpm run check`. The
   owner opens the pull request (D-022). The session never pushed to `main`.
-- - Criterion 5: the owner merged pull request #2 as `dec19bd`. `main`'s tree is `ade92b7`'s, its two lab documents read
+- Criterion 5: the owner merged pull request #2 as `dec19bd`. `main`'s tree is `ade92b7`'s, its two lab documents read
   as on `hvm-r1`, and its clone instruction keeps `--branch hvm-r1`; this closes 01.1.5. A pull request from `hvm-r1`
   itself (#1), which would have brought hvm's code and `spikes/` to `main`, was closed without merging. Definition of
   Done, item 6: the owner reviewed and merged the work.
