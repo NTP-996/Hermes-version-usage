@@ -592,13 +592,17 @@ slowing the test-first loop.
 ### 01.3.4 On push: the full gate with coverage thresholds
 
 **Points** 3 · **Status** In progress (2026-12-12) · **Depends on** 01.3.1 (Done), 01.3.5 (Done), 01.3.6 (Done),
-01.3.7 (Done) · **Traces to** the owner's standard (80 %); R-059; R-061; R-064; R-082; R-088; plan:
+01.3.7 (Done) · **Traces to** the owner's standard (80 %); R-059; R-061; R-064; R-082; R-088; D-041; D-042;
+R-089; plan:
 `docs/superpowers/plans/2026-12-12-01.3.4-push-gate.md`
 
 As the owner, I want the push hook to run the full gate with a coverage floor of 80 %, so that nothing that would
 fail CI is pushed.
 
-- Given a push, when the hook runs, then it runs `pnpm run gate:push`.
+- Given a push that sends commits, when the hook runs, then it runs `pnpm run gate:push`; a push that sends none, a
+  branch deletion or one with nothing new, passes without the checks (D-042).
+- Given a working tree that differs from the commit pushed (files changed, staged or deleted, or not tracked and not
+  ignored), when the hook runs, then it refuses the push and names those files (D-041).
 - Given the commits a push sends, when the hook runs, then each stored message passes `scripts/commit-msg.sh`, so
   that a message that never met the commit-msg hook (made by `git revert`, `cherry-pick`, `am` or a rebase, in a
   worktree without the hook, or with it skipped) is refused before it leaves (R-059).
