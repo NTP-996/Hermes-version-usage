@@ -252,16 +252,20 @@ Retrospective, so that each event leaves the same record in the same place every
 
 ### 01.2.3 `verify` commands
 
-**Points** 3 · **Status** Ready · **Depends on** 01.3.5 (Done) · **Traces to** the bootcamp reference
-(ADR-001)
+**Points** 3 · **Status** In progress (2026-12-12) · **Depends on** 01.3.5 (Done) · **Traces to** the bootcamp
+reference (ADR-001); R-090; plan: `docs/superpowers/plans/2026-12-12-01.2.3-verify-commands.md`
 
 As a developer, I want one command that runs every check, and one that checks a story against its criteria and
 ends in `STORY VERIFIED` or lists what is missing, so that Done is checked the same way every time.
 
-- Given the repository, when `verify` runs, then it runs the push gate by its script name and reports each check.
+- Given the repository, when `verify` runs, then it runs the push gate by its script name and reports each check:
+  passed, failed, or not run after a failure.
 - Given a story id, when the story check runs, then it reads the story's criteria, looks for the evidence of each in
-  its epic file and git, runs the gate and changes nothing.
-- Given a criterion without evidence, when the story check runs, then it does not print `STORY VERIFIED`.
+  its epic file and git, and for that of its first failing test, checks that its status says Done or Accepted and
+  names commits this clone holds, runs `verify`, counts a working tree that differs from `HEAD` as missing, and
+  changes nothing (R-090).
+- Given a criterion without evidence, when the story check runs, then it does not print `STORY VERIFIED`, and it
+  lists that criterion with whatever else is missing.
 
 **First failing test:** the story check on a story with a missing criterion must not pass.
 

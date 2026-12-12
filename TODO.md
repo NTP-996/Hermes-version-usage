@@ -9,7 +9,8 @@ up, and independent Ready work goes on meanwhile.
 
 ## Now
 
-01.2.3, the `verify` commands: one that runs every check, and a story check that ends in `STORY VERIFIED` (Ready).
+01.2.3, the `verify` commands: one that runs every check, and a story check that ends in `STORY VERIFIED` (in
+progress; R-090).
 01.3.4 is Done: the push hook refuses a working tree that differs from the commit (D-041), runs no check for a push
 that sends no commit (D-042), re-checks the commits that the remote's `main` lacks, as CI does, and runs the whole
 gate, with Python's floor of 80 %; the fresh review's findings are taken up or recorded (R-089).
