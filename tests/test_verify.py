@@ -22,27 +22,46 @@ GATE = REPO / "scripts" / "gate.sh"
 SHELLCHECK = shutil.which(
     "shellcheck", path=os.pathsep.join((sysconfig.get_path("scripts"), os.environ["PATH"]))
 )
-# A stand-in for pnpm. It records each call and Volta's switch. `run gate:push` runs the real gate
-# with three checks, each of which comes back here; the script that STAND_IN_FAILS names fails. A
-# check's output holds a line like the gate's own, further in, which is no part of the report.
+# A stand-in for pnpm. It records each call, with Volta's switch and pnpm's `if-present`.
+# `run gate:push` runs the real gate with three checks, each of which comes back here. A check's
+# output holds two lines like the gate's own, one further in and one that goes on, which are no
+# part of the report.
+# - STAND_IN_FAILS names the script that fails.
+# - STAND_IN_OPEN names the script whose last line does not end.
+# - STAND_IN_SILENT: `run gate:push` ends with 0 and runs nothing; it only quotes the gate.
+# - STAND_IN_KILLS: after the gate, it kills the shell that would hand on the gate's result.
 STAND_IN = """#!/bin/sh
-printf '%s volta=%s\\n' "$*" "${VOLTA_FEATURE_PNPM-unset}" >> "$STAND_IN_RECORD"
-if [ "$2" = "${STAND_IN_FAILS-}" ]; then
-  echo "the error of $2" >&2
-  exit 1
-fi
-if [ "$2" = gate:push ] && [ -n "${STAND_IN_UNENDED-}" ]; then
-  printf 'a last line that does not end'
+printf '%s volta=%s if-present=%s\\n' "$*" "${VOLTA_FEATURE_PNPM-unset}" \\
+  "${npm_config_if_present-unset}" >> "$STAND_IN_RECORD"
+if [ "$2" = gate:push ] && [ -n "${STAND_IN_SILENT-}" ]; then
+  echo "as a log says, gate:push: every check passed (none)"
   exit 0
 fi
+if [ "$2" = "${STAND_IN_FAILS-}" ]; then
+  if [ "$2" = "${STAND_IN_OPEN-}" ]; then
+    printf 'the error of %s, left open' "$2" >&2
+  else
+    echo "the error of $2" >&2
+  fi
+  exit 1
+fi
 if [ "$2" = gate:push ]; then
-  exec sh "$STAND_IN_GATE" gate:push lint test build
+  sh "$STAND_IN_GATE" gate:push lint test build
+  result=$?
+  if [ -n "${STAND_IN_KILLS-}" ]; then
+    kill -KILL "$PPID"
+  fi
+  exit "$result"
 fi
 echo "the output of $2"
 if [ -n "${STAND_IN_SAYS-}" ]; then
-  printf '\n%s\n' "$STAND_IN_SAYS"
+  printf '\\n%s\\n' "$STAND_IN_SAYS"
 fi
 echo "as its log says, gate:push: $2 passed"
+echo "gate:push: $2 passed, as its log says"
+if [ "$2" = "${STAND_IN_OPEN-}" ]; then
+  printf 'the last line of %s, left open' "$2"
+fi
 """
 REPORT = "verify: each check of the push gate:"
 
@@ -87,13 +106,15 @@ def calls(tmp_path: Path) -> list[str]:
 
 @pytest.mark.slow
 def test_verify_runs_the_push_gate_by_its_script_name(tmp_path: Path) -> None:
-    verify(tmp_path)
+    # With Volta's switch, and with `if-present` off, whatever sets it: a gate that is missing
+    # must not pass.
+    verify(tmp_path, npm_config_if_present="true")
 
     assert calls(tmp_path) == [
-        "run gate:push volta=1",
-        "run lint volta=1",
-        "run test volta=1",
-        "run build volta=1",
+        "run gate:push volta=1 if-present=false",
+        "run lint volta=1 if-present=false",
+        "run test volta=1 if-present=false",
+        "run build volta=1 if-present=false",
     ]
 
 
@@ -132,7 +153,7 @@ def test_verify_reports_the_check_that_failed_and_those_not_run(tmp_path: Path) 
     assert (
         lines.index("the output of lint") < lines.index("the error of test") < lines.index(REPORT)
     )
-    assert calls(tmp_path)[-1] == "run test volta=1"
+    assert calls(tmp_path)[-1] == "run test volta=1 if-present=false"
 
 
 @pytest.mark.slow
@@ -168,6 +189,7 @@ def test_the_report_holds_the_gates_own_lines_and_no_other(tmp_path: Path) -> No
 
     lines = result.stdout.splitlines()
     assert "as its log says, gate:push: lint passed" in lines
+    assert "gate:push: lint passed, as its log says" in lines
     # The gate's last line ends the output: the line that carries its result is not shown.
     assert lines[lines.index(REPORT) - 2 : lines.index(REPORT)] == [
         "gate:push: every check passed (lint test build)",
@@ -195,13 +217,65 @@ def test_a_first_check_that_fails_leaves_the_others_not_run(tmp_path: Path) -> N
 
 @pytest.mark.slow
 def test_a_gate_whose_result_does_not_arrive_has_not_passed(tmp_path: Path) -> None:
-    # Its output ends in the middle of a line, which hides the line that carries its result.
-    result = verify(tmp_path, STAND_IN_UNENDED="1")
+    # Every check passed, and the shell that hands on the gate's result ends before it does.
+    result = verify(tmp_path, STAND_IN_KILLS="1")
 
     assert result.returncode == 1
-    assert result.stdout.splitlines()[-3:] == [
+    assert result.stdout.splitlines()[-5:] == [
+        REPORT,
+        "  lint passed",
+        "  test passed",
+        "  build passed",
+        "verify: the push gate failed",
+    ]
+
+
+@pytest.mark.slow
+def test_a_gate_that_ends_with_0_and_runs_nothing_has_not_passed(tmp_path: Path) -> None:
+    # Only the gate's own last line says that every check passed.
+    result = verify(tmp_path, STAND_IN_SILENT="1")
+
+    lines = result.stdout.splitlines()
+    assert result.returncode == 1
+    assert lines[-3:] == [
         REPORT,
         "  none: the gate reported no check",
+        "verify: the push gate ended with 0 and did not say that every check passed",
+    ]
+    assert "verify: every check passed" not in lines
+
+
+@pytest.mark.slow
+def test_a_check_whose_last_line_does_not_end_is_reported_all_the_same(tmp_path: Path) -> None:
+    # The gate's line for it starts a line of its own.
+    result = verify(tmp_path, STAND_IN_OPEN="test")
+
+    lines = result.stdout.splitlines()
+    assert result.returncode == 0, result.stdout + result.stderr
+    at = lines.index("the last line of test, left open")
+    assert lines[at + 1] == "gate:push: test passed"
+    assert lines[lines.index(REPORT) + 1 :] == [
+        "  lint passed",
+        "  test passed",
+        "  build passed",
+        "verify: every check passed",
+    ]
+
+
+@pytest.mark.slow
+def test_a_failing_check_whose_last_line_does_not_end_is_reported_as_failed(
+    tmp_path: Path,
+) -> None:
+    result = verify(tmp_path, STAND_IN_OPEN="test", STAND_IN_FAILS="test")
+
+    lines = result.stdout.splitlines()
+    assert result.returncode == 1
+    at = lines.index("the error of test, left open")
+    assert lines[at + 1 : at + 3] == ["gate:push: test failed", "gate:push: not run: build"]
+    assert lines[lines.index(REPORT) + 1 :] == [
+        "  lint passed",
+        "  test failed",
+        "  not run: build",
         "verify: the push gate failed",
     ]
 
