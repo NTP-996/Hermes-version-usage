@@ -52,9 +52,9 @@ def git(repo: Path, *args: str) -> subprocess.CompletedProcess[str]:
 
 @pytest.fixture
 def repo(tmp_path: Path) -> Path:
-    """A throwaway repository with this backlog: main holds a commit from before any check."""
+    """A throwaway repository whose main holds a commit from before any check."""
     root = tmp_path / "repo"
-    shutil.copytree(REPO / "docs" / "pm" / "backlog", root / "docs" / "pm" / "backlog")
+    root.mkdir()
     assert git(root, "init", "-q", "-b", "main").returncode == 0
     commit(root, "notes from before any check", "old.md", f"see {HOME}alice/notes\n")
     assert git(root, "checkout", "-q", "-b", "work").returncode == 0

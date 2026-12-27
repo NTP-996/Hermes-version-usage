@@ -66,9 +66,9 @@ def git(
 
 @pytest.fixture
 def repo(tmp_path: Path) -> Path:
-    """A throwaway repository with a copy of this backlog, so ids are looked up as in this one."""
+    """A throwaway repository with nothing in it: a story id is checked by its form alone."""
     root = tmp_path / "repo"
-    shutil.copytree(REPO / "docs" / "pm" / "backlog", root / "docs" / "pm" / "backlog")
+    root.mkdir()
     assert git(root, "init", "-q").returncode == 0
     return root
 
@@ -104,6 +104,7 @@ def test_every_conventional_type_with_a_story_id_is_accepted(repo: Path, kind: s
         "docs(01.1.3,01.1.5): both stories Accepted\n",
         "fix(01.3.6)!: the helper's signature changes\n",
         "feat(01.3.1): add Husky (9.1.7)\n",
+        "feat(09.9.9): a story that only the owner's notes know\n",
         "\n\nfeat(01.3.1): add Husky\n",
         "# a comment line git adds in the editor\nbuild(01.3.1): add Husky\n",
         "feat(01.3.1): add Husky\r\n\r\nWith a body.\r\n",
@@ -134,7 +135,6 @@ def test_a_conventional_commit_with_a_story_id_or_pm_is_accepted(repo: Path, mes
         ("feat(01.3.1|x): add Husky\n", '"01.3.1|x" is not a story id'),
         ("feat(hvm): add Husky\n", '"hvm" is not a story id'),
         ("feat(1.3.1): add Husky\n", '"1.3.1" is not a story id'),
-        ("feat(09.9.9): add Husky\n", '"09.9.9" is no story in docs/pm/backlog'),
         ("feat(01.3.1,pm): add Husky\n", '"pm" is not a story id'),
         ("feat(01.3.1):add Husky\n", '"feat(01.3.1):add Husky" is not "type(scope): subject"'),
         ("feat(01.3.1): \n", '"feat(01.3.1):" is not "type(scope): subject"'),
@@ -177,7 +177,7 @@ def test_a_pm_commit_that_stages_anything_but_documents_is_refused_with_the_file
 
 @pytest.mark.slow
 def test_a_pm_commit_of_documents_and_a_story_commit_of_code_are_accepted(repo: Path) -> None:
-    stage(repo, "notes.md", "docs/pm/change-log.md")
+    stage(repo, "notes.md", "docs/guide.md")
     pm = check(repo, "docs(pm): record a call\n")
     stage(repo, "scripts/tool.sh")
     story = check(repo, "feat(01.3.2): add a tool\n")

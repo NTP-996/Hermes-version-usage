@@ -175,7 +175,7 @@ def clone(tmp_path: Path) -> Path:
         git(tmp_path, tmp_path, "init", "-q", "--bare", "-b", "main", "origin.git").returncode == 0
     )
     root = tmp_path / "clone"
-    shutil.copytree(REPO / "docs" / "pm" / "backlog", root / "docs" / "pm" / "backlog")
+    root.mkdir()
     assert git(tmp_path, root, "init", "-q", "-b", "main").returncode == 0
     starts = {
         "messages_from": commit(tmp_path, root, "build(01.3.1): the message check starts"),

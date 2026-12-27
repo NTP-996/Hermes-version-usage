@@ -1,7 +1,8 @@
 #!/bin/sh
-# Checks a commit message (story 01.3.1): a Conventional Commit whose scope is a story id from
-# docs/pm/backlog, or pm for bookkeeping. Husky's commit-msg hook runs it from the root of the working
-# tree on the message file; CI and the push hook run it there on a stored commit (01.7.1, R-064):
+# Checks a commit message (story 01.3.1): a Conventional Commit whose scope is a story id, or pm for
+# bookkeeping. The stories are in the owner's notes, not in this repository, so an id is checked by its
+# form alone. Husky's commit-msg hook runs it from the root of the working tree on the message file; CI
+# and the push hook run it there on a stored commit (01.7.1, R-064):
 #   sh scripts/commit-msg.sh <message file>
 #   sh scripts/commit-msg.sh --commit <commit>
 set -u
@@ -22,7 +23,7 @@ elif [ "$#" -ne 1 ] || [ ! -r "$1" ]; then
   usage
 fi
 
-rule='The rule: a commit message starts with "type(scope): subject"; the type is build, chore, ci, docs, feat, fix, perf, refactor, revert, style or test; the scope is a story id from docs/pm/backlog (01.3.1, or several: 01.1.3,01.1.5), or pm for bookkeeping, which takes only documents (*.md); a body follows a blank line.'
+rule='The rule: a commit message starts with "type(scope): subject"; the type is build, chore, ci, docs, feat, fix, perf, refactor, revert, style or test; the scope is a story id (01.3.1, or several: 01.1.3,01.1.5), or pm for bookkeeping, which takes only documents (*.md); a body follows a blank line.'
 
 refuse() {
   printf 'commit message refused: %s\n%s\n' "$1" "$rule" | tr -d '\000-\010\013-\037\177' >&2
@@ -113,7 +114,6 @@ else
   case $scope in
     ,* | *, | *,,*) refuse "\"$scope\" is not a story id, or a list of them" ;;
   esac
-  root=$(git rev-parse --show-toplevel 2>/dev/null) || root=.
   rest=$scope
   while [ -n "$rest" ]; do
     id=${rest%%,*}
@@ -122,9 +122,6 @@ else
       *) rest='' ;;
     esac
     printf '%s\n' "$id" | grep -Eqx '[0-9]{2}\.[0-9]+\.[0-9]+' || refuse "\"$id\" is not a story id"
-    pattern=$(printf '%s\n' "$id" | sed 's/\./\\./g')
-    grep -Eqs "^(### $pattern |\| $pattern \|)" "$root"/docs/pm/backlog/*.md ||
-      refuse "\"$id\" is no story in docs/pm/backlog"
   done
 fi
 
