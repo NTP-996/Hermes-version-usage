@@ -52,6 +52,7 @@ class Hermes:
     commit: str | None = "aaa1111111"
     derived_version: str | None = "0.24.0"
     git_works: bool = True
+    git_error: Exception | None = None  # when git cannot start, or does not end in time
     rows: list[Row] = field(default_factory=list)
     git_asked: list[str] = field(default_factory=list)
     queries: list[dict[str, object]] = field(default_factory=list)
@@ -72,9 +73,13 @@ class Hermes:
         finally:
             self.reader_calls.append("close")
 
-    def git(self, cmd: list[str], **_: object) -> subprocess.CompletedProcess[str]:
+    def git(
+        self, cmd: list[str], *, timeout: float, **_: object
+    ) -> subprocess.CompletedProcess[str]:
         assert cmd[:3] == ["git", "-C", str(self.root)]
         self.git_asked.append(" ".join(cmd[3:4] + cmd[-1:]))
+        if self.git_error is not None:
+            raise self.git_error
         answers = {"reflog": REFLOG, "rev-parse": "aaa1111111\n", "describe": NAMES.get(cmd[-1])}
         answer = answers[cmd[3]] if self.git_works else None
         return subprocess.CompletedProcess(cmd, 0 if answer else 128, stdout=answer or "")
@@ -308,10 +313,12 @@ def test_an_unknown_source_is_refused_before_hermes_is_asked(
     assert (hermes.git_asked, hermes.queries) == ([], [])
 
 
-def test_the_data_folder_has_the_name_that_the_manifest_gives_the_plugin() -> None:
-    manifest = Path(plugin_api.__file__).with_name("manifest.json")
+def test_the_manifest_names_the_data_folder_and_the_module_of_the_routes() -> None:
+    module = Path(plugin_api.__file__)
 
-    assert json.loads(manifest.read_text(encoding="utf-8"))["name"] == PLUGIN_NAME
+    manifest = json.loads(module.with_name("manifest.json").read_text(encoding="utf-8"))
+
+    assert (manifest["name"], manifest["api"]) == (PLUGIN_NAME, module.name)
 
 
 def test_the_timeline_is_saved_when_it_changed_and_only_then(
@@ -367,14 +374,13 @@ def test_a_version_seen_for_the_first_time_starts_now(hermes: Hermes, api: Modul
 
 
 def test_git_names_each_commit_once_for_all_requests(hermes: Hermes, api: ModuleType) -> None:
-
     request(api, "GET", "/summary")
     request(api, "GET", "/summary")
 
-    assert hermes.git_asked == [
+    assert sorted(hermes.git_asked) == [
         "describe aaa1111111",
-        "reflog HEAD",
         "describe ccc3333333",
+        "reflog HEAD",
         "reflog HEAD",
     ]
 
@@ -403,11 +409,17 @@ def test_a_hermes_that_states_no_name_is_named_by_git(
     assert body["current_version"] == "v0.24.0"
 
 
+@pytest.mark.parametrize(
+    "error",
+    [None, FileNotFoundError("git"), subprocess.TimeoutExpired("git", 10)],
+    ids=["no checkout", "no git", "a slow git"],
+)
 @pytest.mark.parametrize(("derived", "shown"), [("0.24.0", "0.24.0"), (None, "0.24")])
 def test_without_git_the_panel_uses_the_version_that_hermes_states(
-    hermes: Hermes, api: ModuleType, derived: str | None, shown: str
+    hermes: Hermes, api: ModuleType, error: Exception | None, derived: str | None, shown: str
 ) -> None:
-    hermes.git_works, hermes.commit, hermes.derived_version = False, None, derived
+    hermes.git_works, hermes.git_error = False, error
+    hermes.commit, hermes.derived_version = None, derived
 
     status, body = request(api, "GET", "/summary")
 

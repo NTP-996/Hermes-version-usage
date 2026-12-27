@@ -60,9 +60,11 @@ def test_each_run_gives_hermes_the_prompt_the_model_and_the_tools(
 ) -> None:
     asked: list[tuple[str, list[str]]] = []
 
-    def hermes(cmd: list[str], **_: object) -> subprocess.CompletedProcess[str]:
+    def hermes(cmd: list[str], **options: object) -> subprocess.CompletedProcess[str]:
         query = Path(cmd.pop(cmd.index("--query-file") + 1))
         asked.append((query.read_text(encoding="utf-8"), cmd))
+        # The run's output is read as text, and a run that hangs ends after 15 minutes.
+        assert (options["capture_output"], options["text"], options["timeout"]) == (True, True, 900)
         return subprocess.CompletedProcess(cmd, 0, stdout="session_id: abc123\n", stderr="")
 
     monkeypatch.setattr(subprocess, "run", hermes)
@@ -83,6 +85,7 @@ def test_each_run_gives_hermes_the_prompt_the_model_and_the_tools(
         (PermissionError("refused"), None, "could not start hermes: refused"),
         ((0, "hello"), None, "exit 0: hello"),
         ((3, "session_id: abc123\nno model"), "abc123", "exit 3: session_id: abc123\nno model"),
+        ((1, "x" * 300 + "no model"), None, "exit 1: " + "x" * 292 + "no model"),  # its last 300
     ],
 )
 def test_a_run_that_fails_says_why_and_leaves_no_file(

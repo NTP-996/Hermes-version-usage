@@ -1,6 +1,7 @@
 """The persisted timeline file (plugin-data/version-usage/timeline.json)."""
 
 import json
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -21,7 +22,11 @@ def test_saved_entries_load_back(tmp_path: Path) -> None:
     assert load_entries(path) == entries
 
 
-def test_saving_replaces_the_file_without_leaving_temporary_files(tmp_path: Path) -> None:
+def test_saving_replaces_the_file_without_leaving_temporary_files(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The new file is written beside the old one: from another disk it could not replace it.
+    monkeypatch.setattr(tempfile, "tempdir", "/another/disk")
     path = tmp_path / "timeline.json"
     save_entries(path, [VersionEntry("v1", "a", 1.0)])
 

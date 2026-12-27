@@ -129,3 +129,22 @@ def test_a_version_that_is_not_installed_ends_as_a_failed_job(
     missing = f"{VERSION} is not installed ({launcher} missing)"
     assert job(tmp_path) == record("failed", 0, finished_at=2.0, error=missing)
     assert not (tmp_path / "data" / VERSION / "runs.jsonl").exists()
+
+
+@pytest.mark.slow
+def test_the_runner_does_its_work_as_the_program_that_the_dashboard_starts(tmp_path: Path) -> None:
+    lab = tmp_path / "lab"
+    launcher = lab / VERSION / "hermes"
+    launcher.parent.mkdir(parents=True)
+    launcher.write_text("#!/bin/sh\necho session_id: s\n", encoding="utf-8")
+    launcher.chmod(0o755)
+    (lab / "fixtures").mkdir()
+    options = ["--version", VERSION, "--lab", str(lab), "--data-dir", str(tmp_path / "data")]
+
+    runner = subprocess.run(
+        [sys.executable, lab_runner.__file__, *options], capture_output=True, text=True, check=False
+    )
+
+    assert runner.returncode == 0, runner.stderr
+    ended = job(tmp_path)
+    assert (ended["state"], ended["done"], ended["error"]) == ("finished", 6, None)

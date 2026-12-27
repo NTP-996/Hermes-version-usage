@@ -593,8 +593,9 @@ def test_gate_commit_runs_the_staged_checks() -> None:
 
 def test_eslint_runs_with_the_options_of_the_gate() -> None:
     options = SCRIPTS["lint:ts"].split(" src ")[0].removeprefix("eslint ")
+    words = " ".join(CHECKS.read_text(encoding="utf-8").replace("\\\n", " ").split())
 
-    assert f"node_modules/.bin/eslint {options} --\n" in CHECKS.read_text(encoding="utf-8")
+    assert f"node_modules/.bin/eslint {options} -- " in words
 
 
 # Through the hook

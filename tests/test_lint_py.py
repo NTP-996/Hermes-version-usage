@@ -19,7 +19,7 @@ import pytest
 
 from throwaway import REPO
 
-PRODUCT = ("dashboard", "hvm", "lab", "plugin")
+PRODUCT = ("dashboard", "hvm", "lab", "plugin", "scripts")
 MOST_LINES = 49  # as in eslint.config.ts; a docstring does not count
 
 

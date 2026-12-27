@@ -63,7 +63,7 @@ def test_comparison_averages_each_prompt_per_version_and_compares_with_the_previ
     runs = [
         run("v0.23.4", "plain", 1, "s1"),
         run("v0.23.4", "plain", 2, "s2"),
-        run("v0.23.5", "plain", 1, None, ok=False),
+        run("v0.23.5", "plain", 1, "failed", ok=False),
         run("v0.23.6", "plain", 1, "s3"),
         run("v0.23.6", "plain", 2, "s4"),
     ]
@@ -72,6 +72,7 @@ def test_comparison_averages_each_prompt_per_version_and_compares_with_the_previ
         "s2": SessionTokens(input_tokens=3200, output_tokens=100, api_calls=1),
         "s3": SessionTokens(input_tokens=3500, output_tokens=100, api_calls=1),
         "s4": SessionTokens(input_tokens=3700, output_tokens=100, api_calls=1),
+        "failed": SessionTokens(input_tokens=9000, output_tokens=100, api_calls=1),
     }
 
     [plain, read, search] = summarize_lab(runs, usage, VERSIONS)

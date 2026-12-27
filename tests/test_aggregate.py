@@ -195,13 +195,14 @@ def test_model_filter_keeps_only_that_model() -> None:
 
 
 @pytest.mark.parametrize(
-    ("source", "expected_sessions"), [("interactive", 1), ("automated", 2), ("all", 3)]
+    ("source", "expected_sessions"), [("interactive", 1), ("automated", 3), ("all", 4)]
 )
 def test_source_filter_separates_automated_runs(source: str, expected_sessions: int) -> None:
     sessions = [
         session(150, 1, 0, source="tui"),
         session(151, 1, 0, source="oneshot"),
         session(152, 1, 0, source="tui", subagent=True),
+        session(153, 1, 0, source="subagent"),
     ]
 
     assert (

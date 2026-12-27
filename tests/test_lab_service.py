@@ -9,6 +9,7 @@ import subprocess
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from pathlib import Path
 from types import ModuleType
 from typing import IO
@@ -76,7 +77,9 @@ def save_job(lab: Path, record: dict[str, object]) -> None:
 
 
 def save_runs(lab: Path, version: str, sessions: dict[str, tuple[int, int | None, int]]) -> None:
-    """Runs of the prompt ``plain``, and the tokens of their sessions in the version's state.db."""
+    """Runs of the prompt ``plain``, and the tokens of their sessions in the version's state.db.
+
+    One more run failed before it had a session."""
     lines = [
         json.dumps(
             {
@@ -84,12 +87,12 @@ def save_runs(lab: Path, version: str, sessions: dict[str, tuple[int, int | None
                 "prompt_id": "plain",
                 "attempt": attempt,
                 "session_id": session_id,
-                "ok": True,
-                "error": None,
+                "ok": session_id is not None,
+                "error": None if session_id else "could not start hermes",
                 "finished_at": 100.0,
             }
         )
-        for attempt, session_id in enumerate(sessions, start=1)
+        for attempt, session_id in enumerate([*sessions, None], start=1)
     ]
     path = results(lab, version) / "runs.jsonl"
     path.write_text("\n".join([*lines, "not json", ""]), encoding="utf-8")
@@ -161,14 +164,14 @@ def test_the_lab_answers_with_each_version_its_job_and_the_comparison(
                 "version": "v0.23.4",
                 "installed": True,
                 "job": job("v0.23.4", "finished", None),
-                "runs": 2,
+                "runs": 3,
             },
             {"version": "v0.23.5", "installed": False, "job": None, "runs": 0},
             {
                 "version": "v0.23.6",
                 "installed": True,
                 "job": job("v0.23.6", "running", os.getpid()),
-                "runs": 1,
+                "runs": 2,
             },
         ],
         "runs_per_prompt": 2,
@@ -193,7 +196,7 @@ def test_a_lab_home_whose_tokens_cannot_be_read_counts_no_run(
     status, body = request(api, "GET", "/lab")
 
     assert status == 200
-    assert versions_of(body)["v0.23.4"]["runs"] == 1
+    assert versions_of(body)["v0.23.4"]["runs"] == 2
     assert isinstance(body, dict)
     assert body["comparisons"][0]["versions"]["v0.23.4"] == EMPTY
 
@@ -268,8 +271,14 @@ def test_the_lab_databases_are_opened_read_only(
 
     request(api, "GET", "/lab")
 
-    # A test run may be writing to the database: the read waits for it, up to five seconds.
-    assert opened == [(f"file:{lab / 'v0.23.4' / 'home' / 'state.db'}?mode=ro", 5)]
+    [(address, timeout)] = opened
+    assert timeout == 5  # a test run may be writing to the database: the read waits for it
+    assert address.endswith("/state.db?mode=ro")  # with immutable=1 it would miss what is new
+    with (
+        closing(connect(address, uri=True)) as con,
+        pytest.raises(sqlite3.OperationalError, match="readonly"),
+    ):
+        con.execute("delete from sessions")
 
 
 def test_the_lab_databases_are_closed_after_reading(
@@ -380,11 +389,18 @@ def test_a_run_waits_only_for_one_that_is_still_going_on(
 def test_of_requests_that_come_at_once_only_one_starts_a_run(
     lab: Path, monkeypatch: pytest.MonkeyPatch, api: ModuleType
 ) -> None:
+    # The start and its record each take a while, so that the other requests come during both.
     def popen(*_: object, **__: object) -> Child:
-        time.sleep(0.05)  # so that the other requests come while this one starts its run
+        time.sleep(0.05)
         return Child()
 
+    def write(source: str, target: Path) -> None:
+        time.sleep(0.05)
+        replace(source, target)
+
+    replace = os.replace
     monkeypatch.setattr(subprocess, "Popen", popen)
+    monkeypatch.setattr(os, "replace", write)
 
     with ThreadPoolExecutor(4) as pool:
         answers = pool.map(lambda _: request(api, "POST", "/lab/run?version=v0.23.4"), range(4))
