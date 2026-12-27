@@ -1,6 +1,6 @@
 """Tests for the package scripts that give each check one name (story 01.3.5).
 
-The gate writes a line for each check, and the `verify` commands have names of their own (01.2.3).
+The gate writes a line for each check, and `verify` has a name of its own (01.2.3).
 """
 
 from __future__ import annotations
@@ -137,17 +137,15 @@ def test_the_scripts_are_the_named_checks_and_nothing_else() -> None:
         "gate:commit",
         "gate:push",
         "verify",
-        "verify:story",
         "prepare",
     }
     assert SCRIPTS["prepare"] == "husky"  # pnpm install installs Husky's hooks (01.3.1)
 
 
-def test_the_verify_commands_run_their_scripts() -> None:
+def test_verify_runs_its_script() -> None:
     # `verify` is no second name for the gate's checks: it runs the gate by its name, in its script,
-    # and reports each check (01.2.3). `pnpm run verify:story <id>` hands the id to the story check.
+    # and reports each check (01.2.3).
     assert SCRIPTS["verify"] == "sh scripts/verify.sh"
-    assert SCRIPTS["verify:story"] == "sh scripts/verify-story.sh"
 
 
 def fake_pnpm(tmp_path: Path, failing: str, says: str = "") -> tuple[dict[str, str], Path]:
