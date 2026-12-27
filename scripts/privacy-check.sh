@@ -125,7 +125,7 @@ fi
 # merge, it names the findings on the lines that it adds against every parent, its own: a line that it takes from a
 # parent is checked in the commit that brought it.
 found=$(printf '%s\n' "$input" | awk '
-function rep(s, n,   r) { r = ""; while (n-- > 0) r = r s; return r }
+function rep(unit, times,   out) { out = ""; while (times-- > 0) out = out unit; return out }
 function report(what,   finding) {
   finding = sprintf("%s:%d: %s", file, line, what)
   if (section == "message") messages[++nmessages] = finding
@@ -134,18 +134,21 @@ function report(what,   finding) {
     seen[section, finding] = 1
   }
 }
-function made_up(s,   u) { u = toupper(s); return index(u, "FAKE") > 0 || index(u, "EXAMPLE") > 0 }
+function made_up(value,   upper) {
+  upper = toupper(value)
+  return index(upper, "FAKE") > 0 || index(upper, "EXAMPLE") > 0
+}
 
 # A home path: /home/<name> or /Users/<name> where a path starts. The names user, u and someone are placeholders.
-function homes(s,   rest, at, head, hit, root, name) {
-  rest = s
+function homes(text,   rest, at, head, hit, root, name) {
+  rest = text
   at = 0
   while (match(rest, /\/(home|Users)\/[A-Za-z0-9._-]+/)) {
     hit = substr(rest, RSTART, RLENGTH)
-    head = at + RSTART > 65 ? substr(s, at + RSTART - 64, 64) : substr(s, 1, at + RSTART - 1)
+    head = at + RSTART > 65 ? substr(text, at + RSTART - 64, 64) : substr(text, 1, at + RSTART - 1)
     at += RSTART + RLENGTH - 1
     rest = substr(rest, RSTART + RLENGTH)
-    if (!starts_path(head, s)) continue
+    if (!starts_path(head, text)) continue
     root = hit
     sub(/[^\/]*$/, "", root)
     name = substr(hit, length(root) + 1)
@@ -159,7 +162,7 @@ function homes(s,   rest, at, head, hit, root, name) {
 # Whether a home after head starts a path. An option (-I/home/), a home root (/var/home/, /mnt/c/Users/) or a cut
 # path (.../home/) does; a directory named home inside another path (a sandbox: $SBX/home/, "$dir"/home/,
 # $(mktemp -d)/home/, data/home/) or under one of the project placeholders (<version>/home/) does not.
-function starts_path(head, s,   tag) {
+function starts_path(head, text,   tag) {
   if (head ~ /(^|[^A-Za-z0-9_.-])-[A-Za-z]$/) return 1
   if (head ~ /(^|[^A-Za-z0-9._-])\/(var|usr|export|mnt\/[a-z]|System\/Volumes\/Data)$/) return 1
   if (head ~ /[.][.][.]$/ || head ~ /\342\200\246$/) return 1
@@ -167,19 +170,19 @@ function starts_path(head, s,   tag) {
   if (head ~ /[$][(][^()]*[)]["\047]?$/ || head ~ /[A-Za-z0-9._~$}-]$/) return 0
   if (match(head, /<[^<>\/]*>$/)) {
     tag = tolower(substr(head, RSTART + 1, RLENGTH - 2))
-    if (tag ~ /^(version|v|trial|root)$/ && index(tolower(s), "</" tag ">") == 0) return 0
+    if (tag ~ /^(version|v|trial|root)$/ && index(tolower(text), "</" tag ">") == 0) return 0
   }
   return 1
 }
 
 # An e-mail address, looked for around each @ (or %40, as in a URL), so that a long line is read in linear time.
-function mails(s,   t, p, pre, post, user, domain) {
-  t = s
-  gsub(/%40/, "@", t)
-  while ((p = index(t, "@")) > 0) {
-    pre = p > 65 ? substr(t, p - 64, 64) : substr(t, 1, p - 1)
-    post = substr(t, p + 1, 255)
-    t = substr(t, p + 1)
+function mails(text,   rest, at, pre, post, user, domain) {
+  rest = text
+  gsub(/%40/, "@", rest)
+  while ((at = index(rest, "@")) > 0) {
+    pre = at > 65 ? substr(rest, at - 64, 64) : substr(rest, 1, at - 1)
+    post = substr(rest, at + 1, 255)
+    rest = substr(rest, at + 1)
     if (!match(pre, /[A-Za-z0-9_%+-][A-Za-z0-9._%+-]*$/)) continue
     user = substr(pre, RSTART, RLENGTH)
     while (match(user, /[.][.]+/)) user = substr(user, RSTART + RLENGTH) # after an ellipsis
@@ -188,30 +191,30 @@ function mails(s,   t, p, pre, post, user, domain) {
     if (!mail_ok(user, domain)) report("an e-mail address, " user "@" domain)
   }
 }
-function mail_ok(user, domain,   l, d, tld) {
-  l = tolower(user "@" domain)
-  d = tolower(domain)
-  tld = d
+function mail_ok(user, domain,   address, host, tld) {
+  address = tolower(user "@" domain)
+  host = tolower(domain)
+  tld = host
   sub(/^.*[.]/, "", tld)
   # Made up (in capitals: a real name may hold "fake"), or no address: a top-level domain holds no digit.
   if (index(user, "FAKE") > 0 || index(user, "EXAMPLE") > 0 || tld ~ /[0-9]/) return 1
-  if (d == "users.noreply.github.com") return 1
-  if (l == "noreply@anthropic.com" || l == "noreply@github.com" || l == "git@github.com") return 1
-  if (d ~ /^(.*[.])?example[.](com|net|org)$/ || d ~ /[.](example|invalid|localhost|test)$/) return 1
+  if (host == "users.noreply.github.com") return 1
+  if (address == "noreply@anthropic.com" || address == "noreply@github.com" || address == "git@github.com") return 1
+  if (host ~ /^(.*[.])?example[.](com|net|org)$/ || host ~ /[.](example|invalid|localhost|test)$/) return 1
   # A file name such as icon@2x.png: one dot, and an ending that is no top-level domain.
-  return d ~ /^[^.]+[.](avif|cjs|css|gif|git|gz|html|ico|jpe?g|js|json|jsx|lock|log|map|mjs|otf|pdf|png|svg|tar|tgz|toml|tsx?|ttf|txt|wasm|webm|webp|woff|ya?ml)$/
+  return host ~ /^[^.]+[.](avif|cjs|css|gif|git|gz|html|ico|jpe?g|js|json|jsx|lock|log|map|mjs|otf|pdf|png|svg|tar|tgz|toml|tsx?|ttf|txt|wasm|webm|webp|woff|ya?ml)$/
 }
 
 # A private key, or a key or token in a known format, unless the value says it is made up.
-function keys(s,   t, hit) {
-  if (s ~ /-----BEGIN ([A-Z0-9]+ )*PRIVATE KEY( BLOCK)?-----/) report("a private key")
+function keys(text,   rest, hit) {
+  if (text ~ /-----BEGIN ([A-Z0-9]+ )*PRIVATE KEY( BLOCK)?-----/) report("a private key")
   # The literal parts of the formats: a line with none of them skips the long pattern.
-  if (s !~ /gh[opsur]_|github_pat_|glpat-|AKIA|ASIA|AIza|xox[abeprs]-|xapp-|sk-|hf_|gsk_|xai-|npm_|pypi-|eyJ|:AA|syt_|hooks[.]slack[.]com|discord(app)?[.]com|[.][A-Za-z0-9_-][A-Za-z0-9_-][A-Za-z0-9_-][A-Za-z0-9_-][A-Za-z0-9_-][A-Za-z0-9_-][.]/) return
-  t = " " s
-  gsub(/\\[nrt]/, " ", t) # an escape such as \n ends a token as a space does
-  while (match(t, token)) {
-    hit = substr(t, RSTART + 1, RLENGTH - 1)
-    t = substr(t, RSTART + RLENGTH)
+  if (text !~ /gh[opsur]_|github_pat_|glpat-|AKIA|ASIA|AIza|xox[abeprs]-|xapp-|sk-|hf_|gsk_|xai-|npm_|pypi-|eyJ|:AA|syt_|hooks[.]slack[.]com|discord(app)?[.]com|[.][A-Za-z0-9_-][A-Za-z0-9_-][A-Za-z0-9_-][A-Za-z0-9_-][A-Za-z0-9_-][A-Za-z0-9_-][.]/) return
+  rest = " " text
+  gsub(/\\[nrt]/, " ", rest) # an escape such as \n ends a token as a space does
+  while (match(rest, token)) {
+    hit = substr(rest, RSTART + 1, RLENGTH - 1)
+    rest = substr(rest, RSTART + RLENGTH)
     if (!made_up(hit) && (hit !~ /^sk-/ || hit ~ /[0-9]/)) {
       report("a key or token")
       return
@@ -219,10 +222,10 @@ function keys(s,   t, hit) {
   }
 }
 
-function invisible(s,   i) {
-  if (index(s, bom) > 0) report("a raw byte-order mark")
+function invisible(text,   i) {
+  if (index(text, bom) > 0) report("a raw byte-order mark")
   for (i = 1; i <= nbidi; i++) {
-    if (index(s, bidi[i]) > 0) {
+    if (index(text, bidi[i]) > 0) {
       report("a raw bidi control character")
       return
     }
@@ -264,11 +267,11 @@ BEGIN {
   next
 }
 hunk && /^\+/ {
-  s = substr($0, 2)
-  homes(s)
-  mails(s)
-  keys(s)
-  invisible(s)
+  text = substr($0, 2)
+  homes(text)
+  mails(text)
+  keys(text)
+  invisible(text)
   line++
 }
 END {
