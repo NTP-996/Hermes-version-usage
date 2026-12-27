@@ -45,7 +45,6 @@ pick() {
 PYTHON='\.pyi?"?$'
 TYPESCRIPT='^"?((src|scripts)/.*\.(ts|tsx|mts|cts)|(eslint|vitest)\.config\.ts)"?$'
 PRETTIER='^"?((src|scripts)/|(eslint|vitest)\.config\.ts"?$)' # format:check:ts: every file Prettier knows
-FORMAT_PYTHON='^(hvm|tests/hvm_tests)/'                       # format:check:py
 TEST='^tests/(.*/)?(test_[^/]*|[^/]*_test)\.py$'               # what pytest collects under testpaths
 
 # What the commit holds, read with git's own variables: a commit with `-a` or a path has an index of its own. A
@@ -157,8 +156,7 @@ related_vitest() {
 
 if [ -n "$python$python_removed" ]; then
   with_files "$python" run "ruff check" "ruff check" uv run --offline --no-sync ruff check --force-exclude --
-  format=$(pick "$python" "$FORMAT_PYTHON")
-  with_files "$format" run "ruff format" "ruff format" uv run --offline --no-sync ruff format --check --force-exclude --
+  with_files "$python" run "ruff format" "ruff format" uv run --offline --no-sync ruff format --check --force-exclude --
   run "mypy" "mypy" uv run --offline --no-sync mypy
   with_files "$tests" related_pytest
 fi

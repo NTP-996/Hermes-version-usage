@@ -29,8 +29,6 @@ CONFIGURATION = (
     "vitest.config.ts",
     ".prettierrc.json",
 )
-# The folders whose Python the gate's format check reads.
-FORMATTED = SCRIPTS["format:check:py"].split("--check ")[1].split()
 NO_REPLY = "12345+someone@users.noreply.github.com"
 HOME = "/" + "home/"  # in two parts, which the privacy check of this file's own commit lets pass
 SHELLCHECK = shutil.which(
@@ -234,27 +232,14 @@ def test_a_staged_python_file_with_a_lint_error_is_refused(repo: Path) -> None:
 
 
 @pytest.mark.slow
-@pytest.mark.parametrize("folder", FORMATTED)
-def test_unformatted_python_where_the_gate_checks_the_format_is_refused(
-    repo: Path, folder: str
-) -> None:
+@pytest.mark.parametrize("folder", ["dashboard/version_usage", "hvm", "tests"])
+def test_unformatted_python_is_refused(repo: Path, folder: str) -> None:
     stage(repo, f"{folder}/probe_format.py", "X = 1+1\n")
 
     result = check(repo)
 
     assert result.returncode == 1
     assert "staged checks: ruff format failed" in result.stderr
-
-
-@pytest.mark.slow
-def test_the_format_of_other_python_is_left_alone_as_in_the_gate(repo: Path) -> None:
-    # format:check:py reads hvm's Python only (REVIEW-8).
-    stage(repo, CALC, "def double(n: int) -> int:\n    return n*2\n")
-
-    result = check(repo)
-
-    assert result.returncode == 0, result.stdout + result.stderr
-    assert "ruff format" not in result.stderr
 
 
 @pytest.mark.slow

@@ -61,6 +61,9 @@ max-positional-args = 3
 "tests/conftest.py" = ["T201"]                 # its message when pytest has no reporter
 "tests/hvm_tests/shim/test_shim_contract.py" = ["C901"]  # a flat match with seven cases
 
+[tool.ruff.format]
+exclude = ["*.md"]  # the Python only: ruff would format code blocks too, in the lab's fixtures as well
+
 [tool.ruff.lint.isort]
 known-first-party = ["version_usage", "hvm"]
 

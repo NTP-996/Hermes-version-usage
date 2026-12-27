@@ -39,7 +39,7 @@ def gate_checks(name: str) -> list[str]:
             "eslint --flag unstable_native_nodejs_ts_config --max-warnings=0"
             " src scripts eslint.config.ts vitest.config.ts",
         ),
-        ("format:check:py", "uv run ruff format --check hvm tests/hvm_tests"),
+        ("format:check:py", "uv run ruff format --check ."),
         ("format:check:ts", "prettier --check src scripts eslint.config.ts vitest.config.ts"),
         ("typecheck:py", "uv run mypy"),
         ("typecheck:ts", "tsc --noEmit -p ."),

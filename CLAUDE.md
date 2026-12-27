@@ -71,7 +71,7 @@ pnpm run gate:push                      # the gate: the checks below, in order; 
 pnpm run verify                         # the gate, then each check's line once more at the end (01.2.3)
 pnpm run no-js                          # no JavaScript file is tracked (D-026, D-036)
 pnpm run lint                           # ruff check ., then ESLint on src/, scripts/ and the two configurations
-pnpm run format:check                   # ruff format --check on hvm and tests/hvm_tests, then prettier --check
+pnpm run format:check                   # ruff format --check ., then prettier --check on the TypeScript
 pnpm run typecheck                      # mypy, then tsc
 pnpm run test                           # pytest with coverage, then vitest; Python under 80 % fails
 pnpm run test:coverage                  # vitest with coverage of src/: under 80 % fails
