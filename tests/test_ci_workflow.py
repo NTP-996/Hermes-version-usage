@@ -16,6 +16,7 @@ import pytest
 REPO = Path(__file__).resolve().parents[1]
 WORKFLOW = REPO / ".github" / "workflows" / "ci.yml"
 README = REPO / "README.md"
+PYTHON = (REPO / ".python-version").read_text(encoding="utf-8").strip()
 VERSION = r"[0-9]+\.[0-9]+\.[0-9]+"
 
 
@@ -82,7 +83,7 @@ def test_node_pnpm_uv_and_python_are_the_pinned_ones() -> None:
     assert 'volta install "pnpm@$(jq -r .volta.pnpm package.json)"\n' in pins
     assert pins.index("node@") < pins.index("pnpm@")
     assert re.search(rf"\n          version: {VERSION}\n", uv)
-    assert '\n          python-version: "3.14"\n' in uv
+    assert f'\n          python-version: "{PYTHON}"\n' in uv  # what uv takes everywhere else
     assert "\n          require-checksums: true\n" in uv
 
 

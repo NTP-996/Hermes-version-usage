@@ -165,12 +165,12 @@ Then open `http://127.0.0.1:9119/analytics`. The plugin lives outside the Hermes
 
 ## Develop
 
-Requirements: Node 22.18 or later + pnpm (pinned via Volta), Python 3.14 with [uv](https://docs.astral.sh/uv/) (the code
-supports 3.12 or later, but two tests fail with 3.12.8).
+Requirements: Node 22.18 or later + pnpm (pinned via Volta), and [uv](https://docs.astral.sh/uv/), which
+takes the Python that `.python-version` names (the code itself supports 3.12 or later).
 
 ```bash
 export VOLTA_FEATURE_PNPM=1                       # with Volta: only then is pnpm the pinned version
-pnpm install --frozen-lockfile && uv sync --frozen --python 3.14
+pnpm install --frozen-lockfile && uv sync --frozen
 pnpm run gate:push                               # every check; it names the first that fails
 pnpm run verify                                  # the same, then each check's result once more at the end
 ```

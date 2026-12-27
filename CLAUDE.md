@@ -60,7 +60,7 @@ tracing; the routes stay under Hermes' plugin path.
 
 ```bash
 export VOLTA_FEATURE_PNPM=1             # only with Volta: it then runs the pinned pnpm (R-042)
-pnpm install --frozen-lockfile && uv sync --frozen --python 3.14   # the tools, and the git hooks
+pnpm install --frozen-lockfile && uv sync --frozen   # the tools, and the git hooks
 pnpm run gate:push                      # the gate: the checks below, in order; it names the first that fails
 pnpm run verify                         # the gate, then each check's line once more at the end (01.2.3)
 pnpm run no-js                          # no JavaScript file is tracked (D-026, D-036)
@@ -78,8 +78,9 @@ uv run pytest -q -p no:cacheprovider -rs   # lists every skipped test and why (6
 differ from it, re-checks the commits that the remote's `main` lacks, as CI does, then runs the gate, about 100 s. A push
 that stalls after the gate is stopped by its process id and sent again with
 `GIT_SSH_COMMAND='ssh -o ServerAliveInterval=15'`. Only CI runs the audits, the shells that are missing here, the check
-for unexpected skips and the install from the lockfiles, so read its result too. The gate passes with Python 3.14, which
-CI uses; with 3.12.8, two tests of `tests/test_slow_marker.py` fail, and so does every push.
+for unexpected skips and the install from the lockfiles, so read its result too. uv takes the
+Python that `.python-version` names, the one CI uses: with 3.12.8, two tests of `tests/test_slow_marker.py` fail, and so
+does every push.
 
 ## Always
 
