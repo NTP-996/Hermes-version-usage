@@ -185,10 +185,11 @@ Layout: `src/` is the panel and the Version lab card (TypeScript + React from th
 bundled by `scripts/build.ts` into `dashboard/dist/`); `dashboard/plugin_api.py` holds the FastAPI routes
 under `/api/plugins/version-usage/`: `GET summary?model=&source=`, `GET lab`, and `POST lab/run?version=`,
 which starts `dashboard/lab_runner.py` in the background (one test run at a time); `dashboard/version_usage/`
-does the work behind them: a service for the summary and one for the lab, the modules that read Hermes, git and the
-plugin's own files, and those that only compute. `lab/` holds the lab's settings and fixtures; `plugin/` the `plugin.yaml` and an empty
-`register(ctx)` that the gateway loads; `hvm/` the version manager and `tests/hvm_tests/` its tests. A new or changed
-API route needs a dashboard restart; a front-end change needs only the Plugins page's rescan.
+does the work behind them: a service for the summary and one for the lab, the modules that read Hermes, git and
+the plugin's own files, and those that only compute. `lab/` holds the lab's settings and fixtures; `plugin/` the
+`plugin.yaml` and an empty `register(ctx)` that the gateway loads; `hvm/` the version manager and
+`tests/hvm_tests/` its tests. A changed file under `dashboard/version_usage/` or a changed API route needs a
+dashboard restart; a front-end change needs only the Plugins page's rescan.
 
 Changes are written test-first; the checks above must pass, and commit messages follow
 [Conventional Commits](https://www.conventionalcommits.org/) with a story id as the scope, for example

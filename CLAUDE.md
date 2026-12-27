@@ -56,10 +56,11 @@ tracing; the routes stay under Hermes' plugin path.
 - A new script is POSIX `sh` and lies in `scripts/` as a `.sh` file; `tests/test_shell_scripts.py` runs shellcheck on
   each of them, and on every hook. A new SQLite store of the plugin gets versioned migrations.
 - Before you write a function, look for one that does the job: hvm's `core/`, `dashboard/version_usage/`,
-  `src/validate.ts`.
-- A test for the happy path and for each failure case the story names. Tests never write to the real home: hvm's tests
-  only read there, to fail the run when something changed. A timing test compares against an interleaved baseline, never
-  against an absolute time.
+  `src/validate.ts`, and for tests `tests/throwaway.py`.
+- A test for the happy path and for each failure case the story names. Tests never write to the real home: a test that
+  commits, or runs a script that writes or deletes in the home, gives it a throwaway one (`git_user` in
+  `tests/throwaway.py`), and hvm's tests only read there, to fail the run when something changed. A timing test compares
+  against an interleaved baseline, never against an absolute time.
 - A fact about Hermes names the source file, the line and the version it was read from.
 
 ## Commands
@@ -104,7 +105,7 @@ does every push.
   missing, ask the owner for the names first. Material from outside the repository also gets a privacy read by a fresh
   agent. A message that fixes a leak says what kind of detail it removed, never how to work it out.
 - Before "done": every criterion of the story has evidence (a test, or a command and its output), coverage did not drop
-  (on 2026-12-27, Python 94.57 % and TypeScript 92.4 % of lines; the gate fails only under 80 %), a fresh reviewer who
+  (on 2026-12-28, Python 98.09 % and TypeScript 98.78 % of lines; the gate fails only under 80 %), a fresh reviewer who
   did not write the change has checked it, and every "passes" was run again after the last change.
 - End a session with everything committed and pushed. Tell the owner what is done, and each decision, call and open
   question: they go into the owner's notes, not into this repository. A call leaves the owner's decisions and the
@@ -132,7 +133,7 @@ does every push.
   entry): the owner sets those up.
 - Build Compare, Cost & speed or more of hvm before the owner says so: they are paused. hvm's Python build and its tests
   are the reference for the Rust port (ADR-002), so change them only for a story that the owner names. The Version lab
-  stays as it is, until Compare replaces it.
+  keeps what it does and gets nothing new, until Compare replaces it.
 - Copy Claude Code settings files from another machine or folder.
 
 ## Ask the owner first
