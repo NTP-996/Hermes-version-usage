@@ -152,15 +152,15 @@ const TILES: readonly TileSpec[] = [
 interface TileProps {
   readonly label: string;
   readonly value: string;
-  readonly delta: React.ComponentProps<typeof Delta> | null;
+  readonly comparison: React.ReactNode;
 }
 
-function Tile({ label, value, delta }: TileProps): React.ReactElement {
+function Tile({ label, value, comparison }: TileProps): React.ReactElement {
   return (
     <div className="vu-tile">
       <span className="vu-tile-label">{label}</span>
       <span className="vu-tile-value">{value}</span>
-      {delta ? <Delta {...delta} /> : null}
+      {comparison}
     </div>
   );
 }
@@ -174,21 +174,18 @@ function caption(row: VersionRow, compare: VersionRow | null, few: boolean): str
 export function Tiles({ summary, row, compare }: TilesProps): React.ReactElement {
   const minSessions = summary.min_sessions_for_trend;
   const few = compare !== null && Math.min(row.sessions, compare.sessions) < minSessions;
-  const delta = (key: TileKey): TileProps["delta"] => {
+  const delta = (key: TileKey): React.ReactNode => {
     if (compare === null) return null;
     const pct = pctChange(row[key], compare[key]);
-    return { pct, flag: trend(pct, summary.flag_threshold_pct), few, minSessions };
+    return <Delta pct={pct} flag={trend(pct, summary.flag_threshold_pct)} few={few} minSessions={minSessions} />;
   };
+  const sessions = compare ? <span className="vu-delta vu-none">vs {compare.sessions}</span> : null;
   return (
     <div className="vu-tiles-block">
       <div className="vu-tiles">
-        <div className="vu-tile">
-          <span className="vu-tile-label">Sessions</span>
-          <span className="vu-tile-value">{row.sessions}</span>
-          {compare ? <span className="vu-delta vu-none">vs {compare.sessions}</span> : null}
-        </div>
+        <Tile label="Sessions" value={String(row.sessions)} comparison={sessions} />
         {TILES.map(({ label, key, show }) => (
-          <Tile key={label} label={label} value={show(row[key])} delta={delta(key)} />
+          <Tile key={label} label={label} value={show(row[key])} comparison={delta(key)} />
         ))}
       </div>
       <p className="vu-caption">{caption(row, compare, few)}</p>
