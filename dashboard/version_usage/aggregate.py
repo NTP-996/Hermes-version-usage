@@ -10,8 +10,8 @@ from __future__ import annotations
 
 from bisect import bisect_right
 from collections import Counter
-from collections.abc import Iterable, Sequence
-from dataclasses import dataclass, field
+from collections.abc import Collection, Iterable, Sequence
+from dataclasses import dataclass, field, replace
 
 EARLIER_INSTALL = "earlier install"
 FLAG_THRESHOLD_PCT = 10.0
@@ -92,6 +92,11 @@ def is_automated(s: SessionUsage) -> bool:
     return s.is_subagent or s.source in AUTOMATED_SOURCES
 
 
+def pct_change(now: float | None, before: float | None) -> float | None:
+    """Percent change from ``before`` to ``now``; unknown without both, or from a zero base."""
+    return (now - before) / before * 100.0 if now is not None and before else None
+
+
 def summarize(
     sessions: Iterable[SessionUsage],
     timeline: Sequence[tuple[float, str]],
@@ -108,28 +113,12 @@ def summarize(
     timeline = sorted(timeline)
     totals: dict[str, _Totals] = {}
     for s in sessions:
-        if model and s.model != model:
-            continue
-        if source != "all" and is_automated(s) != (source == "automated"):
-            continue
-        totals.setdefault(version_for(s.started_at, timeline), _Totals()).add(s)
-
-    first_seen: dict[str, float] = {}
-    latest_seen: dict[str, float] = {}
-    for since, label in timeline:
-        first_seen.setdefault(label, since)
-        latest_seen[label] = since
-    shown = [label for label in totals if label != EARLIER_INSTALL]
-    if current and current not in shown:
-        shown.append(current)
-    newest_first = sorted(
-        shown, key=lambda label: latest_seen.get(label, float("inf")), reverse=True
-    )
-    if EARLIER_INSTALL in totals:
-        newest_first.append(EARLIER_INSTALL)
-
+        if _is_wanted(s, model, source):
+            totals.setdefault(version_for(s.started_at, timeline), _Totals()).add(s)
+    first_seen = {label: since for since, label in reversed(timeline)}  # its first period wins
     rows = [
-        _stats(label, first_seen.get(label), totals.get(label, _Totals())) for label in newest_first
+        _stats(label, first_seen.get(label), totals.get(label, _Totals()))
+        for label in _newest_first(totals, timeline, current)
     ]
     return [_with_change(row, _previous_with_sessions(rows, i)) for i, row in enumerate(rows)]
 
@@ -138,6 +127,28 @@ def model_options(sessions: Iterable[SessionUsage]) -> list[str]:
     """Models that appear in ``sessions``, the most used first."""
     counts = Counter(s.model for s in sessions if s.model)
     return sorted(counts, key=lambda name: (-counts[name], name))
+
+
+def _is_wanted(s: SessionUsage, model: str | None, source: str) -> bool:
+    """Whether the panel's two filters keep the session: its model, and who started it."""
+    if model and s.model != model:
+        return False
+    return source == "all" or is_automated(s) == (source == "automated")
+
+
+def _newest_first(
+    used: Collection[str], timeline: Sequence[tuple[float, str]], current: str | None
+) -> list[str]:
+    """The versions to list, by their latest period: those a session used, and the running one.
+
+    The earlier install comes last, because no timeline knows when it ran.
+    """
+    latest_seen = {label: since for since, label in timeline}  # its latest period wins
+    shown = [label for label in used if label != EARLIER_INSTALL]
+    if current and current not in shown:
+        shown.append(current)
+    shown.sort(key=lambda label: latest_seen.get(label, float("inf")), reverse=True)
+    return [*shown, EARLIER_INSTALL] if EARLIER_INSTALL in used else shown
 
 
 def _stats(label: str, since: float | None, t: _Totals) -> VersionStats:
@@ -165,19 +176,17 @@ def _previous_with_sessions(rows: Sequence[VersionStats], index: int) -> Version
 
 
 def _with_change(row: VersionStats, previous: VersionStats | None) -> VersionStats:
-    change: dict[str, float | None] = {}
-    flags: dict[str, str | None] = {}
-    for metric in COMPARED_METRICS:
-        now = getattr(row, metric)
-        before = getattr(previous, metric) if previous else None
-        pct = (now - before) / before * 100.0 if now is not None and before else None
-        change[metric] = pct
-        flags[metric] = _flag(pct)
-    low_sample = (
-        previous is not None and min(row.sessions, previous.sessions) < MIN_SESSIONS_FOR_TREND
-    )
-    return VersionStats(
-        **{**row.__dict__, "change_pct": change, "flags": flags, "low_sample": low_sample}
+    change = {
+        metric: pct_change(getattr(row, metric), getattr(previous, metric) if previous else None)
+        for metric in COMPARED_METRICS
+    }
+    return replace(
+        row,
+        change_pct=change,
+        flags={metric: _flag(pct) for metric, pct in change.items()},
+        low_sample=(
+            previous is not None and min(row.sessions, previous.sessions) < MIN_SESSIONS_FOR_TREND
+        ),
     )
 
 

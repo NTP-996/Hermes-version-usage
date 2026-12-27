@@ -126,6 +126,21 @@ def test_versions_without_sessions_are_skipped_and_the_comparison_reaches_back_p
     assert rows[0].change_pct["tokens_per_session"] == pytest.approx(100.0)
 
 
+def test_a_listed_version_without_sessions_is_no_base_for_a_comparison() -> None:
+    timeline = [(100.0, "v1"), (200.0, "v2"), (300.0, "v3")]
+
+    rows = summarize([session(150, 1000, 0), session(350, 2000, 0)], timeline, current="v2")
+
+    assert [(r.version, r.sessions) for r in rows] == [("v3", 1), ("v2", 0), ("v1", 1)]
+    assert rows[0].change_pct["tokens_per_session"] == pytest.approx(100.0)
+
+
+def test_a_running_version_that_the_timeline_lacks_is_listed_first() -> None:
+    rows = summarize([session(150, 1000, 0), session(250, 1000, 0)], TIMELINE, current="v3")
+
+    assert [(r.version, r.since) for r in rows] == [("v3", None), ("v2", 200.0), ("v1", 100.0)]
+
+
 def test_a_comparison_resting_on_fewer_than_five_sessions_is_marked_low_sample() -> None:
     few_before = summarize(
         [session(150, 1000, 0)] * 2 + [session(250, 1500, 0)] * 6, TIMELINE, current="v2"

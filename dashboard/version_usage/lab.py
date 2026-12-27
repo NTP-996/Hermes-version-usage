@@ -14,6 +14,8 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import TypeGuard
 
+from .aggregate import pct_change
+
 PROMPT_IDS = ("plain", "read", "search")
 RUNS_PER_PROMPT = 2
 JOB_STATES = frozenset({"running", "finished", "failed"})
@@ -184,9 +186,12 @@ def _prompt_stats(sessions: Sequence[SessionTokens], previous: float | None) -> 
     tokens = sum(s.input_tokens + s.output_tokens for s in sessions)
     calls = sum(s.api_calls for s in sessions)
     per_session = tokens / len(sessions)
-    change = (per_session - previous) / previous * 100.0 if previous else None
     return PromptStats(
-        len(sessions), per_session, tokens / calls if calls else None, calls / len(sessions), change
+        runs=len(sessions),
+        tokens_per_session=per_session,
+        tokens_per_call=tokens / calls if calls else None,
+        api_calls_per_session=calls / len(sessions),
+        change_pct=pct_change(per_session, previous),
     )
 
 
