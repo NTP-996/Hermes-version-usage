@@ -53,6 +53,7 @@ def data_dir() -> Path:
 
 
 def version_info() -> VersionInfo:
+    """The commit and the names that the running Hermes gives itself."""
     from hermes_cli.version_info import get_version_info
 
     info: VersionInfo = get_version_info()

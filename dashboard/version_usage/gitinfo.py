@@ -30,6 +30,7 @@ def describe_many(root: Path, shas: Iterable[str]) -> dict[str, str]:
 
 
 def head_commit(root: Path) -> str | None:
+    """The full id of the commit that is checked out, or ``None``."""
     out = _git(root, "rev-parse", "HEAD")
     return out.strip() if out and out.strip() else None
 

@@ -18,6 +18,7 @@ def load_entries(path: Path) -> list[VersionEntry]:
 
 
 def save_entries(path: Path, entries: Sequence[VersionEntry]) -> None:
+    """Replace the record at ``path`` with these entries."""
     write_json(path, entries_to_json(entries))
 
 

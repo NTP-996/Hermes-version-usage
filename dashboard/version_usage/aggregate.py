@@ -26,6 +26,8 @@ COMPARED_METRICS = ("tokens_per_session", "tokens_per_call", "cost_per_session")
 
 @dataclass(frozen=True)
 class SessionUsage:
+    """What one session spent, and what the panel's two filters read."""
+
     started_at: float
     model: str
     source: str
@@ -41,6 +43,8 @@ class SessionUsage:
 
 @dataclass(frozen=True)
 class VersionStats:
+    """One row of the panel: a version's sums, its rates, and its change from the version before."""
+
     version: str
     since: float | None
     sessions: int
@@ -89,6 +93,7 @@ def version_for(started_at: float, timeline: Sequence[tuple[float, str]]) -> str
 
 
 def is_automated(s: SessionUsage) -> bool:
+    """Whether no person started it: a subagent's session, or one from ``AUTOMATED_SOURCES``."""
     return s.is_subagent or s.source in AUTOMATED_SOURCES
 
 

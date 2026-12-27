@@ -75,6 +75,7 @@ def merge_timeline(
 
 
 def entries_to_json(entries: Sequence[VersionEntry]) -> list[dict[str, str | float]]:
+    """The rows that ``entries_from_json`` reads back."""
     return [{"label": e.label, "commit": e.commit, "since": e.since} for e in entries]
 
 

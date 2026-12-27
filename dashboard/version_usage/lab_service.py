@@ -60,7 +60,7 @@ def status() -> dict[str, object]:
 
 
 def start_run(version: str) -> dict[str, object]:
-    """Start the test suite on one version in a detached runner process; its job record.
+    """Start the test suite on one version in a detached runner process, and return its job record.
 
     Raises:
         NotInstalledError: The lab does not hold the version.
