@@ -23,6 +23,18 @@ run() {
   }
 }
 
+# with_files <names> <command...>: the command, in this shell, with the names, one per line, as its last arguments.
+# Without a name it does not run.
+with_files() {
+  names=$1
+  shift
+  [ -n "$names" ] || return 0
+  while IFS= read -r file; do set -- "$@" "$file"; done <<EOF
+$names
+EOF
+  "$@"
+}
+
 # pick <names> <pattern>: the names that match the extended pattern, compared as bytes.
 pick() {
   printf '%s\n' "$1" | LC_ALL=C grep -E -- "$2"
@@ -100,18 +112,8 @@ tested() {
   done
 }
 
-tests=
-if [ -n "$python$python_removed" ]; then
-  set --
-  while IFS= read -r file; do
-    if [ -n "$file" ]; then set -- "$@" "$file"; fi
-  done <<EOF
-$python
-$python_removed
-EOF
-  # ruff has no limit for a function's lines: the test that counts them runs with every change to a Python file.
-  tests=$(tested tests/test_lint_py.py "$@")
-fi
+# ruff has no limit for a function's lines: the test that counts them runs with every change to a Python file.
+tests=$(with_files "$(printf '%s\n' "$python" "$python_removed")" tested tests/test_lint_py.py)
 
 # The tools run without git's variables. During a commit git hands its hook GIT_INDEX_FILE, a lock file of its own for
 # `commit -a` and `commit <path>`, and in a linked worktree GIT_DIR: a test that runs git in a repository of its own
@@ -144,48 +146,27 @@ pytest_files() {
   return "$status"
 }
 
+# These two show the files they get, because this script chose the related tests.
+related_pytest() {
+  run "pytest" "pytest $*" pytest_files "$@"
+}
+related_vitest() {
+  # vitest reads the files after "--" as no files at all; these names start with a folder or a name, never a dash.
+  run "vitest" "vitest related $*" node_modules/.bin/vitest related --run --allowOnly=false --passWithNoTests "$@"
+}
+
 if [ -n "$python$python_removed" ]; then
-  if [ -n "$python" ]; then
-    set --
-    while IFS= read -r file; do set -- "$@" "$file"; done <<EOF
-$python
-EOF
-    run "ruff check" "ruff check" uv run --offline --no-sync ruff check --force-exclude -- "$@"
-  fi
+  with_files "$python" run "ruff check" "ruff check" uv run --offline --no-sync ruff check --force-exclude --
   format=$(pick "$python" "$FORMAT_PYTHON")
-  if [ -n "$format" ]; then
-    set --
-    while IFS= read -r file; do set -- "$@" "$file"; done <<EOF
-$format
-EOF
-    run "ruff format" "ruff format" uv run --offline --no-sync ruff format --check --force-exclude -- "$@"
-  fi
+  with_files "$format" run "ruff format" "ruff format" uv run --offline --no-sync ruff format --check --force-exclude --
   run "mypy" "mypy" uv run --offline --no-sync mypy
-  if [ -n "$tests" ]; then
-    set --
-    while IFS= read -r file; do set -- "$@" "$file"; done <<EOF
-$tests
-EOF
-    run "pytest" "pytest $*" pytest_files "$@"
-  fi
+  with_files "$tests" related_pytest
 fi
 
-if [ -n "$formatted" ]; then
-  set --
-  while IFS= read -r file; do set -- "$@" "$file"; done <<EOF
-$formatted
-EOF
-  run "prettier" "prettier" node_modules/.bin/prettier --check --ignore-unknown -- "$@"
-fi
+with_files "$formatted" run "prettier" "prettier" node_modules/.bin/prettier --check --ignore-unknown --
 if [ -n "$typescript$typescript_removed" ]; then
   run "tsc" "tsc" node_modules/.bin/tsc --noEmit -p .
 fi
-if [ -n "$typescript" ]; then
-  set --
-  while IFS= read -r file; do set -- "$@" "$file"; done <<EOF
-$typescript
-EOF
-  run "eslint" "eslint" node_modules/.bin/eslint --flag unstable_native_nodejs_ts_config --max-warnings=0 -- "$@"
-  # vitest reads the files after "--" as no files at all; these names start with a folder or a name, never a dash.
-  run "vitest" "vitest related $*" node_modules/.bin/vitest related --run --allowOnly=false --passWithNoTests "$@"
-fi
+with_files "$typescript" run "eslint" "eslint" \
+  node_modules/.bin/eslint --flag unstable_native_nodejs_ts_config --max-warnings=0 --
+with_files "$typescript" related_vitest
