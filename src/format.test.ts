@@ -6,6 +6,7 @@ describe("formatTokens", () => {
   it.each([
     [null, "–"],
     [950, "950"],
+    [1000, "1.0k"],
     [2400, "2.4k"],
     [23486.17, "23.5k"],
     [5019395, "5.0M"],
@@ -19,8 +20,9 @@ describe("formatCost", () => {
     [null, "–"],
     [0, "$0"],
     [0.004, "<$0.01"],
+    [0.01, "$0.010"],
     [0.045, "$0.045"],
-    [1.84, "$1.84"],
+    [1.5, "$1.50"],
   ])("%s -> %s", (value, expected) => {
     expect(formatCost(value)).toBe(expected);
   });
@@ -29,6 +31,7 @@ describe("formatCost", () => {
 describe("formatPct", () => {
   it.each([
     [null, "–"],
+    [12, "+12.0%"],
     [12.34, "+12.3%"],
     [-40.31, "−40.3%"],
     [0, "0.0%"],
@@ -63,8 +66,11 @@ describe("trend", () => {
 });
 
 describe("formatSince", () => {
-  it("shows the local calendar day the version started", () => {
-    expect(formatSince(1795694400)).toBe("2026-11-26"); // 12:00 UTC, same day in UTC-11..UTC+11
+  it.each([
+    [1767614400, "2026-01-05"],
+    [1795694400, "2026-11-26"],
+  ])("%i, 12:00 UTC and the same day in UTC-11..UTC+11 -> %s", (since, day) => {
+    expect(formatSince(since)).toBe(day);
   });
 
   it("describes sessions from before the checkout existed", () => {

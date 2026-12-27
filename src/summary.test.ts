@@ -66,6 +66,10 @@ describe("parseSummary", () => {
     expect(summaryOf(payload([row("v1", 2, { flags })])).versions[0]?.flags).toEqual(flags);
   });
 
+  it("leaves out a model that is not a name", () => {
+    expect(summaryOf({ ...payload([]), models: ["local/a", null, 5] }).models).toEqual(["local/a"]);
+  });
+
   it("rejects a response without a version list", () => {
     expect(parseSummary({ ...payload([]), versions: "nope" })).toEqual({
       ok: false,
@@ -92,6 +96,12 @@ describe("defaultSelection", () => {
     );
 
     expect(defaultSelection(summary)).toEqual({ version: "v0.24.0", compareWith: "v0.23.4" });
+  });
+
+  it("shows the newest version when the running one is not listed", () => {
+    const summary = summaryOf(payload([row("v0.23.9", 3), row("v0.23.4", 7)], "v0.24.0"));
+
+    expect(defaultSelection(summary)).toEqual({ version: "v0.23.9", compareWith: "v0.23.4" });
   });
 
   it("has nothing to compare with when there is a single version", () => {

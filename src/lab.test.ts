@@ -13,8 +13,10 @@ function stats(runs: number, tokens: number | null, change: number | null = null
   };
 }
 
+/** A job record as the server gives it: only a running test has a process, and only an ended one has an end. */
 function job(version: string, state: string, done = 2) {
-  return { version, state, started_at: 10, finished_at: null, done, total: 6, error: null, pid: 4242 };
+  const process = state === "running" ? { finished_at: null, pid: 4242 } : { finished_at: 20, pid: null };
+  return { version, state, started_at: 10, done, total: 6, error: null, ...process };
 }
 
 function payload(jobs: Record<string, unknown> = {}) {
@@ -61,7 +63,9 @@ describe("parseLab", () => {
   });
 
   it.each(["running", "finished", "failed"])("accepts a job that is %s", (state) => {
-    expect(labOf(payload({ "v0.23.4": job("v0.23.4", state) })).versions[0]?.job?.state).toBe(state);
+    const record = { ...job("v0.23.4", state), error: "the last run failed" };
+
+    expect(labOf(payload({ "v0.23.4": record })).versions[0]?.job).toEqual(record);
   });
 
   it("rejects a job in a state the panel does not know", () => {
@@ -114,6 +118,7 @@ describe("jobLabel", () => {
       { ...base, job: { ...job("v0.23.5", "failed", 0), state: "failed" as const, error: "process gone" } },
       "failed: process gone",
     ],
+    [{ ...base, job: { ...job("v0.23.5", "failed", 0), state: "failed" as const } }, "failed: unknown error"],
   ])("%#: %o -> %s", (version, expected) => {
     expect(jobLabel(version)).toBe(expected);
   });

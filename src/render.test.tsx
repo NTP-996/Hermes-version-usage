@@ -137,6 +137,7 @@ const ignore = (): undefined => undefined;
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.useRealTimers();
 });
 
 /**
@@ -209,6 +210,34 @@ it.each([
   expect(html.includes("few sessions, treat as a hint")).toBe(few);
 });
 
+it.each([
+  [10, true],
+  [50, false],
+])("with a threshold of %i %% from the server, a change of 21.7 %% is marked: %s", (threshold, marked) => {
+  const summary = { ...SUMMARY, flag_threshold_pct: threshold };
+  const newer = row("v2", 12, { tokens_per_session: 1400 });
+
+  const html = renderToStaticMarkup(<Tiles summary={summary} row={newer} compare={row("v1", 12)} />);
+
+  expect(html.includes("vu-up")).toBe(marked);
+});
+
+it("the tile of the sessions shows their exact number", () => {
+  const html = renderToStaticMarkup(<Tiles summary={SUMMARY} row={row("v2", 1234)} compare={null} />);
+
+  expect(html).toContain('<span class="vu-tile-value">1234</span>');
+});
+
+it.each([
+  [12, true], // the version before it had few
+  [3, false],
+])("the table takes the hint on few sessions from the server: %i sessions, %s", (sessions, few) => {
+  const change = { ...NONE, tokens_per_session: 5 };
+  const summary = summaryOf([row("v2", sessions, { low_sample: few, change_pct: change })]);
+
+  expect(renderToStaticMarkup(<VersionTable summary={summary} selected="v2" />).includes("few sessions")).toBe(few);
+});
+
 /** What a component passes to its `useState` calls, in order: its own initial states. */
 function initialStates(element: Readonly<React.ReactElement>): readonly unknown[] {
   const spy = vi.spyOn(React, "useState");
@@ -224,15 +253,16 @@ it("the version panel starts with no filters, loading, and nothing picked", () =
 
 it("the version panel loads the summary of its filters, and again when one of them changes", () => {
   const effect = vi.spyOn(React, "useEffect");
-  const fetchJSON = vi.fn(SDK.fetchJSON);
-  const Panel = makeVersionPanel({ ...SDK, fetchJSON });
+  const sdk = { ...SDK, fetchJSON: vi.fn(SDK.fetchJSON) };
+  const Panel = makeVersionPanel(sdk);
 
   renderWith(["some/model", "automated", { status: "loading", previous: null }, null], <Panel />);
   const [load, changes] = effect.mock.calls[0] ?? [];
-  load?.();
+  const cancel = load?.();
 
-  expect(fetchJSON).toHaveBeenCalledWith("/api/plugins/version-usage/summary?model=some%2Fmodel&source=automated");
-  expect(changes).toEqual(expect.arrayContaining(["some/model", "automated"]));
+  expect(sdk.fetchJSON).toHaveBeenCalledWith("/api/plugins/version-usage/summary?model=some%2Fmodel&source=automated");
+  expect(changes).toEqual([sdk, "some/model", "automated"]);
+  expect(cancel).toBeTypeOf("function"); // for React, before the next load
 });
 
 const PLACE = { model: 0, source: 1, selection: 3 }; // of the version panel's states; 2 is its data
@@ -264,6 +294,46 @@ it("the lab section starts with no data, no message, and no run starting", () =>
   expect(initialStates(<Lab />)).toEqual([null, null, false]);
 });
 
+const LAB_URL = "/api/plugins/version-usage/lab";
+
+it.each([
+  ["a test runs", { lab: RUNNING, runs: "v0.23.4", loads: 3 }],
+  ["no test runs", { lab: LAB, runs: null, loads: 1 }],
+])(
+  "the lab section loads its state at the start, and while %s as often as it should",
+  (_case, { lab, runs, loads }) => {
+    vi.useFakeTimers();
+    const [effect, memo, changed] = [vi.spyOn(React, "useEffect"), vi.spyOn(React, "useCallback"), vi.fn()];
+    const sdk = { ...SDK, fetchJSON: vi.fn(SDK.fetchJSON) };
+    const Lab = makeLabSection(sdk);
+
+    renderWith([lab, null, false], <Lab />, changed);
+    effect.mock.calls.forEach(([start]) => start());
+    vi.advanceTimersByTime(10_000);
+
+    const load = effect.mock.calls[0]?.[0];
+    expect(sdk.fetchJSON.mock.calls).toEqual(Array.from({ length: loads }, () => [LAB_URL]));
+    expect(changed).not.toHaveBeenCalled(); // what is shown stays until the answer arrives
+    expect(effect.mock.calls.map(([, changes]) => changes)).toEqual([[load], [runs, load]]);
+    expect(memo.mock.calls).toEqual([[load, [sdk]]]); // the same function at each render, or it would load without end
+  },
+);
+
+it("the lab section names the prompts of its suite, and marks a change of more than 10 %", () => {
+  const changedBy = (percent: number) => ({
+    "v0.23.4": { ...EMPTY_STATS(), runs: 2, tokens_per_session: 3400, change_pct: percent },
+  });
+  const comparisons = [
+    { prompt_id: "read", versions: changedBy(10) },
+    { prompt_id: "search", versions: changedBy(10.5) },
+  ];
+  const Lab = makeLabSection(SDK);
+
+  const html = renderWith([{ ...LAB, comparisons }, null, false], <Lab />);
+
+  expect(html).toMatch(/Read a file.*vu-flat.*Search a folder.*vu-up/);
+});
+
 it("a button of the lab section starts the tests of its version", () => {
   const changed = vi.fn();
   const fetchJSON = vi.fn(SDK.fetchJSON);
@@ -277,6 +347,34 @@ it("a button of the lab section starts the tests of its version", () => {
 
   expect(fetchJSON.mock.calls).toEqual([["/api/plugins/version-usage/lab/run?version=v0.23.6", { method: "POST" }]]);
   expect(changed.mock.calls).toEqual([[2, true]]); // the third state: a run is starting
+});
+
+const RUN_URL = `${LAB_URL}/run?version=v0.23.4`;
+
+it.each([
+  [
+    "loads again once the run has started",
+    { answer: () => Promise.resolve({}), asked: [RUN_URL, LAB_URL], message: [] },
+  ],
+  [
+    "says why a run did not start",
+    { answer: () => Promise.reject(new Error("HTTP 409")), asked: [RUN_URL], message: [[1, "HTTP 409"]] },
+  ],
+])("the lab section %s, and frees its buttons", async (_case, { answer, asked, message }) => {
+  const changed = vi.fn();
+  const create = vi.spyOn(React, "createElement");
+  const fetchJSON = vi.fn(SDK.fetchJSON).mockImplementationOnce(answer);
+  const Lab = makeLabSection({ ...SDK, fetchJSON });
+  renderWith([LAB, null, false], <Lab />, changed);
+
+  const button = create.mock.calls.find(([type]) => (type as unknown) === "button");
+  (button?.[1] as React.ComponentProps<"button">).onClick?.({} as React.MouseEvent<HTMLButtonElement>);
+  await vi.waitFor(() => {
+    expect(changed).toHaveBeenLastCalledWith(2, false);
+  });
+
+  expect(changed.mock.calls).toEqual([[2, true], ...message, [2, false]]);
+  expect(fetchJSON.mock.calls.map(([url]) => url)).toEqual(asked);
 });
 
 const PANEL_STATES: readonly (readonly [string, readonly unknown[]])[] = [

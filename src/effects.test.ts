@@ -101,6 +101,18 @@ it("a valid response shows its data, and the picks start from the default", asyn
   );
 });
 
+it("new data keeps the picks that it still holds", async () => {
+  const setSelection = vi.fn();
+  const raw = { ...SUMMARY_RAW, versions: [ROW, { ...ROW, version: "v0" }] };
+
+  startSummaryLoad(answering(Promise.resolve(raw)), FILTERS, { setLoad: vi.fn(), setSelection });
+  await settled();
+
+  const pick = setSelection.mock.calls[0]?.[0] as (previous: Selection | null) => Selection;
+  expect(setSelection).toHaveBeenCalledTimes(1);
+  expect(pick({ version: "v0", compareWith: null })).toEqual({ version: "v0", compareWith: null });
+});
+
 it("a malformed response shows the message that names its fault, and picks nothing", async () => {
   const setLoad = vi.fn();
   const setSelection = vi.fn();
