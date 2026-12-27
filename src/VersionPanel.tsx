@@ -28,15 +28,25 @@ function shownSummary(load: LoadState): Summary | null {
   return load.status === "loading" ? load.previous : null;
 }
 
+/** Which sessions the summary counts. */
+interface Filters {
+  readonly model: string;
+  readonly source: SourceFilter;
+}
+
+interface SummarySetters {
+  readonly setLoad: React.Dispatch<React.SetStateAction<LoadState>>;
+  readonly setSelection: React.Dispatch<React.SetStateAction<Selection | null>>;
+}
+
 /**
  * Load the summary for the filters, and keep the user's picks where they still fit; the function it returns cancels
  * the load, as the effect's cleanup when the filters change or the panel goes.
  */
 export function startSummaryLoad(
   sdk: Pick<HermesPluginSdk, "fetchJSON">,
-  filters: Readonly<{ model: string; source: SourceFilter }>,
-  setLoad: React.Dispatch<React.SetStateAction<LoadState>>,
-  setSelection: React.Dispatch<React.SetStateAction<Selection | null>>,
+  filters: Filters,
+  { setLoad, setSelection }: SummarySetters,
 ): () => void {
   const effect = new AbortController();
   setLoad((prev) => ({ status: "loading", previous: prev.status === "ready" ? prev.summary : null }));
@@ -57,15 +67,18 @@ export function startSummaryLoad(
   };
 }
 
-/** Load the summary again whenever the filters change. */
-function useSummaryLoad(
-  sdk: HermesPluginSdk,
-  filters: Readonly<{ model: string; source: SourceFilter }>,
-  setLoad: React.Dispatch<React.SetStateAction<LoadState>>,
-  setSelection: React.Dispatch<React.SetStateAction<Selection | null>>,
-): void {
-  const { model, source } = filters;
-  React.useEffect(() => startSummaryLoad(sdk, { model, source }, setLoad, setSelection), [model, source]);
+interface SummaryView {
+  readonly load: LoadState;
+  readonly selection: Selection | null;
+  readonly select: (selection: Selection) => void;
+}
+
+/** The summary for the filters, loaded again whenever they change, and the user's picks in it. */
+function useSummary(sdk: HermesPluginSdk, { model, source }: Filters): SummaryView {
+  const [load, setLoad] = React.useState<LoadState>({ status: "loading", previous: null });
+  const [selection, setSelection] = React.useState<Selection | null>(null);
+  React.useEffect(() => startSummaryLoad(sdk, { model, source }, { setLoad, setSelection }), [sdk, model, source]);
+  return { load, selection, select: setSelection };
 }
 
 function PanelHeader({ loading }: { readonly loading: boolean }): React.ReactElement {
@@ -120,9 +133,7 @@ export function makeVersionPanel(sdk: HermesPluginSdk): React.ComponentType {
   function VersionPanel(): React.ReactElement {
     const [model, setModel] = React.useState("");
     const [source, setSource] = React.useState<SourceFilter>("all");
-    const [load, setLoad] = React.useState<LoadState>({ status: "loading", previous: null });
-    const [selection, setSelection] = React.useState<Selection | null>(null);
-    useSummaryLoad(sdk, { model, source }, setLoad, setSelection);
+    const { load, selection, select } = useSummary(sdk, { model, source });
     const summary = shownSummary(load);
 
     return (
@@ -136,7 +147,7 @@ export function makeVersionPanel(sdk: HermesPluginSdk): React.ComponentType {
               selection={selection}
               model={model}
               source={source}
-              onSelect={setSelection}
+              onSelect={select}
               onModel={setModel}
               onSource={setSource}
             />

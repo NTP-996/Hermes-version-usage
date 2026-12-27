@@ -51,6 +51,7 @@ export default defineConfig([
       complexity: ["error", { max: 10 }],
       "max-depth": ["error", { max: 3 }],
       "max-lines-per-function": ["error", { max: 49 }],
+      "max-params": ["error", { max: 3 }],
       "no-restricted-syntax": [
         "error",
         { selector: "MemberExpression[property.name='only']", message: focused },

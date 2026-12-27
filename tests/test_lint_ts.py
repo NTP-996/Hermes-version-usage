@@ -101,6 +101,11 @@ PLANTED: dict[str, tuple[str, str]] = {
     "a-complex-function.ts": (branchy_function(), "complexity"),
     "a-long-function.ts": (long_function(), "max-lines-per-function"),
     "a-deep-nesting.ts": (NESTED, "max-depth"),
+    "a-long-parameter-list.ts": (
+        "export const planted = (a: number, b: number, c: number, d: number): number =>\n"
+        "  a + b + c + d;\n",
+        "max-params",
+    ),
     "a-floating-promise.ts": (
         "export function planted(): void {\n  Promise.resolve(1);\n}\n",
         "@typescript-eslint/no-floating-promises",
@@ -186,6 +191,9 @@ CLEAN: dict[str, str] = {
     "at-the-line-limit.ts": function_at_the_line_limit(),
     "at-the-complexity-limit.ts": function_at_the_complexity_limit(),
     "at-the-depth-limit.ts": AT_THE_DEPTH_LIMIT,
+    "at-the-parameter-limit.ts": (
+        "export const planted = (a: number, b: number, c: number): number => a + b + c;\n"
+    ),
 }
 # In scripts/, beside the build's own exit status: one more file per extension that tsc reads.
 SCRIPTS_PLANTED: dict[str, str] = {

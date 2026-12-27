@@ -68,7 +68,7 @@ afterEach(() => {
 it("the version panel asks for the summary of its filters", () => {
   const sdk = answering(new Promise<unknown>(() => undefined));
 
-  startSummaryLoad(sdk, FILTERS, vi.fn(), vi.fn());
+  startSummaryLoad(sdk, FILTERS, { setLoad: vi.fn(), setSelection: vi.fn() });
 
   expect(sdk.fetchJSON).toHaveBeenCalledWith(
     "/api/plugins/version-usage/summary?model=local%2Fqwen+3b&source=automated",
@@ -77,7 +77,7 @@ it("the version panel asks for the summary of its filters", () => {
 
 it("while it loads again, the version panel keeps the last summary to show", () => {
   const setLoad = vi.fn();
-  startSummaryLoad(answering(new Promise<unknown>(() => undefined)), FILTERS, setLoad, vi.fn());
+  startSummaryLoad(answering(new Promise<unknown>(() => undefined)), FILTERS, { setLoad, setSelection: vi.fn() });
   const loading = setLoad.mock.calls[0]?.[0] as (previous: LoadState) => LoadState;
   const summary = { current_version: "v1" } as unknown as Summary;
 
@@ -90,7 +90,7 @@ it("a valid response shows its data, and the picks start from the default", asyn
   const setLoad = vi.fn();
   const setSelection = vi.fn();
 
-  startSummaryLoad(answering(Promise.resolve(SUMMARY_RAW)), FILTERS, setLoad, setSelection);
+  startSummaryLoad(answering(Promise.resolve(SUMMARY_RAW)), FILTERS, { setLoad, setSelection });
   await settled();
 
   const shown = setLoad.mock.calls.at(-1)?.[0] as LoadState;
@@ -105,7 +105,10 @@ it("a malformed response shows the message that names its fault, and picks nothi
   const setLoad = vi.fn();
   const setSelection = vi.fn();
 
-  startSummaryLoad(answering(Promise.resolve({ ...SUMMARY_RAW, versions: "none" })), FILTERS, setLoad, setSelection);
+  startSummaryLoad(answering(Promise.resolve({ ...SUMMARY_RAW, versions: "none" })), FILTERS, {
+    setLoad,
+    setSelection,
+  });
   await settled();
 
   expect(setLoad).toHaveBeenLastCalledWith({
@@ -124,7 +127,7 @@ it.each([
 ])("a failed fetch with %s shows its own message", async (_case, failure, message) => {
   const setLoad = vi.fn();
 
-  startSummaryLoad(answering(Promise.reject(failure)), FILTERS, setLoad, vi.fn());
+  startSummaryLoad(answering(Promise.reject(failure)), FILTERS, { setLoad, setSelection: vi.fn() });
   await settled();
 
   expect(setLoad).toHaveBeenLastCalledWith({ status: "error", message });
@@ -137,7 +140,7 @@ it.each([
   const setLoad = vi.fn();
   const setSelection = vi.fn();
 
-  const cancel = startSummaryLoad(answering(answer()), FILTERS, setLoad, setSelection);
+  const cancel = startSummaryLoad(answering(answer()), FILTERS, { setLoad, setSelection });
   cancel();
   await settled();
 
@@ -200,7 +203,7 @@ it("starting a run posts the version, loads the lab again, and frees the buttons
   const load = vi.fn();
   const setStarting = vi.fn();
 
-  startRun(sdk, "v0.23.4 rc", load, setStarting, vi.fn());
+  startRun(sdk, "v0.23.4 rc", { load, setStarting, setError: vi.fn() });
   await settled();
 
   expect(sdk.fetchJSON).toHaveBeenCalledWith("/api/plugins/version-usage/lab/run?version=v0.23.4%20rc", {
@@ -215,7 +218,7 @@ it("a run that fails to start shows its message, loads nothing, and frees the bu
   const setStarting = vi.fn();
   const setError = vi.fn();
 
-  startRun(answering(Promise.reject(new Error("HTTP 409"))), "v1", load, setStarting, setError);
+  startRun(answering(Promise.reject(new Error("HTTP 409"))), "v1", { load, setStarting, setError });
   await settled();
 
   expect(setError).toHaveBeenCalledWith("HTTP 409");

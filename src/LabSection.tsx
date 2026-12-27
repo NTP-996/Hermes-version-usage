@@ -153,13 +153,17 @@ export function startPolling(running: string | null, load: () => void): (() => v
   };
 }
 
+interface RunHandlers {
+  readonly load: () => void;
+  readonly setStarting: (starting: boolean) => void;
+  readonly setError: (error: string | null) => void;
+}
+
 /** Start the tests of a version, then load the lab again; the buttons wait while the request is under way. */
 export function startRun(
   sdk: Pick<HermesPluginSdk, "fetchJSON">,
   version: string,
-  load: () => void,
-  setStarting: (starting: boolean) => void,
-  setError: (error: string | null) => void,
+  { load, setStarting, setError }: RunHandlers,
 ): void {
   setStarting(true);
   sdk
@@ -193,7 +197,7 @@ function useLab(sdk: HermesPluginSdk): LabView {
   const running = lab ? runningVersion(lab) : null;
   React.useEffect(() => startPolling(running, load), [running, load]);
   const run = (version: string) => {
-    startRun(sdk, version, load, setStarting, setError);
+    startRun(sdk, version, { load, setStarting, setError });
   };
   return { lab, error, running, busy: running !== null || starting, run };
 }
