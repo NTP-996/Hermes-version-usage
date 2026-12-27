@@ -87,6 +87,8 @@ CI uses; with 3.12.8, two tests of `tests/test_slow_marker.py` fail, and so does
 - Commit and push at least every 30 minutes while working; one topic per commit; Conventional Commits with the
   story id as the scope (`feat(01.4.2): …`), or `pm` for a commit of documents only. The hooks are never skipped (no
   `--no-verify`, no `HUSKY=0`). End each message with the attribution trailers.
+- Read `git diff --cached --stat` before a commit: no `.env`, credentials, coverage files or local settings. The privacy
+  check reads neither the names of files nor binary content.
 - Commit with the repository's GitHub no-reply address and the GitHub account name as author name; commit dates keep
   the machine's UTC offset (D-012).
 - Before every push, scan every changed file and every commit message for what "Never" says about personal details,

@@ -6,6 +6,7 @@ __pycache__/
 .ruff_cache/
 dashboard/dist/
 .coverage
+.coverage.*
 coverage.xml
 htmlcov/
 /coverage/

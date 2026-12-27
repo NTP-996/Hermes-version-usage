@@ -824,6 +824,22 @@ def test_the_hooks_run_the_check_first(hook: Path, text: str) -> None:
 
 
 @pytest.mark.slow
+def test_git_ignores_the_coverage_files_of_an_interrupted_test_run() -> None:
+    # Coverage names them after the machine, and they hold the path of the repository. The check
+    # reads neither a file's name nor binary content.
+    left = ".coverage.some-machine.pid4242.XabcdefX.HabcdefH"
+
+    found = subprocess.run(
+        ["git", "-C", str(REPO), "check-ignore", "--verbose", left],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert found.stdout.startswith(".gitignore:"), "a commit of every file would publish it"
+
+
+@pytest.mark.slow
 @pytest.mark.parametrize(
     "script", [CHECK, HOOK, MERGE_HOOK], ids=["check", "pre-commit", "pre-merge-commit"]
 )
