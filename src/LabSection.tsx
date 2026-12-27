@@ -9,6 +9,7 @@ import type { HermesPluginSdk } from "./sdk";
 
 const LAB_URL = "/api/plugins/version-usage/lab";
 const POLL_MS = 5000;
+// The same threshold as the server's FLAG_THRESHOLD_PCT (aggregate.py), which the /lab answer does not carry.
 const FLAG_THRESHOLD_PCT = 10;
 const PROMPT_LABELS: Record<string, string> = {
   plain: "Plain question",
@@ -202,6 +203,7 @@ function useLab(sdk: HermesPluginSdk): LabView {
   return { lab, error, running, busy: running !== null || starting, run };
 }
 
+/** The card as a component, built once the dashboard has handed over its SDK. */
 export function makeLabSection(sdk: HermesPluginSdk): React.ComponentType {
   const { Card, CardContent } = sdk.components;
 

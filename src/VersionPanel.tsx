@@ -127,6 +127,7 @@ function PanelBody(props: PanelBodyProps): React.ReactElement {
   );
 }
 
+/** The card as a component, built once the dashboard has handed over its SDK. */
 export function makeVersionPanel(sdk: HermesPluginSdk): React.ComponentType {
   const { Card, CardContent } = sdk.components;
 

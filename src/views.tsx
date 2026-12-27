@@ -60,6 +60,7 @@ function optionsOf(values: readonly string[]): React.ReactElement[] {
   ));
 }
 
+/** The four pickers: the version, what to compare it with, the model, and who started the sessions. */
 export function Controls(props: ControlsProps): React.ReactElement {
   const { summary, selection } = props;
   const versions = summary.versions.map((row) => row.version);
@@ -169,6 +170,7 @@ function caption(row: VersionRow, compare: VersionRow | null, few: boolean): str
   return `${row.version} compared with ${compare.version}${few ? " (few sessions, treat as a hint)" : ""}.`;
 }
 
+/** The figures of the picked version, each with its change from the version compared with. */
 export function Tiles({ summary, row, compare }: TilesProps): React.ReactElement {
   const minSessions = summary.min_sessions_for_trend;
   const few = compare !== null && Math.min(row.sessions, compare.sessions) < minSessions;
@@ -199,6 +201,7 @@ interface VersionTableProps {
   readonly selected: string;
 }
 
+/** The figures of every version, in the order of the summary; the running and the picked version are marked. */
 export function VersionTable({ summary, selected }: VersionTableProps): React.ReactElement {
   return (
     <div className="vu-table-wrap">

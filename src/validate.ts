@@ -13,10 +13,12 @@ type Failure = Extract<Result<never>, { readonly ok: false }>;
 
 const failed = (result: Result<unknown>): result is Failure => !result.ok;
 
+/** A check that passed, with its value. */
 export function ok<T>(value: T): Result<T> {
   return { ok: true, value };
 }
 
+/** A check that failed: `path` is not what was expected, such as "a number". */
 export function fault(path: string, expected: string): Result<never> {
   return { ok: false, error: `unexpected response: ${path} is not ${expected}` };
 }
@@ -42,35 +44,42 @@ export function each<I, T>(items: readonly I[], parse: (item: I, index: number) 
   return ok(results.flatMap((result) => (result.ok ? [result.value] : [])));
 }
 
+/** The value as an object: neither null nor a list. */
 export function obj(value: unknown, path: string): Result<Obj> {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return fault(path, "an object");
   return ok(value as Obj);
 }
 
+/** The finite number under `key` of `o`; the message of a fault names `path.key`, here and in the checks below. */
 export function num(o: Obj, key: string, path: string): Result<number> {
   const value = o[key];
   if (typeof value !== "number" || !Number.isFinite(value)) return fault(`${path}.${key}`, "a number");
   return ok(value);
 }
 
+/** Like `num`, but null passes; a missing key does not. */
 export function numOrNull(o: Obj, key: string, path: string): Result<number | null> {
   return o[key] === null ? ok(null) : num(o, key, path);
 }
 
+/** The string under `key`. */
 export function str(o: Obj, key: string, path: string): Result<string> {
   const value = o[key];
   return typeof value === "string" ? ok(value) : fault(`${path}.${key}`, "a string");
 }
 
+/** Like `str`, but null passes; a missing key does not. */
 export function strOrNull(o: Obj, key: string, path: string): Result<string | null> {
   return o[key] === null ? ok(null) : str(o, key, path);
 }
 
+/** The boolean under `key`. */
 export function bool(o: Obj, key: string, path: string): Result<boolean> {
   const value = o[key];
   return typeof value === "boolean" ? ok(value) : fault(`${path}.${key}`, "a boolean");
 }
 
+/** The list under `key`; its items are still unchecked. */
 export function list(o: Obj, key: string, path: string): Result<readonly unknown[]> {
   const value = o[key];
   return Array.isArray(value) ? ok(value) : fault(`${path}.${key}`, "a list");
