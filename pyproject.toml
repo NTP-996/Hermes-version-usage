@@ -34,7 +34,32 @@ target-version = "py312"
 line-length = 100
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+select = [
+    "E", "F", "I", "B", "UP", "SIM", "RUF",
+    "ARG",              # an argument that nothing uses
+    "C90",              # complexity
+    "ERA",              # code left in a comment
+    "PLR0917",          # arguments that a call can pass without their names
+    "T10", "T20",       # a debugger, a debug print
+]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.pylint]
+max-positional-args = 3
+
+# The exceptions, but for one noqa in hvm/resources/hvm-main.py. hvm's Python is the reference of its
+# Rust port, so its code stays as it is.
+[tool.ruff.lint.per-file-ignores]
+"hvm/core/shells.py" = ["PLR0917"]
+"hvm/core/spec.py" = ["ARG002", "PLR0917"]     # the signature of argparse.Action
+"hvm/resources/hvm-main.py" = ["T201"]         # its message to an older Python
+"hvm/usecases/complete.py" = ["ARG005"]        # a table of functions with one signature
+"hvm/usecases/{doctor,live,pin,setup,which}.py" = ["PLR0917"]
+"tests/**" = ["ARG", "PLR0917"]                # a test's arguments: fixtures and table columns
+"tests/conftest.py" = ["T201"]                 # its message when pytest has no reporter
+"tests/hvm_tests/shim/test_shim_contract.py" = ["C901"]  # a flat match with seven cases
 
 [tool.ruff.lint.isort]
 known-first-party = ["version_usage", "hvm"]

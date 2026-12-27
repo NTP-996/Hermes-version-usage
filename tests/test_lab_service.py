@@ -108,6 +108,38 @@ def versions_of(body: object) -> dict[str, dict[str, object]]:
     return {row["version"]: row for row in body["versions"]}
 
 
+# Each prompt on every version: only `plain` ran, on two of them.
+COMPARISONS = [
+    {
+        "prompt_id": "plain",
+        "versions": {
+            "v0.23.4": {
+                "runs": 2,
+                "tokens_per_session": 3150.0,
+                "tokens_per_call": 3150.0,
+                "api_calls_per_session": 1.0,
+                "change_pct": None,
+            },
+            "v0.23.5": EMPTY,
+            "v0.23.6": {
+                "runs": 1,
+                "tokens_per_session": 6300.0,
+                "tokens_per_call": 2100.0,
+                "api_calls_per_session": 3.0,
+                "change_pct": 100.0,
+            },
+        },
+    },
+    *(
+        {
+            "prompt_id": prompt,
+            "versions": dict.fromkeys(("v0.23.4", "v0.23.5", "v0.23.6"), EMPTY),
+        }
+        for prompt in ("read", "search")
+    ),
+]
+
+
 def test_the_lab_answers_with_each_version_its_job_and_the_comparison(
     lab: Path, api: ModuleType
 ) -> None:
@@ -139,35 +171,7 @@ def test_the_lab_answers_with_each_version_its_job_and_the_comparison(
             },
         ],
         "runs_per_prompt": 2,
-        "comparisons": [
-            {
-                "prompt_id": "plain",
-                "versions": {
-                    "v0.23.4": {
-                        "runs": 2,
-                        "tokens_per_session": 3150.0,
-                        "tokens_per_call": 3150.0,
-                        "api_calls_per_session": 1.0,
-                        "change_pct": None,
-                    },
-                    "v0.23.5": EMPTY,
-                    "v0.23.6": {
-                        "runs": 1,
-                        "tokens_per_session": 6300.0,
-                        "tokens_per_call": 2100.0,
-                        "api_calls_per_session": 3.0,
-                        "change_pct": 100.0,
-                    },
-                },
-            },
-            *(
-                {
-                    "prompt_id": prompt,
-                    "versions": dict.fromkeys(("v0.23.4", "v0.23.5", "v0.23.6"), EMPTY),
-                }
-                for prompt in ("read", "search")
-            ),
-        ],
+        "comparisons": COMPARISONS,
     }
 
 

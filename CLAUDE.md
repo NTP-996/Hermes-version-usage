@@ -38,7 +38,10 @@ tracing; the routes stay under Hermes' plugin path.
   it gets what is outside from `hermes_state.py`, `gitinfo.py` and `store.py`. `lab_service.py` still returns JSON, and
   reads the lab's files and starts its runner itself, until 05.3.3 removes the lab. The other modules only compute. In
   hvm: `cli/` → `usecases/` → `core/`, with `ports.py` and `adapters/` for everything outside.
-- Functions stay under 50 lines, 3 levels of nesting and a complexity of 10. The linter checks this in TypeScript only.
+- Functions stay under 50 lines (without a docstring), 3 levels of nesting, a complexity of 10, and three arguments that
+  a call can pass without their names. ESLint checks this in TypeScript. In Python, ruff checks all but the nesting and
+  the lines, and `tests/test_lint_py.py` counts the lines. `pyproject.toml` lists each exception: most are in hvm, whose
+  code stays as it is until the Rust port.
 - Code that Hermes loads uses only the standard library and what Hermes itself provides. It never changes Hermes' own
   code, and reads the session store of the live Hermes only through Hermes' public readers. (The Version lab reads
   the databases of its own test homes, read-only.)

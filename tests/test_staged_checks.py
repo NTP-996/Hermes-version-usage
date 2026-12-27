@@ -258,9 +258,21 @@ def test_the_format_of_other_python_is_left_alone_as_in_the_gate(repo: Path) -> 
 
 
 @pytest.mark.slow
+def test_a_python_function_that_is_too_long_is_refused(repo: Path) -> None:
+    shutil.copy(REPO / "tests" / "test_lint_py.py", repo / "tests")
+    lines = "    n += 1\n" * 48
+    stage(repo, "dashboard/version_usage/long.py", f"def f(n: int) -> int:\n{lines}    return n\n")
+
+    result = check(repo)
+
+    assert result.returncode == 1
+    assert "dashboard/version_usage/long.py:1 f: 50 lines" in result.stdout
+
+
+@pytest.mark.slow
 def test_a_staged_python_file_with_a_type_error_is_refused(repo: Path) -> None:
     # mypy runs over the project, as typecheck:py does (REVIEW-2).
-    stage(repo, CALC, 'def double(n: int) -> int:\n    return "twice"\n')
+    stage(repo, CALC, "def double(n: int) -> int:\n    return str(n * 2)\n")
 
     result = check(repo)
 

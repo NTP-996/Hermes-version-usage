@@ -109,7 +109,8 @@ if [ -n "$python$python_removed" ]; then
 $python
 $python_removed
 EOF
-  tests=$(tested "$@")
+  # ruff has no limit for a function's lines: the test that counts them runs with every change to a Python file.
+  tests=$(tested tests/test_lint_py.py "$@")
 fi
 
 # The tools run without git's variables. During a commit git hands its hook GIT_INDEX_FILE, a lock file of its own for
