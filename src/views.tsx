@@ -115,10 +115,12 @@ function Delta(props: {
   readonly pct: number | null;
   readonly flag: Trend | null;
   readonly few: boolean;
+  readonly minSessions: number;
 }): React.ReactElement {
   const tone = props.few ? "few" : (props.flag ?? "none");
+  const hint = `Fewer than ${props.minSessions} sessions on one side`;
   return (
-    <span className={`vu-delta vu-${tone}`} title={props.few ? "Fewer than 5 sessions on one side" : undefined}>
+    <span className={`vu-delta vu-${tone}`} title={props.few ? hint : undefined}>
       {formatPct(props.pct)}
       {props.few && props.pct !== null ? " · few sessions" : ""}
     </span>
@@ -157,7 +159,7 @@ function Tile({ label, value, delta }: TileProps): React.ReactElement {
     <div className="vu-tile">
       <span className="vu-tile-label">{label}</span>
       <span className="vu-tile-value">{value}</span>
-      {delta ? <Delta pct={delta.pct} flag={delta.flag} few={delta.few} /> : null}
+      {delta ? <Delta {...delta} /> : null}
     </div>
   );
 }
@@ -168,11 +170,12 @@ function caption(row: VersionRow, compare: VersionRow | null, few: boolean): str
 }
 
 export function Tiles({ summary, row, compare }: TilesProps): React.ReactElement {
-  const few = compare !== null && Math.min(row.sessions, compare.sessions) < summary.min_sessions_for_trend;
+  const minSessions = summary.min_sessions_for_trend;
+  const few = compare !== null && Math.min(row.sessions, compare.sessions) < minSessions;
   const delta = (key: TileKey): TileProps["delta"] => {
     if (compare === null) return null;
     const pct = pctChange(row[key], compare[key]);
-    return { pct, flag: trend(pct, summary.flag_threshold_pct), few };
+    return { pct, flag: trend(pct, summary.flag_threshold_pct), few, minSessions };
   };
   return (
     <div className="vu-tiles-block">
@@ -226,7 +229,12 @@ export function VersionTable({ summary, selected }: VersionTableProps): React.Re
               <td>{formatCost(v.cost_per_session)}</td>
               <td>{formatTokens(v.cache_read_per_session)}</td>
               <td>
-                <Delta pct={v.change_pct.tokens_per_session} flag={v.flags.tokens_per_session} few={v.low_sample} />
+                <Delta
+                  pct={v.change_pct.tokens_per_session}
+                  flag={v.flags.tokens_per_session}
+                  few={v.low_sample}
+                  minSessions={summary.min_sessions_for_trend}
+                />
               </td>
             </tr>
           ))}

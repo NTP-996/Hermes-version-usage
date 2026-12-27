@@ -213,6 +213,14 @@ it("the table renders every version, the running one and the selected one marked
   expect(renderToStaticMarkup(<VersionTable summary={SUMMARY} selected="v0.23.9" />)).toMatchSnapshot();
 });
 
+it("the hint on few sessions names the minimum that the server gives", () => {
+  const summary = { ...SUMMARY, min_sessions_for_trend: 8 };
+  const hint = 'title="Fewer than 8 sessions on one side"';
+
+  expect(renderToStaticMarkup(<VersionTable summary={summary} selected="v0.24.0" />)).toContain(hint);
+  expect(renderToStaticMarkup(<Tiles summary={summary} row={row("v2", 3)} compare={row("v1", 4)} />)).toContain(hint);
+});
+
 /** What a component passes to its `useState` calls, in order: its own initial states. */
 function initialStates(element: Readonly<React.ReactElement>): readonly unknown[] {
   const spy = vi.spyOn(React, "useState");
