@@ -245,6 +245,28 @@ def test_the_lab_databases_are_opened_read_only(lab: Path, monkeypatch: pytest.M
     assert opened == [f"file:{lab / 'v0.23.4' / 'home' / 'state.db'}?mode=ro"]
 
 
+def test_the_lab_databases_are_closed_after_reading(
+    lab: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    save_runs(lab, "v0.23.4", {"s1": (3000, 100, 1)})
+    closed: list[bool] = []
+    connect = sqlite3.connect
+
+    class Connection(sqlite3.Connection):
+        def close(self) -> None:
+            closed.append(True)
+            super().close()
+
+    def spy(database: str, *, uri: bool, timeout: float) -> sqlite3.Connection:
+        return connect(database, uri=uri, timeout=timeout, factory=Connection)
+
+    monkeypatch.setattr(sqlite3, "connect", spy)
+
+    request(load_plugin_api(monkeypatch), "GET", "/lab")
+
+    assert closed == [True]
+
+
 def test_a_job_record_that_cannot_be_read_is_no_job(
     lab: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

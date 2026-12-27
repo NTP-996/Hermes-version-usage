@@ -16,7 +16,7 @@ import subprocess
 import sys
 import threading
 import time
-from contextlib import ExitStack
+from contextlib import ExitStack, closing
 from dataclasses import asdict
 from pathlib import Path
 from types import ModuleType
@@ -242,7 +242,7 @@ def _lab_usage(version: str, session_ids: list[str]) -> dict[str, lab.SessionTok
         f"from sessions where id in ({marks})"
     )
     try:
-        with sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=5) as con:
+        with closing(sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=5)) as con:
             rows = con.execute(query, session_ids).fetchall()
     except sqlite3.Error:
         return {}
