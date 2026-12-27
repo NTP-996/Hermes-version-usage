@@ -17,7 +17,7 @@ import sys
 import threading
 import time
 from contextlib import ExitStack, closing
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 from types import ModuleType
 from typing import TYPE_CHECKING, Protocol
@@ -218,8 +218,7 @@ def _lab_job(version: str) -> lab.JobStatus | None:
     job = lab.job_from_json(raw)
     if job is not None and lab.is_stale(job, _pid_alive):
         reason = "the test run stopped unexpectedly (process gone)"
-        return lab.JobStatus(job.version, "failed", job.started_at, job.finished_at, job.done,
-                             job.total, reason, None)  # fmt: skip
+        return replace(job, state="failed", error=reason, pid=None)
     return job
 
 
@@ -273,10 +272,9 @@ def lab_status() -> dict[str, object]:
                 "runs": len(runs),
             }
         )
-    prompts = lab.suite(_lab_root() / "fixtures")
     return {
         "versions": versions,
-        "prompts": [{"id": p.id, "text": p.text} for p in prompts],
+        "prompts": [{"id": p.id, "text": p.text} for p in lab.suite()],
         "runs_per_prompt": lab.RUNS_PER_PROMPT,
         "comparisons": [asdict(c) for c in lab.summarize_lab(all_runs, usage, LAB_VERSIONS)],
     }
@@ -305,7 +303,6 @@ def lab_run(version: str = Query(..., description="one of the lab versions")) ->
                 start_new_session=True, env=run_env.clean_env(os.environ),
             )  # fmt: skip
         _lab_children.append(child)
-        total = len(lab.suite(_lab_root() / "fixtures")) * lab.RUNS_PER_PROMPT
-        job = lab.JobStatus(version, "running", time.time(), None, 0, total, None, child.pid)
+        job = lab.started_job(version, time.time(), child.pid)
         store.write_json(out_dir / "job.json", lab.job_to_json(job))
     return {"job": lab.job_to_json(job)}

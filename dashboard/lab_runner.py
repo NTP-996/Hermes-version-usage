@@ -18,17 +18,18 @@ import subprocess
 import sys
 import tempfile
 import time
+from dataclasses import replace
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # this script runs standalone
 
 from version_usage.lab import (
     RUNS_PER_PROMPT,
-    JobStatus,
     LabRun,
     job_to_json,
     parse_session_id,
     runs_to_jsonl,
+    started_job,
     suite,
 )
 from version_usage.run_env import clean_env
@@ -83,21 +84,17 @@ def main() -> int:
     job_path, runs_path = out_dir / "job.json", out_dir / "runs.jsonl"
     launcher = args.lab / args.version / "hermes"
     fixtures = args.lab / "fixtures"
-    prompts = suite(fixtures)
-    total = len(prompts) * RUNS_PER_PROMPT
-    job = JobStatus(args.version, "running", time.time(), None, 0, total, None, os.getpid())
+    job = started_job(args.version, time.time(), os.getpid())
     write_json(job_path, job_to_json(job))
 
     if not launcher.exists():
         missing = f"{args.version} is not installed ({launcher} missing)"
-        failed = JobStatus(
-            args.version, "failed", job.started_at, time.time(), 0, total, missing, None
-        )
+        failed = replace(job, state="failed", finished_at=time.time(), error=missing, pid=None)
         write_json(job_path, job_to_json(failed))
         return 1
 
     done, errors = 0, 0
-    for prompt in prompts:
+    for prompt in suite():
         for attempt in range(1, RUNS_PER_PROMPT + 1):
             ok, session_id, error = run_prompt(launcher, prompt.text, fixtures)
             record = LabRun(args.version, prompt.id, attempt, session_id, ok, error, time.time())
@@ -105,15 +102,11 @@ def main() -> int:
                 fh.write(runs_to_jsonl([record]))
             done += 1
             errors += 0 if ok else 1
-            last_error = error if error else None
-            progress = JobStatus(
-                args.version, "running", job.started_at, None, done, total, last_error, os.getpid()
-            )
-            write_json(job_path, job_to_json(progress))
+            write_json(job_path, job_to_json(replace(job, done=done, error=error)))
 
-    summary = f"{errors} of {total} runs failed" if errors else None
-    final = JobStatus(
-        args.version, "finished", job.started_at, time.time(), done, total, summary, None
+    summary = f"{errors} of {job.total} runs failed" if errors else None
+    final = replace(
+        job, state="finished", finished_at=time.time(), done=done, error=summary, pid=None
     )
     write_json(job_path, job_to_json(final))
     return 0

@@ -11,7 +11,6 @@ import json
 import re
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import asdict, dataclass
-from pathlib import Path
 from typing import TypeGuard
 
 from .aggregate import pct_change
@@ -73,13 +72,12 @@ class JobStatus:
     pid: int | None
 
 
-def suite(fixtures: Path) -> tuple[LabPrompt, ...]:
+def suite() -> tuple[LabPrompt, ...]:
     """The fixed prompts, identical on every version: no tools, one file read, one folder search.
 
-    Files are named relative to ``fixtures``, the runner's working directory: small models garble
-    long absolute paths, which would make the comparison measure typos instead of Hermes.
+    Files are named relative to the fixtures folder, the runner's working directory: small models
+    garble long absolute paths, which would make the comparison measure typos instead of Hermes.
     """
-    del fixtures  # the runner runs every prompt inside it; the texts only use relative names
     texts = {
         "plain": "In one sentence, what is a hash map?",
         "read": (
@@ -144,6 +142,20 @@ def summarize_lab(
     return comparisons
 
 
+def started_job(version: str, started_at: float, pid: int) -> JobStatus:
+    """The record of a test run that has just started: every run of the suite is still to do."""
+    return JobStatus(
+        version=version,
+        state="running",
+        started_at=started_at,
+        finished_at=None,
+        done=0,
+        total=len(PROMPT_IDS) * RUNS_PER_PROMPT,
+        error=None,
+        pid=pid,
+    )
+
+
 def job_to_json(job: JobStatus) -> dict[str, object]:
     return asdict(job)
 
@@ -164,14 +176,14 @@ def job_from_json(raw: object) -> JobStatus | None:
     ):
         return None
     return JobStatus(
-        version,
-        str(state),
-        float(started),
-        _float_or_none(finished),
-        int(done),
-        int(total),
-        error,
-        pid,
+        version=version,
+        state=str(state),
+        started_at=float(started),
+        finished_at=_float_or_none(finished),
+        done=int(done),
+        total=int(total),
+        error=error,
+        pid=pid,
     )
 
 

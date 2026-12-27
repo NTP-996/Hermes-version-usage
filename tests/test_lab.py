@@ -1,7 +1,5 @@
 """Version lab: the test suite, run records, job status and the per-version comparison."""
 
-from pathlib import Path
-
 import pytest
 
 from version_usage.lab import (
@@ -32,7 +30,7 @@ def run(
 def test_the_suite_names_fixture_files_relative_to_the_run_folder() -> None:
     # Small models garble long absolute paths (".hermos-lab"), so the prompts name files relative to
     # the fixtures folder the runner uses as its working directory.
-    prompts = suite(Path("/home/someone/.hermes-lab/fixtures"))
+    prompts = suite()
 
     assert [p.id for p in prompts] == ["plain", "read", "search"]
     assert "release-notes.md" in prompts[1].text
