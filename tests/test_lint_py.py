@@ -1,7 +1,7 @@
 """`pnpm run lint:py` holds the Python to the size limits that ESLint holds the TypeScript to.
 
-ruff checks a function's complexity and arguments, and refuses code left in a comment, a debug
-print and an unused argument. The tests plant one breach per rule in a throwaway folder
+ruff checks a function's complexity, nesting and arguments, and refuses code left in a comment, a
+debug print and an unused argument. The tests plant one breach per rule in a throwaway folder
 that holds this repository's pyproject.toml, and run ruff there once. ruff has no rule for a
 function's length in lines, so the last test counts them itself.
 """
@@ -28,12 +28,18 @@ def branches(count: int) -> str:
     return f"def planted(n: int) -> int:\n{lines}    return -1\n"
 
 
+def nested(depth: int) -> str:
+    lines = "".join(f"{'    ' * (i + 1)}for _ in range(n):\n" for i in range(depth))
+    return f"def planted(n: int) -> None:\n{lines}{'    ' * (depth + 1)}n += 1\n"
+
+
 FOUR_ARGUMENTS = "def planted(a: int, b: int, c: int, d: int) -> int:\n    return a + b + c + d\n"
 UNUSED_ARGUMENT = "def planted(used: int, unused: int) -> int:\n    return used\n"
 
 # One file per breach: (its code, the rule it must break).
 PLANTED: dict[str, tuple[str, str]] = {
     "dashboard/complex.py": (branches(10), "C901"),
+    "dashboard/nested.py": (nested(4), "PLR1702"),
     "dashboard/arguments.py": (FOUR_ARGUMENTS, "PLR0917"),
     "dashboard/unused.py": (UNUSED_ARGUMENT, "ARG001"),
     "dashboard/commented_out.py": ("# total = add(1, 2)\n", "ERA001"),
@@ -45,6 +51,7 @@ PLANTED: dict[str, tuple[str, str]] = {
 }
 CLEAN: dict[str, str] = {
     "dashboard/at_the_complexity_limit.py": branches(9),
+    "dashboard/at_the_nesting_limit.py": nested(3),
     "dashboard/named_arguments.py": FOUR_ARGUMENTS.replace("(a: int, ", "(a: int, *, "),
     # A test's arguments are its fixtures and the columns of its table.
     "tests/test_fixtures.py": FOUR_ARGUMENTS.replace("return a + b + c + d", "return a"),

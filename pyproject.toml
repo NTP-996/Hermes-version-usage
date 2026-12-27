@@ -41,14 +41,18 @@ select = [
     "C90",              # complexity
     "ERA",              # code left in a comment
     "PLR0917",          # arguments that a call can pass without their names
+    "PLR1702",          # nesting: a preview rule, the only one that is on
     "T10", "T20",       # a debugger, a debug print
 ]
+preview = true
+explicit-preview-rules = true
 
 [tool.ruff.lint.mccabe]
 max-complexity = 10
 
 [tool.ruff.lint.pylint]
 max-positional-args = 3
+max-nested-blocks = 3
 
 # The exceptions, but for one noqa in hvm/resources/hvm-main.py. hvm's Python is the reference of its
 # Rust port, so its code stays as it is.
