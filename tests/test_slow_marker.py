@@ -2,7 +2,8 @@
 a test is. The commit hook leaves the tests marked slow to the push gate, which runs every test.
 Collecting the tests starts no program, as the commit hook collects every file it runs.
 
-`tests/conftest.py` checks this while the tests run. These tests run pytest on a throwaway project
+`tests/conftest.py` checks this while the tests run, and before the first one it drops git's
+variables, but not the user's settings among them. These tests run pytest on a throwaway project
 that holds a copy of it.
 """
 
@@ -375,6 +376,34 @@ def test_a_test_whose_items_did_not_all_run_to_their_end_is_not_judged(tmp_path:
     assert result.returncode == 0, result.stdout + result.stderr
     assert "1 passed, 1 skipped" in result.stdout
     assert "is marked slow" not in result.stdout
+
+
+@pytest.mark.slow
+def test_the_tests_see_only_the_git_variables_of_the_user(tmp_path: Path) -> None:
+    kept = {
+        "GIT_CONFIG_COUNT": "1",
+        "GIT_CONFIG_GLOBAL": os.devnull,
+        "GIT_CONFIG_KEY_0": "core.pager",
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_CONFIG_SYSTEM": os.devnull,
+        "GIT_CONFIG_VALUE_0": "cat",
+        "GIT_EXEC_PATH": "/nowhere",
+    }
+    given = kept | {
+        "GIT_AUTHOR_DATE": "@0 +0000",
+        "GIT_CONFIG_PARAMETERS": "'core.hookspath'='/nowhere'",
+        "GIT_DIR": "/nowhere/.git",
+        "GIT_INDEX_FILE": "/nowhere/.git/index",
+        "GIT_WORK_TREE": "/nowhere",
+    }
+    test = source(
+        "def test_names() -> None:",
+        f"    assert [name for name in {sorted(given)} if name in os.environ] == {sorted(kept)}",
+    )
+
+    result = run_pytest(project(tmp_path, {"tests/test_names.py": test}), variables=given)
+
+    assert result.returncode == 0, result.stdout + result.stderr
 
 
 def test_the_slow_marker_is_registered() -> None:

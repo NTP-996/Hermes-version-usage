@@ -19,16 +19,24 @@ no test, and so does what a teardown starts. Two kinds of start go unheard: one 
 by a hook or by a thread that a test left running, and a worker that a running forkserver forks,
 which Python audits in the forkserver. A thread that outlives its test is blamed on the test that
 runs when it starts a program.
+
+Before the first test it drops git's variables, but not the user's settings among them.
 """
 
 from __future__ import annotations
 
+import os
+import re
 import sys
 from collections.abc import Generator, Sequence
 from dataclasses import dataclass, field
 
 import pytest
 
+# Git's variables that a test may see: the user's configuration, and where git's programs are.
+GIT_OF_THE_USER = re.compile(
+    r"GIT_(CONFIG_(GLOBAL|SYSTEM|NOSYSTEM|COUNT|KEY_\d+|VALUE_\d+)|EXEC_PATH)"
+)
 MARKER = "slow"
 # The audit events that start a program, and which of their arguments names it: the arguments of
 # subprocess or of multiprocessing's spawn and forkserver, a command line, or a path. A fork names
@@ -75,6 +83,7 @@ WATCH = pytest.StashKey[Watch]()
 
 
 def pytest_configure(config: pytest.Config) -> None:
+    forget_the_repository_of_the_caller()
     whole = config.args_source is pytest.Config.ArgsSource.TESTPATHS
     watch = Watch(whole=whole and not config.getoption("lf", False))
     config.stash[WATCH] = watch
@@ -94,6 +103,15 @@ def pytest_configure(config: pytest.Config) -> None:
 
     sys.addaudithook(audit)
     config.pluginmanager.register(RunHooks(), "slow-marker")
+
+
+def forget_the_repository_of_the_caller() -> None:
+    """In a linked worktree, a git alias and `git rebase -x` name the user's repository in GIT_DIR:
+    a test that runs git in a repository of its own would act on that one. The hooks' scripts drop
+    the same variables."""
+    for name in list(os.environ):
+        if name.startswith("GIT_") and not GIT_OF_THE_USER.fullmatch(name):
+            del os.environ[name]
 
 
 @pytest.hookimpl(wrapper=True)
