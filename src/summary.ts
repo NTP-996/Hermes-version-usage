@@ -1,7 +1,7 @@
 /** The /summary API response: types, runtime validation and default picker selection. */
 
 import type { Trend } from "./format";
-import { andThen, bool, each, fault, list, num, numOrNull, obj, ok, record, str } from "./validate";
+import { andThen, bool, each, fault, items, list, num, numOrNull, obj, ok, record, str } from "./validate";
 import type { Obj, Result } from "./validate";
 
 export type Metric = "tokens_per_session" | "tokens_per_call" | "cost_per_session";
@@ -122,13 +122,11 @@ export function parseSummary(raw: unknown): Result<Summary> {
   return record({
     compared_metrics: ok(metrics.value.filter((m): m is Metric => METRICS.includes(m as Metric))),
     current_version: str(o, "current_version", "response"),
-    versions: andThen(list(o, "versions", "response"), (rows) => each(rows, (r, i) => parseRow(r, `versions[${i}]`))),
+    versions: items(o, "versions", parseRow),
     models: andThen(list(o, "models", "response"), (models) =>
       ok(models.filter((m): m is string => typeof m === "string")),
     ),
-    timeline: andThen(list(o, "timeline", "response"), (entries) =>
-      each(entries, (entry, i) => parseEntry(entry, `timeline[${i}]`)),
-    ),
+    timeline: items(o, "timeline", parseEntry),
     flag_threshold_pct: num(o, "flag_threshold_pct", "response"),
     min_sessions_for_trend: num(o, "min_sessions_for_trend", "response"),
     earlier_install_label: str(o, "earlier_install_label", "response"),

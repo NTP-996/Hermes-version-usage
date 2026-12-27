@@ -75,3 +75,12 @@ export function list(o: Obj, key: string, path: string): Result<readonly unknown
   const value = o[key];
   return Array.isArray(value) ? ok(value) : fault(`${path}.${key}`, "a list");
 }
+
+/** The items of one of the response's lists, each parsed under its own path, such as `versions[0]`. */
+export function items<T>(
+  response: Obj,
+  key: string,
+  parse: (raw: unknown, path: string) => Result<T>,
+): Result<readonly T[]> {
+  return andThen(list(response, key, "response"), (rows) => each(rows, (row, i) => parse(row, `${key}[${i}]`)));
+}

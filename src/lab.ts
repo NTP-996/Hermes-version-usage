@@ -1,6 +1,6 @@
 /** The /lab API response: types, runtime validation, and which version is busy. */
 
-import { andThen, bool, each, fault, list, num, numOrNull, obj, ok, record, str, strOrNull } from "./validate";
+import { andThen, bool, each, fault, items, num, numOrNull, obj, ok, record, str, strOrNull } from "./validate";
 import type { Result } from "./validate";
 
 export type JobState = "running" | "finished" | "failed";
@@ -113,14 +113,10 @@ function parsePrompt(raw: unknown, path: string): Result<LabState["prompts"][num
 export function parseLab(raw: unknown): Result<LabState> {
   return andThen(obj(raw, "response"), (o) =>
     record({
-      versions: andThen(list(o, "versions", "response"), (rows) =>
-        each(rows, (r, i) => parseVersion(r, `versions[${i}]`)),
-      ),
-      prompts: andThen(list(o, "prompts", "response"), (rows) => each(rows, (r, i) => parsePrompt(r, `prompts[${i}]`))),
+      versions: items(o, "versions", parseVersion),
+      prompts: items(o, "prompts", parsePrompt),
       runs_per_prompt: num(o, "runs_per_prompt", "response"),
-      comparisons: andThen(list(o, "comparisons", "response"), (rows) =>
-        each(rows, (r, i) => parseComparison(r, `comparisons[${i}]`)),
-      ),
+      comparisons: items(o, "comparisons", parseComparison),
     }),
   );
 }
