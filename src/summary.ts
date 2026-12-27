@@ -4,9 +4,10 @@ import type { Trend } from "./format";
 import { andThen, bool, each, fault, items, list, num, numOrNull, obj, ok, record, str } from "./validate";
 import type { Obj, Result } from "./validate";
 
-export type Metric = "tokens_per_session" | "tokens_per_call" | "cost_per_session";
+/** The figures that a version is compared by. */
+const METRICS = ["tokens_per_session", "tokens_per_call", "cost_per_session"] as const;
 
-const METRICS: readonly Metric[] = ["tokens_per_session", "tokens_per_call", "cost_per_session"];
+export type Metric = (typeof METRICS)[number];
 
 export interface VersionRow {
   readonly version: string;

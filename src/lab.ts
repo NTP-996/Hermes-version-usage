@@ -3,7 +3,10 @@
 import { andThen, bool, each, fault, items, num, numOrNull, obj, ok, record, str, strOrNull } from "./validate";
 import type { Result } from "./validate";
 
-export type JobState = "running" | "finished" | "failed";
+/** The states a job can be in. */
+const JOB_STATES = ["running", "finished", "failed"] as const;
+
+export type JobState = (typeof JOB_STATES)[number];
 
 export interface LabJob {
   readonly version: string;
@@ -43,7 +46,9 @@ export interface LabState {
   readonly comparisons: readonly LabComparison[];
 }
 
-const JOB_STATES: readonly string[] = ["running", "finished", "failed"];
+function isJobState(value: string): value is JobState {
+  return JOB_STATES.some((state) => state === value);
+}
 
 /** A job's state first, then its other fields, as the panel has always checked them. */
 function parseJob(raw: unknown, path: string): Result<LabJob | null> {
@@ -53,10 +58,10 @@ function parseJob(raw: unknown, path: string): Result<LabJob | null> {
   const o = job.value;
   const state = str(o, "state", path);
   if (!state.ok) return state;
-  if (!JOB_STATES.includes(state.value)) return fault(`${path}.state`, "a known job state");
+  if (!isJobState(state.value)) return fault(`${path}.state`, "a known job state");
   return record({
     version: str(o, "version", path),
-    state: ok(state.value as JobState),
+    state: ok(state.value),
     started_at: num(o, "started_at", path),
     finished_at: numOrNull(o, "finished_at", path),
     done: num(o, "done", path),
