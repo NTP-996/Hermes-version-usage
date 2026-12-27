@@ -1,7 +1,7 @@
 """Story 01.4.2: `pnpm run lint` checks the TypeScript with ESLint, and refuses a focused test.
 
 `lint` runs `lint:py` (ruff), then `lint:ts`: ESLint with typescript-eslint's strict type-aware
-rules, the functional rules and the size limits of docs/coding-standards.md, over src/, scripts/ and
+rules, the functional rules and the size limits of this project, over src/, scripts/ and
 the ESLint configuration. No breach is excepted: 01.4.3 emptied and removed the list that 01.4.2
 left. The tests copy what ESLint reads into a throwaway folder that links this repository's
 node_modules, plant breaches there, and run `lint:ts` as package.json writes it, once per fixture.

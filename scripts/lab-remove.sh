@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Remove the version lab: the code worktrees (and their git bookkeeping in the live checkout) and
-# ~/.hermes-lab with every lab home, environment and test database. The live Hermes is not touched.
+# ~/.hermes-lab with every lab home, environment and test database. The live Hermes' files are not touched; in its
+# checkout's git, the worktree records go and the fetched tags stay.
 # Test results shown in the dashboard stay in ~/.hermes/plugin-data/version-usage/lab until deleted.
 # Usage: scripts/lab-remove.sh [--dry-run]
 set -euo pipefail

@@ -10,7 +10,7 @@ Hermes versions you pick, lets you rate the answers without knowing which is whi
 cost in time, tokens and money.
 
 > **Status.** The comparison described here ("Compare") is designed, not built: every section about it describes
-> the design. Its build resumes after the project's workspace is rebuilt (the order is in [TODO.md](TODO.md)). The
+> the design. Its build resumes after the project's workspace is rebuilt. The
 > token panel and the Version lab work today. See [Status](#status) for what you get if you install now.
 
 ## How it works
@@ -68,7 +68,7 @@ Compare will be built to these rules:
   trial run sends your prompt and the usual context (persona, memory, list of skills) to the provider of the
   model being tried, as normal Hermes use does.
 
-Design: [`docs/design/2026-12-04-compare-design.md`](docs/design/2026-12-04-compare-design.md).
+Design: [the Compare design](https://github.com/NTP-996/Hermes-version-usage/blob/2d938dd/docs/design/2026-12-04-compare-design.md), as it stood on 2026-12-12.
 
 ## Status
 
@@ -76,7 +76,7 @@ Design: [`docs/design/2026-12-04-compare-design.md`](docs/design/2026-12-04-comp
 |---|---|
 | Tokens by Hermes version (panel on the Analytics page) | Works today |
 | Version lab (fixed test prompts on side-by-side installs) | Works today; Compare will replace it |
-| Compare: prompt, trial runs, blind rating, reveal | Designed; paused until the workspace is rebuilt (order: [TODO.md](TODO.md)) |
+| Compare: prompt, trial runs, blind rating, reveal | Designed; paused until the workspace is rebuilt |
 | Views across prompts: charts, filters, data table | Planned |
 | hvm, a version manager for Hermes (release R1) | Built in Python on branch `hvm-r1`, not accepted; paused, and last in the order: after Compare, Cost & speed and the plugin's public release |
 
@@ -121,9 +121,11 @@ Hermes does not support downgrading a live install).
 - Test prompts: a plain question (each version's fixed overhead: system prompt + tool list), reading a file,
   searching a folder; two runs each on the local model `local/qwen2.5-3b-64k`, served by Ollama at
   `127.0.0.1:11434` (how long a version takes depends on the machine). The model name is fixed in
-  `dashboard/lab_runner.py` and `lab/config.yaml`; how it was built: `docs/pm/checklists.md`, "New machine",
-  step 6. The prompts name files relative to the fixtures folder the runs start in, because a 3B model garbles
-  long absolute paths and the comparison would then measure its typos.
+  `dashboard/lab_runner.py` and `lab/config.yaml`. It was built with Ollama from the public `qwen2.5:3b`
+  with `num_ctx 65536`, because Hermes would not take a context window under 64k (not checked in Hermes'
+  source); Ollama still ran it at the 32k it was trained for. The prompts name files relative to the
+  fixtures folder the runs start in, because a 3B model garbles long absolute paths and the comparison would
+  then measure its typos.
   Results: `~/.hermes/plugin-data/version-usage/lab/<version>/runs.jsonl`.
 - Compare only runs of the same prompts: after changing them, move every version's `runs.jsonl` aside and run
   each version again.
@@ -163,20 +165,21 @@ Then open `http://127.0.0.1:9119/analytics`. The plugin lives outside the Hermes
 
 ## Develop
 
-Requirements: Node 22.18 or later + pnpm (pinned via Volta), Python 3.12+ with [uv](https://docs.astral.sh/uv/).
+Requirements: Node 22.18 or later + pnpm (pinned via Volta), Python 3.14 with [uv](https://docs.astral.sh/uv/) (the code
+supports 3.12 or later, but two tests fail with 3.12.8).
 
 ```bash
 export VOLTA_FEATURE_PNPM=1                       # with Volta: only then is pnpm the pinned version
-pnpm install --frozen-lockfile && uv sync --frozen
+pnpm install --frozen-lockfile && uv sync --frozen --python 3.14
 pnpm run gate:push                               # every check; it names the first that fails
 pnpm run verify                                  # the same, then each check's result once more at the end
-pnpm run verify:story 01.2.3                     # a story against its criteria: STORY VERIFIED, or what is missing
 ```
 
 The checks also run one by one: `pnpm run no-js` (no JavaScript file is tracked), `lint` (ruff, then ESLint),
 `format:check` (ruff format, then Prettier), `typecheck` (mypy, then tsc strict), `test` (pytest, then vitest; some
-shell tests skip without dash, zsh, busybox, fish, elvish or pwsh), `test:coverage` (vitest's coverage of `src/`:
-under 80 % fails) and `build` (esbuild; a warning fails it).
+tests skip without dash, zsh with its `zsh/zpty` module, busybox, strace, fish, elvish or pwsh, and the last three must
+be in `/usr/bin` or `/bin`), `test:coverage` (vitest's coverage of `src/`: under 80 % fails) and `build` (esbuild; a
+warning fails it).
 
 Layout: `src/` is the panel and the Version lab card (TypeScript + React from the dashboard's plugin SDK,
 bundled by `scripts/build.ts` into `dashboard/dist/`); `dashboard/plugin_api.py` holds the FastAPI routes
@@ -184,25 +187,19 @@ under `/api/plugins/version-usage/`: `GET summary?model=&source=`, `GET lab`, an
 which starts `dashboard/lab_runner.py` in the background (one test run at a time); `dashboard/version_usage/`
 holds the pure, unit-tested logic (timeline, aggregation, git reading, the persisted record, the lab's test
 prompts and comparison). `lab/` holds the lab's settings and fixtures; `plugin/` the `plugin.yaml` and an empty
-`register(ctx)` that the gateway loads; `hvm/` the version manager and `tests/hvm_tests/` its tests; `spikes/` throwaway code kept as evidence. A new or changed API route needs a dashboard restart; a front-end change needs only
-the Plugins page's rescan.
+`register(ctx)` that the gateway loads; `hvm/` the version manager and `tests/hvm_tests/` its tests. A new or changed
+API route needs a dashboard restart; a front-end change needs only the Plugins page's rescan.
 
 Changes are written test-first; the checks above must pass, and commit messages follow
 [Conventional Commits](https://www.conventionalcommits.org/) with a story id as the scope, for example
 `feat(01.4.2): …`, or `pm` for bookkeeping (documents only). `pnpm install` installs the git hooks that check this
 (story 01.3.1) and keep personal details out of what a commit adds (story 01.3.2).
 
-## Project documents
+## Stories and decisions
 
-The work is broken down epic → feature → user story and done one story at a time, in the order of `TODO.md`; no
-code is written before its story is Ready.
+This repository holds only code. The backlog, the decisions and the designs are in the owner's notes. Comments in the
+code name them by their ids: a story (01.3.4), a decision (D-041) or a call made for the owner (R-089). Their last
+public versions are in the git history: the [backlog](https://github.com/NTP-996/Hermes-version-usage/blob/2d938dd/docs/pm/backlog/README.md), the
+[decision log](https://github.com/NTP-996/Hermes-version-usage/blob/2d938dd/docs/pm/change-log.md) and the [designs](https://github.com/NTP-996/Hermes-version-usage/tree/2d938dd/docs/design).
 
-| Document | What it holds |
-|---|---|
-| [`CLAUDE.md`](CLAUDE.md) | Standing orders for Claude Code sessions: the gate, the commands, what is never done |
-| [`TODO.md`](TODO.md) | The order of work and what waits for the owner |
-| [`docs/pm/`](docs/pm/) | The backlog, how the work is run, the Definition of Ready and Done, the decision log, checklists |
-| [`docs/adr/`](docs/adr/), [`docs/coding-standards.md`](docs/coding-standards.md) | The workspace standards and the coding rules |
-| [`docs/design/`](docs/design/), [`docs/superpowers/plans/`](docs/superpowers/plans/) | Designs, and the implementation plans built from them |
-| [`docs/handoff/2026-12-05/`](docs/handoff/2026-12-05/) | The state of the work when the project moved to another machine |
-| [`spikes/`](spikes/) | Throwaway code kept as evidence for the designs |
+[`CLAUDE.md`](CLAUDE.md) holds the rules for Claude Code sessions in this repository.

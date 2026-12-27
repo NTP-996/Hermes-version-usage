@@ -1,3 +1,0 @@
-#!/bin/sh
-/usr/bin/sleep 0.01
-exec /usr/bin/dash "$@"

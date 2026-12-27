@@ -6,7 +6,9 @@
 # (01.7.1, R-064):
 #   sh scripts/privacy-check.sh
 #   sh scripts/privacy-check.sh --commit <commit>
-# R-060 in docs/pm/change-log.md says what it refuses, what it lets through and what it does not cover.
+# The rule below says what it refuses and what it lets through. It does not cover file names, the author's name,
+# binary content, keys in other formats, other spellings of a path, and user or machine names outside a home path
+# (R-060).
 set -u
 LC_ALL=C # bytes, not characters: a line that is not UTF-8 is still read
 export LC_ALL

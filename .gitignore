@@ -15,5 +15,3 @@ htmlcov/
 !.env.example
 .claude/settings.local.json
 /.local/
-# unpacked spike evidence (spikes/*/records.tar.xz); keep only the archive in git
-spikes/*/records/

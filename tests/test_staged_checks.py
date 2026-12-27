@@ -381,8 +381,8 @@ def test_a_staged_test_file_without_a_test_yet_passes(repo: Path) -> None:
 
 
 @pytest.mark.slow
-def test_python_under_spikes_is_left_out_as_in_the_gate(repo: Path) -> None:
-    stage(repo, "spikes/scratch.py", "import os\n")
+def test_python_that_ruff_excludes_is_left_out_as_in_the_gate(repo: Path) -> None:
+    stage(repo, "dist/scratch.py", "import os\n")  # ruff excludes dist/ by default
 
     result = check(repo)
 

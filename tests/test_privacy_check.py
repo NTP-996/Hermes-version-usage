@@ -1,7 +1,7 @@
 """Tests for the privacy check that Husky's pre-commit hook runs (story 01.3.2).
 
 Every value the check must refuse is built at run time, and every invisible character comes from
-chr() (LL-08), so that this file passes the check itself.
+chr(), so that this file passes the check itself.
 """
 
 from __future__ import annotations
@@ -342,7 +342,7 @@ def test_git_diff_opts_in_the_environment_change_no_line_number(repo: Path) -> N
     ids=["hex and an address", "dotted"],
 )
 def test_a_long_line_is_read_in_linear_time(repo: Path, line: str) -> None:
-    # A bound, not a measured time (LL-05): the quadratic reading took minutes here.
+    # A bound, not a measured time: the quadratic reading took minutes here.
     stage(repo, "blob.md", line + "\n")
 
     result = check(repo, timeout=60)

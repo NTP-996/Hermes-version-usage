@@ -4,7 +4,8 @@
 #   home    ~/.hermes-lab/<v>/home: its own state.db and Python environment, minimal config, no secrets,
 #           no messaging platforms
 #   launch  ~/.hermes-lab/<v>/hermes: exports HERMES_HOME and runs that version's code
-# Never runs Hermes' installer (it rewrites ~/.local/bin/hermes) and never writes ~/.hermes data.
+# Never runs Hermes' installer (it rewrites ~/.local/bin/hermes) and never writes ~/.hermes data. It does write into the
+# live checkout's git: it fetches each version's tag and registers the worktrees there.
 # Usage: scripts/lab-install.sh [version ...]   (default: v0.23.4 v0.23.5 v0.23.6)
 set -euo pipefail
 cd "$(dirname "$0")/.."
