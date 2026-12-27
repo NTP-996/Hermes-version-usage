@@ -1,0 +1,348 @@
+"""GET /summary over HTTP, with a stand-in for Hermes: the panel's figures, and what is saved."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+import time
+from collections.abc import Generator
+from contextlib import contextmanager
+from dataclasses import dataclass, field
+from pathlib import Path
+from types import ModuleType, SimpleNamespace
+
+import pytest
+from plugin_http import load_plugin_api, request
+
+NOW = 1797000000.0
+REFLOG = (
+    "aaa1111111\tHEAD@{1796200000}\tpull: Fast-forward\n"
+    "ccc3333333\tHEAD@{1795800400}\tclone: from https://example.invalid/hermes-agent.git\n"
+)
+NAMES = {"aaa1111111": "v0.24.0", "ccc3333333": "v0.23.4", "ddd4444444": "v0.25.0"}
+
+
+@dataclass(frozen=True)
+class Row:
+    """The fields of a Hermes session record that the plugin reads; many of them can be empty."""
+
+    started_at: float | None
+    model: str | None = "m"
+    source: str | None = "tui"
+    parent_session_id: str | None = None
+    input_tokens: int | None = None
+    output_tokens: int | None = None
+    cache_read_tokens: int | None = None
+    reasoning_tokens: int | None = None
+    api_call_count: int | None = None
+    estimated_cost_usd: float | None = None
+    actual_cost_usd: float | None = None
+
+
+@dataclass
+class Hermes:
+    """What the plugin asks Hermes and git for, and what they answer."""
+
+    root: Path
+    data: Path
+    commit: str | None = "aaa1111111"
+    git_works: bool = True
+    rows: list[Row] = field(default_factory=list)
+    git_asked: list[str] = field(default_factory=list)
+    queries: list[dict[str, object]] = field(default_factory=list)
+    reader_calls: list[str] = field(default_factory=list)
+
+    @contextmanager
+    def reader(self, profile_dir: Path) -> Generator[SimpleNamespace]:
+        def list_sessions(query: SimpleNamespace, window: SimpleNamespace) -> list[SimpleNamespace]:
+            self.reader_calls.append("list")
+            self.queries.append({"profile": profile_dir, **vars(query), **vars(window)})
+            return [SimpleNamespace(session=row) for row in self.rows]
+
+        try:
+            yield SimpleNamespace(
+                ready=lambda: self.reader_calls.append("ready"),
+                sessions=SimpleNamespace(list_sessions=list_sessions),
+            )
+        finally:
+            self.reader_calls.append("close")
+
+    def git(self, cmd: list[str], **_: object) -> subprocess.CompletedProcess[str]:
+        assert cmd[:3] == ["git", "-C", str(self.root)]
+        self.git_asked.append(" ".join(cmd[3:4] + cmd[-1:]))
+        answers = {"reflog": REFLOG, "rev-parse": "aaa1111111\n", "describe": NAMES.get(cmd[-1])}
+        answer = answers[cmd[3]] if self.git_works else None
+        return subprocess.CompletedProcess(cmd, 0 if answer else 128, stdout=answer or "")
+
+
+def stand_in(monkeypatch: pytest.MonkeyPatch, name: str, **members: object) -> None:
+    module = ModuleType(name)
+    vars(module).update(members)
+    monkeypatch.setitem(sys.modules, name, module)
+
+
+@pytest.fixture
+def hermes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Hermes:
+    fake = Hermes(root=tmp_path / "hermes-agent", data=tmp_path / "plugin-data")
+    version = SimpleNamespace(derived_version="0.24.0", base_version="0.24")
+    stand_in(monkeypatch, "hermes_cli", __file__=str(fake.root / "hermes_cli" / "__init__.py"))
+    stand_in(
+        monkeypatch,
+        "hermes_cli.version_info",
+        get_version_info=lambda: SimpleNamespace(commit=fake.commit, **vars(version)),
+    )
+    stand_in(monkeypatch, "plugins")
+    stand_in(monkeypatch, "plugins.plugin_storage", plugin_data_dir=lambda name: fake.data / name)
+    stand_in(monkeypatch, "persistence")
+    stand_in(monkeypatch, "persistence.conversation")
+    stand_in(
+        monkeypatch,
+        "persistence.conversation.sessions",
+        SessionQuery=SimpleNamespace,
+        SessionWindow=SimpleNamespace,
+    )
+    stand_in(
+        monkeypatch,
+        "persistence_assembly",
+        open_persistence_reader=fake.reader,
+        profile_scope=lambda: SimpleNamespace(profile_dir=tmp_path / "profile"),
+    )
+    monkeypatch.setattr(subprocess, "run", fake.git)
+    monkeypatch.setattr(time, "time", lambda: NOW)
+    return fake
+
+
+SESSIONS = [
+    Row(1795800000.0, input_tokens=70, output_tokens=30, api_call_count=1),
+    Row(
+        1795900000.0,
+        input_tokens=900,
+        output_tokens=100,
+        cache_read_tokens=400,
+        reasoning_tokens=50,
+        api_call_count=4,
+        estimated_cost_usd=0.5,
+        actual_cost_usd=0.25,
+    ),
+    Row(1796300000.0, model="big", input_tokens=1500, output_tokens=500, api_call_count=4),
+    Row(1796400000.0, source="cron", input_tokens=1000, output_tokens=0, api_call_count=2),
+    Row(1796500000.0, model=None, source=None, parent_session_id="s4"),
+]
+TIMELINE = [
+    {"label": "v0.23.4", "commit": "ccc3333333", "since": 1795800400.0},
+    {"label": "v0.24.0", "commit": "aaa1111111", "since": 1796200000.0},
+]
+
+
+def test_the_summary_holds_the_figures_of_each_version_newest_first(
+    hermes: Hermes, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    hermes.rows = SESSIONS
+
+    status, body = request(load_plugin_api(monkeypatch), "GET", "/summary")
+
+    assert status == 200
+    assert body == {
+        "current_version": "v0.24.0",
+        "versions": [
+            {
+                "version": "v0.24.0",
+                "since": 1796200000.0,
+                "sessions": 3,
+                "api_calls": 6,
+                "input_tokens": 2500,
+                "output_tokens": 500,
+                "cache_read_tokens": 0,
+                "reasoning_tokens": 0,
+                "estimated_cost_usd": 0.0,
+                "actual_cost_usd": 0.0,
+                "tokens_per_session": 1000.0,
+                "tokens_per_call": 500.0,
+                "cost_per_session": 0.0,
+                "cache_read_per_session": 0.0,
+                "change_pct": {
+                    "tokens_per_session": 0.0,
+                    "tokens_per_call": 100.0,
+                    "cost_per_session": -100.0,
+                },
+                "flags": {
+                    "tokens_per_session": "flat",
+                    "tokens_per_call": "up",
+                    "cost_per_session": "down",
+                },
+                "low_sample": True,
+            },
+            {
+                "version": "v0.23.4",
+                "since": 1795800400.0,
+                "sessions": 1,
+                "api_calls": 4,
+                "input_tokens": 900,
+                "output_tokens": 100,
+                "cache_read_tokens": 400,
+                "reasoning_tokens": 50,
+                "estimated_cost_usd": 0.5,
+                "actual_cost_usd": 0.25,
+                "tokens_per_session": 1000.0,
+                "tokens_per_call": 250.0,
+                "cost_per_session": 0.5,
+                "cache_read_per_session": 400.0,
+                "change_pct": {
+                    "tokens_per_session": 900.0,
+                    "tokens_per_call": 150.0,
+                    "cost_per_session": None,
+                },
+                "flags": {
+                    "tokens_per_session": "up",
+                    "tokens_per_call": "up",
+                    "cost_per_session": None,
+                },
+                "low_sample": True,
+            },
+            {
+                "version": "earlier install",
+                "since": None,
+                "sessions": 1,
+                "api_calls": 1,
+                "input_tokens": 70,
+                "output_tokens": 30,
+                "cache_read_tokens": 0,
+                "reasoning_tokens": 0,
+                "estimated_cost_usd": 0.0,
+                "actual_cost_usd": 0.0,
+                "tokens_per_session": 100.0,
+                "tokens_per_call": 100.0,
+                "cost_per_session": 0.0,
+                "cache_read_per_session": 0.0,
+                "change_pct": {
+                    "tokens_per_session": None,
+                    "tokens_per_call": None,
+                    "cost_per_session": None,
+                },
+                "flags": {
+                    "tokens_per_session": None,
+                    "tokens_per_call": None,
+                    "cost_per_session": None,
+                },
+                "low_sample": False,
+            },
+        ],
+        "models": ["m", "big"],
+        "timeline": TIMELINE,
+        "compared_metrics": ["tokens_per_session", "tokens_per_call", "cost_per_session"],
+        "flag_threshold_pct": 10.0,
+        "min_sessions_for_trend": 5,
+        "earlier_install_label": "earlier install",
+    }
+    assert hermes.queries == [
+        {
+            "profile": tmp_path / "profile",
+            "include_children": True,
+            "project_compression_tips": False,
+            "limit": sys.maxsize,
+        }
+    ]
+    assert hermes.reader_calls == ["ready", "list", "close"]
+
+
+@pytest.mark.parametrize(
+    ("query", "sessions"),
+    [
+        ("", [3, 1, 1]),
+        ("?source=interactive", [1, 1, 1]),
+        ("?source=automated", [2]),
+        ("?model=big", [1]),
+        ("?model=m&source=all", [1, 1, 1]),
+    ],
+)
+def test_the_summary_counts_only_the_sessions_asked_for(
+    hermes: Hermes, monkeypatch: pytest.MonkeyPatch, query: str, sessions: list[int]
+) -> None:
+    hermes.rows = SESSIONS
+
+    status, body = request(load_plugin_api(monkeypatch), "GET", f"/summary{query}")
+
+    assert status == 200
+    assert isinstance(body, dict)
+    assert [row["sessions"] for row in body["versions"]] == sessions
+    assert body["models"] == ["m", "big"]
+
+
+def test_an_unknown_source_is_refused_before_hermes_is_asked(
+    hermes: Hermes, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    answer = request(load_plugin_api(monkeypatch), "GET", "/summary?source=robots")
+
+    detail = "source must be one of ['all', 'automated', 'interactive']"
+    assert answer == (400, {"detail": detail})
+    assert (hermes.git_asked, hermes.queries) == ([], [])
+
+
+def test_the_timeline_is_saved_when_it_changed_and_only_then(
+    hermes: Hermes, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    saved = hermes.data / "version-usage" / "timeline.json"
+    plugin_api = load_plugin_api(monkeypatch)
+
+    request(plugin_api, "GET", "/summary")
+    first = saved.stat().st_ino
+    request(plugin_api, "GET", "/summary")
+
+    assert json.loads(saved.read_text(encoding="utf-8")) == TIMELINE
+    assert saved.stat().st_ino == first  # a save replaces the file
+
+
+def test_a_version_seen_for_the_first_time_starts_now(
+    hermes: Hermes, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    hermes.commit = "ddd4444444"
+
+    _, body = request(load_plugin_api(monkeypatch), "GET", "/summary")
+
+    assert isinstance(body, dict)
+    assert body["current_version"] == "v0.25.0"
+    assert body["timeline"] == [
+        *TIMELINE,
+        {"label": "v0.25.0", "commit": "ddd4444444", "since": NOW},
+    ]
+
+
+def test_git_names_each_commit_once_for_all_requests(
+    hermes: Hermes, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    plugin_api = load_plugin_api(monkeypatch)
+
+    request(plugin_api, "GET", "/summary")
+    request(plugin_api, "GET", "/summary")
+
+    assert hermes.git_asked == [
+        "describe aaa1111111",
+        "reflog HEAD",
+        "describe ccc3333333",
+        "reflog HEAD",
+    ]
+
+
+def test_the_checked_out_commit_names_the_version_when_hermes_states_none(
+    hermes: Hermes, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    hermes.commit = None
+
+    _, body = request(load_plugin_api(monkeypatch), "GET", "/summary")
+
+    assert isinstance(body, dict)
+    assert body["current_version"] == "v0.24.0"
+
+
+def test_without_git_the_panel_uses_the_version_that_hermes_states(
+    hermes: Hermes, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    hermes.git_works, hermes.commit = False, None
+
+    status, body = request(load_plugin_api(monkeypatch), "GET", "/summary")
+
+    assert status == 200
+    assert isinstance(body, dict)
+    assert body["current_version"] == "0.24.0"
+    assert body["timeline"] == [{"label": "0.24.0", "commit": "", "since": NOW}]
