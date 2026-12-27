@@ -51,7 +51,10 @@ def parse_reflog(text: str) -> list[ReflogMove]:
 
 def build_backfill(moves: Sequence[ReflogMove], labels: Mapping[str, str]) -> list[VersionEntry]:
     """HEAD moves as version entries, oldest first; unknown commits get their short hash."""
-    entries = [VersionEntry(labels.get(m.sha) or m.sha[:_SHORT_SHA], m.sha, m.at) for m in moves]
+    entries = [
+        VersionEntry(labels.get(move.sha) or move.sha[:_SHORT_SHA], move.sha, move.at)
+        for move in moves
+    ]
     return _collapse(entries)
 
 
@@ -76,7 +79,9 @@ def merge_timeline(
 
 def entries_to_json(entries: Sequence[VersionEntry]) -> list[dict[str, str | float]]:
     """The rows that ``entries_from_json`` reads back."""
-    return [{"label": e.label, "commit": e.commit, "since": e.since} for e in entries]
+    return [
+        {"label": entry.label, "commit": entry.commit, "since": entry.since} for entry in entries
+    ]
 
 
 def entries_from_json(raw: object) -> list[VersionEntry]:
@@ -103,7 +108,7 @@ def entries_from_json(raw: object) -> list[VersionEntry]:
 def _collapse(entries: Iterable[VersionEntry]) -> list[VersionEntry]:
     """Sort by time and keep only the first entry of every run of the same label."""
     result: list[VersionEntry] = []
-    for entry in sorted(entries, key=lambda e: e.since):
+    for entry in sorted(entries, key=lambda item: item.since):
         if not result or result[-1].label != entry.label:
             result.append(entry)
     return result

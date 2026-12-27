@@ -85,22 +85,22 @@ function parseRow(raw: unknown, path: string): Result<VersionRow> {
   if (!lowSample.ok) return lowSample;
   const metrics = metricsOf(change.value, flags.value, path);
   if (!metrics.ok) return metrics;
-  const o = row.value;
+  const fields = row.value;
   return record({
-    version: str(o, "version", path),
-    since: numOrNull(o, "since", path),
-    sessions: num(o, "sessions", path),
-    api_calls: num(o, "api_calls", path),
-    input_tokens: num(o, "input_tokens", path),
-    output_tokens: num(o, "output_tokens", path),
-    cache_read_tokens: num(o, "cache_read_tokens", path),
-    reasoning_tokens: num(o, "reasoning_tokens", path),
-    estimated_cost_usd: num(o, "estimated_cost_usd", path),
-    actual_cost_usd: num(o, "actual_cost_usd", path),
-    tokens_per_session: numOrNull(o, "tokens_per_session", path),
-    tokens_per_call: numOrNull(o, "tokens_per_call", path),
-    cost_per_session: numOrNull(o, "cost_per_session", path),
-    cache_read_per_session: numOrNull(o, "cache_read_per_session", path),
+    version: str(fields, "version", path),
+    since: numOrNull(fields, "since", path),
+    sessions: num(fields, "sessions", path),
+    api_calls: num(fields, "api_calls", path),
+    input_tokens: num(fields, "input_tokens", path),
+    output_tokens: num(fields, "output_tokens", path),
+    cache_read_tokens: num(fields, "cache_read_tokens", path),
+    reasoning_tokens: num(fields, "reasoning_tokens", path),
+    estimated_cost_usd: num(fields, "estimated_cost_usd", path),
+    actual_cost_usd: num(fields, "actual_cost_usd", path),
+    tokens_per_session: numOrNull(fields, "tokens_per_session", path),
+    tokens_per_call: numOrNull(fields, "tokens_per_call", path),
+    cost_per_session: numOrNull(fields, "cost_per_session", path),
+    cache_read_per_session: numOrNull(fields, "cache_read_per_session", path),
     change_pct: ok(metrics.value.change_pct),
     flags: ok(metrics.value.flags),
     low_sample: lowSample,
@@ -108,8 +108,12 @@ function parseRow(raw: unknown, path: string): Result<VersionRow> {
 }
 
 function parseEntry(raw: unknown, path: string): Result<TimelineEntry> {
-  return andThen(obj(raw, path), (e) =>
-    record({ label: str(e, "label", path), commit: str(e, "commit", path), since: num(e, "since", path) }),
+  return andThen(obj(raw, path), (fields) =>
+    record({
+      label: str(fields, "label", path),
+      commit: str(fields, "commit", path),
+      since: num(fields, "since", path),
+    }),
   );
 }
 
@@ -117,20 +121,20 @@ function parseEntry(raw: unknown, path: string): Result<TimelineEntry> {
 export function parseSummary(raw: unknown): Result<Summary> {
   const response = obj(raw, "response");
   if (!response.ok) return response;
-  const o = response.value;
-  const metrics = list(o, "compared_metrics", "response");
+  const fields = response.value;
+  const metrics = list(fields, "compared_metrics", "response");
   if (!metrics.ok) return metrics;
   return record({
-    compared_metrics: ok(metrics.value.filter((m): m is Metric => METRICS.includes(m as Metric))),
-    current_version: str(o, "current_version", "response"),
-    versions: items(o, "versions", parseRow),
-    models: andThen(list(o, "models", "response"), (models) =>
-      ok(models.filter((m): m is string => typeof m === "string")),
+    compared_metrics: ok(metrics.value.filter((name): name is Metric => METRICS.includes(name as Metric))),
+    current_version: str(fields, "current_version", "response"),
+    versions: items(fields, "versions", parseRow),
+    models: andThen(list(fields, "models", "response"), (models) =>
+      ok(models.filter((model): model is string => typeof model === "string")),
     ),
-    timeline: items(o, "timeline", parseEntry),
-    flag_threshold_pct: num(o, "flag_threshold_pct", "response"),
-    min_sessions_for_trend: num(o, "min_sessions_for_trend", "response"),
-    earlier_install_label: str(o, "earlier_install_label", "response"),
+    timeline: items(fields, "timeline", parseEntry),
+    flag_threshold_pct: num(fields, "flag_threshold_pct", "response"),
+    min_sessions_for_trend: num(fields, "min_sessions_for_trend", "response"),
+    earlier_install_label: str(fields, "earlier_install_label", "response"),
   });
 }
 

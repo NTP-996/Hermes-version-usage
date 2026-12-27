@@ -42,8 +42,8 @@ function Picker({ label, value, onChange, children }: PickerProps): React.ReactE
       {label}
       <select
         value={value}
-        onChange={(e) => {
-          onChange(e.target.value);
+        onChange={(event) => {
+          onChange(event.target.value);
         }}
       >
         {children}
@@ -53,9 +53,9 @@ function Picker({ label, value, onChange, children }: PickerProps): React.ReactE
 }
 
 function optionsOf(values: readonly string[]): React.ReactElement[] {
-  return values.map((v) => (
-    <option key={v} value={v}>
-      {v}
+  return values.map((value) => (
+    <option key={value} value={value}>
+      {value}
     </option>
   ));
 }
@@ -83,7 +83,7 @@ export function Controls(props: ControlsProps): React.ReactElement {
         }}
       >
         <option value="">Nothing</option>
-        {optionsOf(versions.filter((v) => v !== selection.version))}
+        {optionsOf(versions.filter((version) => version !== selection.version))}
       </Picker>
       <Picker label="Model" value={props.model} onChange={props.onModel}>
         <option value="">All models</option>
@@ -216,23 +216,23 @@ export function VersionTable({ summary, selected }: VersionTableProps): React.Re
           </tr>
         </thead>
         <tbody>
-          {summary.versions.map((v) => (
-            <tr key={v.version} className={v.version === selected ? "vu-selected" : undefined}>
+          {summary.versions.map((row) => (
+            <tr key={row.version} className={row.version === selected ? "vu-selected" : undefined}>
               <th scope="row">
-                {v.version}
-                {v.version === summary.current_version ? <span className="vu-badge">running</span> : null}
+                {row.version}
+                {row.version === summary.current_version ? <span className="vu-badge">running</span> : null}
               </th>
-              <td>{formatSince(v.since)}</td>
-              <td>{v.sessions}</td>
-              <td>{formatTokens(v.tokens_per_session)}</td>
-              <td>{formatTokens(v.tokens_per_call)}</td>
-              <td>{formatCost(v.cost_per_session)}</td>
-              <td>{formatTokens(v.cache_read_per_session)}</td>
+              <td>{formatSince(row.since)}</td>
+              <td>{row.sessions}</td>
+              <td>{formatTokens(row.tokens_per_session)}</td>
+              <td>{formatTokens(row.tokens_per_call)}</td>
+              <td>{formatCost(row.cost_per_session)}</td>
+              <td>{formatTokens(row.cache_read_per_session)}</td>
               <td>
                 <Delta
-                  pct={v.change_pct.tokens_per_session}
-                  flag={v.flags.tokens_per_session}
-                  few={v.low_sample}
+                  pct={row.change_pct.tokens_per_session}
+                  flag={row.flags.tokens_per_session}
+                  few={row.low_sample}
                   minSessions={summary.min_sessions_for_trend}
                 />
               </td>

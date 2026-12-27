@@ -55,30 +55,30 @@ function parseJob(raw: unknown, path: string): Result<LabJob | null> {
   if (raw === null) return ok(null);
   const job = obj(raw, path);
   if (!job.ok) return job;
-  const o = job.value;
-  const state = str(o, "state", path);
+  const fields = job.value;
+  const state = str(fields, "state", path);
   if (!state.ok) return state;
   if (!isJobState(state.value)) return fault(`${path}.state`, "a known job state");
   return record({
-    version: str(o, "version", path),
+    version: str(fields, "version", path),
     state: ok(state.value),
-    started_at: num(o, "started_at", path),
-    finished_at: numOrNull(o, "finished_at", path),
-    done: num(o, "done", path),
-    total: num(o, "total", path),
-    error: strOrNull(o, "error", path),
-    pid: numOrNull(o, "pid", path),
+    started_at: num(fields, "started_at", path),
+    finished_at: numOrNull(fields, "finished_at", path),
+    done: num(fields, "done", path),
+    total: num(fields, "total", path),
+    error: strOrNull(fields, "error", path),
+    pid: numOrNull(fields, "pid", path),
   });
 }
 
 function parseStats(raw: unknown, path: string): Result<LabPromptStats> {
-  return andThen(obj(raw, path), (o) =>
+  return andThen(obj(raw, path), (fields) =>
     record({
-      runs: num(o, "runs", path),
-      tokens_per_session: numOrNull(o, "tokens_per_session", path),
-      tokens_per_call: numOrNull(o, "tokens_per_call", path),
-      api_calls_per_session: numOrNull(o, "api_calls_per_session", path),
-      change_pct: numOrNull(o, "change_pct", path),
+      runs: num(fields, "runs", path),
+      tokens_per_session: numOrNull(fields, "tokens_per_session", path),
+      tokens_per_call: numOrNull(fields, "tokens_per_call", path),
+      api_calls_per_session: numOrNull(fields, "api_calls_per_session", path),
+      change_pct: numOrNull(fields, "change_pct", path),
     }),
   );
 }
@@ -100,35 +100,35 @@ function parseComparison(raw: unknown, path: string): Result<LabComparison> {
 }
 
 function parseVersion(raw: unknown, path: string): Result<LabVersion> {
-  return andThen(obj(raw, path), (v) =>
+  return andThen(obj(raw, path), (fields) =>
     record({
-      version: str(v, "version", path),
-      installed: bool(v, "installed", path),
-      job: parseJob(v.job ?? null, `${path}.job`),
-      runs: num(v, "runs", path),
+      version: str(fields, "version", path),
+      installed: bool(fields, "installed", path),
+      job: parseJob(fields.job ?? null, `${path}.job`),
+      runs: num(fields, "runs", path),
     }),
   );
 }
 
 function parsePrompt(raw: unknown, path: string): Result<LabState["prompts"][number]> {
-  return andThen(obj(raw, path), (p) => record({ id: str(p, "id", path), text: str(p, "text", path) }));
+  return andThen(obj(raw, path), (fields) => record({ id: str(fields, "id", path), text: str(fields, "text", path) }));
 }
 
 /** Validate the /lab response instead of trusting its shape: the state, or a message naming the first fault. */
 export function parseLab(raw: unknown): Result<LabState> {
-  return andThen(obj(raw, "response"), (o) =>
+  return andThen(obj(raw, "response"), (response) =>
     record({
-      versions: items(o, "versions", parseVersion),
-      prompts: items(o, "prompts", parsePrompt),
-      runs_per_prompt: num(o, "runs_per_prompt", "response"),
-      comparisons: items(o, "comparisons", parseComparison),
+      versions: items(response, "versions", parseVersion),
+      prompts: items(response, "prompts", parsePrompt),
+      runs_per_prompt: num(response, "runs_per_prompt", "response"),
+      comparisons: items(response, "comparisons", parseComparison),
     }),
   );
 }
 
 /** The version whose test run is going on, if any (the backend allows one at a time). */
 export function runningVersion(lab: LabState): string | null {
-  return lab.versions.find((v) => v.job?.state === "running")?.version ?? null;
+  return lab.versions.find((version) => version.job?.state === "running")?.version ?? null;
 }
 
 /** Status line for one version in the lab table. */

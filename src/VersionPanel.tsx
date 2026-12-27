@@ -115,8 +115,8 @@ type PanelBodyProps = React.ComponentProps<typeof Controls>;
 
 function PanelBody(props: PanelBodyProps): React.ReactElement {
   const { summary, selection } = props;
-  const row = summary.versions.find((v) => v.version === selection.version) ?? null;
-  const compare = summary.versions.find((v) => v.version === selection.compareWith) ?? null;
+  const row = summary.versions.find((listed) => listed.version === selection.version) ?? null;
+  const compare = summary.versions.find((listed) => listed.version === selection.compareWith) ?? null;
   return (
     <>
       <Controls {...props} />

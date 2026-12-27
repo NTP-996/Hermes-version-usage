@@ -34,7 +34,7 @@ def summary(model: str | None, source: str) -> Summary:
     sessions = hermes_state.sessions()
     rows = aggregate.summarize(
         sessions,
-        [(e.since, e.label) for e in entries],
+        [(entry.since, entry.label) for entry in entries],
         current=running.label,
         model=model,
         source=source,
@@ -56,7 +56,7 @@ def _load_timeline(root: Path, running: timeline.VersionEntry) -> list[timeline.
     path = hermes_state.data_dir() / "timeline.json"
     persisted = store.load_entries(path)
     moves = timeline.parse_reflog(gitinfo.read_reflog(root))
-    backfill = timeline.build_backfill(moves, _names_of(root, [m.sha for m in moves]))
+    backfill = timeline.build_backfill(moves, _names_of(root, [move.sha for move in moves]))
     merged = timeline.merge_timeline(persisted, backfill, current=running, now=time.time())
     if merged != persisted:
         store.save_entries(path, merged)
@@ -65,5 +65,7 @@ def _load_timeline(root: Path, running: timeline.VersionEntry) -> list[timeline.
 
 def _names_of(root: Path, commits: Iterable[str]) -> Mapping[str, str]:
     """The names known so far, with those of ``commits``; git is asked only for the missing ones."""
-    _names.update(gitinfo.describe_many(root, [c for c in commits if c not in _names]))
+    _names.update(
+        gitinfo.describe_many(root, [commit for commit in commits if commit not in _names])
+    )
     return _names

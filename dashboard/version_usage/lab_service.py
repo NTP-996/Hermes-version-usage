@@ -42,7 +42,7 @@ def status() -> dict[str, object]:
         runs = _runs(version)
         job = _job(version)
         all_runs.extend(runs)
-        usage.update(_usage(version, [r.session_id for r in runs if r.session_id]))
+        usage.update(_usage(version, [run.session_id for run in runs if run.session_id]))
         versions.append(
             {
                 "version": version,
@@ -53,9 +53,11 @@ def status() -> dict[str, object]:
         )
     return {
         "versions": versions,
-        "prompts": [asdict(p) for p in lab.suite()],
+        "prompts": [asdict(prompt) for prompt in lab.suite()],
         "runs_per_prompt": lab.RUNS_PER_PROMPT,
-        "comparisons": [asdict(c) for c in lab.summarize_lab(all_runs, usage, VERSIONS)],
+        "comparisons": [
+            asdict(comparison) for comparison in lab.summarize_lab(all_runs, usage, VERSIONS)
+        ],
     }
 
 
@@ -70,7 +72,7 @@ def start_run(version: str) -> dict[str, object]:
         raise NotInstalledError(f"{version} is not installed in the version lab")
     with _starting:
         _reap_children()
-        busy = [v for v in VERSIONS if (job := _job(v)) and job.state == "running"]
+        busy = [name for name in VERSIONS if (job := _job(name)) and job.state == "running"]
         if busy:
             raise BusyError(f"a test run is already going on {busy[0]}")
         out_dir = _results_dir(version)
@@ -150,11 +152,14 @@ def _usage(version: str, session_ids: list[str]) -> dict[str, lab.SessionTokens]
         f"from sessions where id in ({marks})"
     )
     try:
-        with closing(sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=5)) as con:
-            rows = con.execute(query, session_ids).fetchall()
+        with closing(sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=5)) as connection:
+            rows = connection.execute(query, session_ids).fetchall()
     except sqlite3.Error:
         return {}
-    return {sid: lab.SessionTokens(int(i or 0), int(o or 0), int(c or 0)) for sid, i, o, c in rows}
+    return {
+        session_id: lab.SessionTokens(int(tokens_in or 0), int(tokens_out or 0), int(calls or 0))
+        for session_id, tokens_in, tokens_out, calls in rows
+    }
 
 
 def _reap_children() -> None:

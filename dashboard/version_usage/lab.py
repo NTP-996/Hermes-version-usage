@@ -99,7 +99,7 @@ def parse_session_id(output: str) -> str | None:
 
 
 def runs_to_jsonl(runs: Sequence[LabRun]) -> str:
-    return "".join(json.dumps(asdict(r)) + "\n" for r in runs)
+    return "".join(json.dumps(asdict(run)) + "\n" for run in runs)
 
 
 def runs_from_jsonl(text: str) -> list[LabRun]:
@@ -126,18 +126,18 @@ def summarize_lab(
         previous: float | None = None
         for version in versions:
             sessions = [
-                usage[r.session_id]
-                for r in runs
-                if r.ok
-                and r.version == version
-                and r.prompt_id == prompt_id
-                and r.session_id is not None
-                and r.session_id in usage
+                usage[run.session_id]
+                for run in runs
+                if run.ok
+                and run.version == version
+                and run.prompt_id == prompt_id
+                and run.session_id is not None
+                and run.session_id in usage
             ]
-            row = _prompt_stats(sessions, previous)
-            stats[version] = row
-            if row.tokens_per_session is not None:
-                previous = row.tokens_per_session
+            cell = _prompt_stats(sessions, previous)
+            stats[version] = cell
+            if cell.tokens_per_session is not None:
+                previous = cell.tokens_per_session
         comparisons.append(PromptComparison(prompt_id, stats))
     return comparisons
 
@@ -195,8 +195,8 @@ def is_stale(job: JobStatus, pid_alive: Callable[[int], bool]) -> bool:
 def _prompt_stats(sessions: Sequence[SessionTokens], previous: float | None) -> PromptStats:
     if not sessions:
         return PromptStats(0, None, None, None, None)
-    tokens = sum(s.input_tokens + s.output_tokens for s in sessions)
-    calls = sum(s.api_calls for s in sessions)
+    tokens = sum(session.input_tokens + session.output_tokens for session in sessions)
+    calls = sum(session.api_calls for session in sessions)
     per_session = tokens / len(sessions)
     return PromptStats(
         runs=len(sessions),

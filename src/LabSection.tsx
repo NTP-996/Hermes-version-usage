@@ -50,21 +50,21 @@ function StatusTable({ lab, busy, onRun }: LabTablesProps): React.ReactElement {
           </tr>
         </thead>
         <tbody>
-          {lab.versions.map((v) => (
-            <tr key={v.version}>
-              <th scope="row">{v.version}</th>
-              <td>{jobLabel(v)}</td>
-              <td>{v.runs}</td>
+          {lab.versions.map((row) => (
+            <tr key={row.version}>
+              <th scope="row">{row.version}</th>
+              <td>{jobLabel(row)}</td>
+              <td>{row.runs}</td>
               <td>
                 <button
                   type="button"
                   className="vu-button"
-                  disabled={!v.installed || busy}
+                  disabled={!row.installed || busy}
                   onClick={() => {
-                    onRun(v.version);
+                    onRun(row.version);
                   }}
                 >
-                  {v.runs ? "Run again" : "Run tests"}
+                  {row.runs ? "Run again" : "Run tests"}
                 </button>
               </td>
             </tr>
@@ -77,29 +77,29 @@ function StatusTable({ lab, busy, onRun }: LabTablesProps): React.ReactElement {
 
 /** Each test prompt's tokens per session on each version. */
 function ComparisonTable({ lab }: { readonly lab: LabState }): React.ReactElement {
-  const promptText = (id: string) => lab.prompts.find((p) => p.id === id)?.text;
+  const promptText = (id: string) => lab.prompts.find((prompt) => prompt.id === id)?.text;
   return (
     <div className="vu-table-wrap">
       <table className="vu-table">
         <thead>
           <tr>
             <th scope="col">Test prompt (tokens / session)</th>
-            {lab.versions.map((v) => (
-              <th scope="col" key={v.version}>
-                {v.version}
+            {lab.versions.map((column) => (
+              <th scope="col" key={column.version}>
+                {column.version}
               </th>
             ))}
           </tr>
         </thead>
         <tbody>
-          {lab.comparisons.map((c) => (
-            <tr key={c.prompt_id}>
-              <th scope="row" title={promptText(c.prompt_id)}>
-                {PROMPT_LABELS[c.prompt_id] ?? c.prompt_id}
+          {lab.comparisons.map((comparison) => (
+            <tr key={comparison.prompt_id}>
+              <th scope="row" title={promptText(comparison.prompt_id)}>
+                {PROMPT_LABELS[comparison.prompt_id] ?? comparison.prompt_id}
               </th>
-              {lab.versions.map((v) => (
-                <td key={v.version}>
-                  <Cell stats={c.versions[v.version]} />
+              {lab.versions.map((column) => (
+                <td key={column.version}>
+                  <Cell stats={comparison.versions[column.version]} />
                 </td>
               ))}
             </tr>
@@ -140,8 +140,8 @@ export function loadLab(
         setError(parsed.error);
       }
     })
-    .catch((e: unknown) => {
-      setError(errorText(e));
+    .catch((error: unknown) => {
+      setError(errorText(error));
     });
 }
 
@@ -170,8 +170,8 @@ export function startRun(
   sdk
     .fetchJSON(`${LAB_URL}/run?version=${encodeURIComponent(version)}`, { method: "POST" })
     .then(load)
-    .catch((e: unknown) => {
-      setError(errorText(e));
+    .catch((error: unknown) => {
+      setError(errorText(error));
     })
     .finally(() => {
       setStarting(false);

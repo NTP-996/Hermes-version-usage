@@ -47,7 +47,7 @@ export function trend(pct: number | null, thresholdPct: number): Trend | null {
 export function formatSince(unixSeconds: number | null): string {
   if (unixSeconds === null) return "before this install";
   const day = new Date(unixSeconds * 1000);
-  const pad = (n: number) => String(n).padStart(2, "0");
+  const pad = (part: number) => String(part).padStart(2, "0");
   return `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`;
 }
 

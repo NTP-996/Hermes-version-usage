@@ -75,15 +75,15 @@ class _Totals:
     estimated_cost_usd: float = 0.0
     actual_cost_usd: float = 0.0
 
-    def add(self, s: SessionUsage) -> None:
+    def add(self, session: SessionUsage) -> None:
         self.sessions += 1
-        self.api_calls += s.api_calls
-        self.input_tokens += s.input_tokens
-        self.output_tokens += s.output_tokens
-        self.cache_read_tokens += s.cache_read_tokens
-        self.reasoning_tokens += s.reasoning_tokens
-        self.estimated_cost_usd += s.estimated_cost_usd
-        self.actual_cost_usd += s.actual_cost_usd
+        self.api_calls += session.api_calls
+        self.input_tokens += session.input_tokens
+        self.output_tokens += session.output_tokens
+        self.cache_read_tokens += session.cache_read_tokens
+        self.reasoning_tokens += session.reasoning_tokens
+        self.estimated_cost_usd += session.estimated_cost_usd
+        self.actual_cost_usd += session.actual_cost_usd
 
 
 def version_for(started_at: float, timeline: Sequence[tuple[float, str]]) -> str:
@@ -92,9 +92,9 @@ def version_for(started_at: float, timeline: Sequence[tuple[float, str]]) -> str
     return timeline[index - 1][1] if index else EARLIER_INSTALL
 
 
-def is_automated(s: SessionUsage) -> bool:
+def is_automated(session: SessionUsage) -> bool:
     """Whether no person started it: a subagent's session, or one from ``AUTOMATED_SOURCES``."""
-    return s.is_subagent or s.source in AUTOMATED_SOURCES
+    return session.is_subagent or session.source in AUTOMATED_SOURCES
 
 
 def pct_change(now: float | None, before: float | None) -> float | None:
@@ -117,28 +117,30 @@ def summarize(
         )
     timeline = sorted(timeline)
     totals: dict[str, _Totals] = {}
-    for s in sessions:
-        if _is_wanted(s, model, source):
-            totals.setdefault(version_for(s.started_at, timeline), _Totals()).add(s)
+    for session in sessions:
+        if _is_wanted(session, model, source):
+            totals.setdefault(version_for(session.started_at, timeline), _Totals()).add(session)
     first_seen = {label: since for since, label in reversed(timeline)}  # its first period wins
     rows = [
         _stats(label, first_seen.get(label), totals.get(label, _Totals()))
         for label in _newest_first(totals, timeline, current)
     ]
-    return [_with_change(row, _previous_with_sessions(rows, i)) for i, row in enumerate(rows)]
+    return [
+        _with_change(row, _previous_with_sessions(rows, index)) for index, row in enumerate(rows)
+    ]
 
 
 def model_options(sessions: Iterable[SessionUsage]) -> list[str]:
     """Models that appear in ``sessions``, the most used first."""
-    counts = Counter(s.model for s in sessions if s.model)
+    counts = Counter(session.model for session in sessions if session.model)
     return sorted(counts, key=lambda name: (-counts[name], name))
 
 
-def _is_wanted(s: SessionUsage, model: str | None, source: str) -> bool:
+def _is_wanted(session: SessionUsage, model: str | None, source: str) -> bool:
     """Whether the panel's two filters keep the session: its model, and who started it."""
-    if model and s.model != model:
+    if model and session.model != model:
         return False
-    return source == "all" or is_automated(s) == (source == "automated")
+    return source == "all" or is_automated(session) == (source == "automated")
 
 
 def _newest_first(
@@ -156,23 +158,23 @@ def _newest_first(
     return [*shown, EARLIER_INSTALL] if EARLIER_INSTALL in used else shown
 
 
-def _stats(label: str, since: float | None, t: _Totals) -> VersionStats:
-    tokens = t.input_tokens + t.output_tokens
+def _stats(label: str, since: float | None, total: _Totals) -> VersionStats:
+    tokens = total.input_tokens + total.output_tokens
     return VersionStats(
         version=label,
         since=since,
-        sessions=t.sessions,
-        api_calls=t.api_calls,
-        input_tokens=t.input_tokens,
-        output_tokens=t.output_tokens,
-        cache_read_tokens=t.cache_read_tokens,
-        reasoning_tokens=t.reasoning_tokens,
-        estimated_cost_usd=t.estimated_cost_usd,
-        actual_cost_usd=t.actual_cost_usd,
-        tokens_per_session=_ratio(tokens, t.sessions),
-        tokens_per_call=_ratio(tokens, t.api_calls),
-        cost_per_session=_ratio(t.estimated_cost_usd, t.sessions),
-        cache_read_per_session=_ratio(t.cache_read_tokens, t.sessions),
+        sessions=total.sessions,
+        api_calls=total.api_calls,
+        input_tokens=total.input_tokens,
+        output_tokens=total.output_tokens,
+        cache_read_tokens=total.cache_read_tokens,
+        reasoning_tokens=total.reasoning_tokens,
+        estimated_cost_usd=total.estimated_cost_usd,
+        actual_cost_usd=total.actual_cost_usd,
+        tokens_per_session=_ratio(tokens, total.sessions),
+        tokens_per_call=_ratio(tokens, total.api_calls),
+        cost_per_session=_ratio(total.estimated_cost_usd, total.sessions),
+        cache_read_per_session=_ratio(total.cache_read_tokens, total.sessions),
     )
 
 

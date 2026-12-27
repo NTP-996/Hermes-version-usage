@@ -47,9 +47,9 @@ def lab_env() -> dict[str, str]:
 
 def run_prompt(launcher: Path, prompt_text: str, cwd: Path) -> tuple[bool, str | None, str | None]:
     """One one-shot session: (ok, session_id, error)."""
-    with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False) as fh:
-        fh.write(prompt_text + "\n")
-        query_file = fh.name
+    with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False) as file:
+        file.write(prompt_text + "\n")
+        query_file = file.name
     cmd = [
         str(launcher), "chat", "--query-file", query_file, "-Q", "--oneshot",
         "--provider", "custom", "--base-url", OLLAMA_URL, "--api-key", "no-key",
@@ -74,11 +74,11 @@ def run_prompt(launcher: Path, prompt_text: str, cwd: Path) -> tuple[bool, str |
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--version", required=True)
-    ap.add_argument("--lab", type=Path, required=True)
-    ap.add_argument("--data-dir", type=Path, required=True)
-    args = ap.parse_args()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", required=True)
+    parser.add_argument("--lab", type=Path, required=True)
+    parser.add_argument("--data-dir", type=Path, required=True)
+    args = parser.parse_args()
 
     out_dir = args.data_dir / args.version
     job_path, runs_path = out_dir / "job.json", out_dir / "runs.jsonl"
@@ -98,8 +98,8 @@ def main() -> int:
         for attempt in range(1, RUNS_PER_PROMPT + 1):
             ok, session_id, error = run_prompt(launcher, prompt.text, fixtures)
             record = LabRun(args.version, prompt.id, attempt, session_id, ok, error, time.time())
-            with runs_path.open("a", encoding="utf-8") as fh:
-                fh.write(runs_to_jsonl([record]))
+            with runs_path.open("a", encoding="utf-8") as file:
+                file.write(runs_to_jsonl([record]))
             done += 1
             errors += 0 if ok else 1
             write_json(job_path, job_to_json(replace(job, done=done, error=error)))
