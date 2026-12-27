@@ -9,9 +9,7 @@ pass or fail on demand.
 from __future__ import annotations
 
 import os
-import shutil
 import subprocess
-import sysconfig
 from pathlib import Path
 
 import pytest
@@ -19,9 +17,6 @@ import pytest
 REPO = Path(__file__).resolve().parents[1]
 VERIFY = REPO / "scripts" / "verify.sh"
 GATE = REPO / "scripts" / "gate.sh"
-SHELLCHECK = shutil.which(
-    "shellcheck", path=os.pathsep.join((sysconfig.get_path("scripts"), os.environ["PATH"]))
-)
 # A stand-in for pnpm. It records each call, with Volta's switch and pnpm's `if-present`.
 # `run gate:push` runs the real gate with three checks, each of which comes back here. A check's
 # output holds two lines like the gate's own, one further in and one that goes on, which are no
@@ -304,14 +299,3 @@ def test_the_output_passes_through_as_it_is(tmp_path: Path) -> None:
         odd,
         "as its log says, gate:push: lint passed",
     ]
-
-
-@pytest.mark.slow
-def test_verify_passes_shellcheck() -> None:
-    assert SHELLCHECK is not None, "shellcheck comes with the dev dependencies: run uv sync"
-
-    result = subprocess.run(
-        [SHELLCHECK, "--shell=sh", str(VERIFY)], capture_output=True, text=True, check=False
-    )
-
-    assert result.returncode == 0, result.stdout

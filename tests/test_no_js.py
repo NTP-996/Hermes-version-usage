@@ -9,9 +9,7 @@ repositories, as `pnpm run no-js` runs it: from the repository's root.
 from __future__ import annotations
 
 import os
-import shutil
 import subprocess
-import sysconfig
 from pathlib import Path
 
 import pytest
@@ -21,9 +19,6 @@ pytestmark = pytest.mark.slow
 
 REPO = Path(__file__).resolve().parents[1]
 CHECK = REPO / "scripts" / "no-js.sh"
-SHELLCHECK = shutil.which(
-    "shellcheck", path=os.pathsep.join((sysconfig.get_path("scripts"), os.environ["PATH"]))
-)
 CODE = "export const answer = 42;\n"
 
 
@@ -223,11 +218,3 @@ def test_outside_a_repository_the_check_fails(tmp_path: Path) -> None:
     result = check(tmp_path)
 
     assert result.returncode not in (0, 1), result.stderr
-
-
-def test_the_check_passes_shellcheck() -> None:
-    assert SHELLCHECK is not None, "shellcheck comes with the dev dependencies: run uv sync"
-    result = subprocess.run(
-        [SHELLCHECK, "--shell=sh", str(CHECK)], capture_output=True, text=True, check=False
-    )
-    assert result.returncode == 0, result.stdout

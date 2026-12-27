@@ -11,7 +11,6 @@ import re
 import shutil
 import signal
 import subprocess
-import sysconfig
 from pathlib import Path
 
 import pytest
@@ -20,9 +19,6 @@ REPO = Path(__file__).resolve().parents[1]
 CHECK = REPO / "scripts" / "privacy-check.sh"
 HOOK = REPO / ".husky" / "pre-commit"
 MERGE_HOOK = REPO / ".husky" / "pre-merge-commit"
-SHELLCHECK = shutil.which(
-    "shellcheck", path=os.pathsep.join((sysconfig.get_path("scripts"), os.environ["PATH"]))
-)
 AT = "@"
 NO_REPLY = "12345+someone" + AT + "users.noreply.github.com"
 # What GitHub writes: [<id>+]<login>@users.noreply.github.com, a bot's login ending in [bot].
@@ -837,17 +833,3 @@ def test_git_ignores_the_coverage_files_of_an_interrupted_test_run() -> None:
     )
 
     assert found.stdout.startswith(".gitignore:"), "a commit of every file would publish it"
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize(
-    "script", [CHECK, HOOK, MERGE_HOOK], ids=["check", "pre-commit", "pre-merge-commit"]
-)
-def test_the_check_and_the_hook_pass_shellcheck(script: Path) -> None:
-    assert SHELLCHECK is not None, "shellcheck comes with the dev dependencies: run uv sync"
-
-    result = subprocess.run(
-        [SHELLCHECK, "--shell=sh", str(script)], capture_output=True, text=True, check=False
-    )
-
-    assert result.returncode == 0, result.stdout

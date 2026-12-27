@@ -10,7 +10,6 @@ from __future__ import annotations
 import os
 import shutil
 import subprocess
-import sysconfig
 from pathlib import Path
 
 import pytest
@@ -20,9 +19,6 @@ pytestmark = pytest.mark.slow
 
 REPO = Path(__file__).resolve().parents[1]
 RECHECK = REPO / "scripts" / "recheck-commits.sh"
-SHELLCHECK = shutil.which(
-    "shellcheck", path=os.pathsep.join((sysconfig.get_path("scripts"), os.environ["PATH"]))
-)
 AT = "@"
 NO_REPLY = "12345+someone" + AT + "users.noreply.github.com"
 HOME = "/" + "home/"
@@ -357,12 +353,3 @@ def test_the_starts_are_the_first_commits_of_the_two_checks() -> None:
             check=True,
         )
         assert f"\n{name}={found.stdout.strip()}\n" in text
-
-
-def test_the_recheck_passes_shellcheck() -> None:
-    assert SHELLCHECK is not None, "shellcheck comes with the dev dependencies: run uv sync"
-    result = subprocess.run(
-        [SHELLCHECK, "--shell=sh", str(RECHECK)], capture_output=True, text=True, check=False
-    )
-
-    assert result.returncode == 0, result.stdout

@@ -7,9 +7,7 @@ from __future__ import annotations
 
 import json
 import os
-import shutil
 import subprocess
-import sysconfig
 from pathlib import Path
 
 import pytest
@@ -18,9 +16,6 @@ REPO = Path(__file__).resolve().parents[1]
 SCRIPTS: dict[str, str] = json.loads((REPO / "package.json").read_text(encoding="utf-8"))["scripts"]
 GATE = REPO / "scripts" / "gate.sh"
 VITEST = REPO / "node_modules" / ".bin" / "vitest"
-SHELLCHECK = shutil.which(
-    "shellcheck", path=os.pathsep.join((sysconfig.get_path("scripts"), os.environ["PATH"]))
-)
 
 
 def gate_checks(name: str) -> list[str]:
@@ -302,14 +297,3 @@ def test_a_check_name_that_is_empty_or_an_option_is_refused_before_anything_runs
     assert result.returncode == 2
     assert f"gate:push: '{name}' is not a check name" in result.stderr
     assert not ran.exists()
-
-
-@pytest.mark.slow
-def test_the_gate_script_passes_shellcheck() -> None:
-    assert SHELLCHECK is not None, "shellcheck comes with the dev dependencies: run uv sync"
-
-    result = subprocess.run(
-        [SHELLCHECK, "--shell=sh", str(GATE)], capture_output=True, text=True, check=False
-    )
-
-    assert result.returncode == 0, result.stdout

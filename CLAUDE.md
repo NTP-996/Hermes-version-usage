@@ -53,8 +53,8 @@ tracing; the routes stay under Hermes' plugin path.
   the owner can read, never on a command line.
 - The plugin and hvm send nothing anywhere: no telemetry, no upload. Only a trial run sends its prompt to the model's
   provider, as normal use of Hermes does.
-- A new script is POSIX `sh` with a shellcheck test of its own. A new SQLite store of the plugin gets versioned
-  migrations.
+- A new script is POSIX `sh` and lies in `scripts/` as a `.sh` file; `tests/test_shell_scripts.py` runs shellcheck on
+  each of them, and on every hook. A new SQLite store of the plugin gets versioned migrations.
 - Before you write a function, look for one that does the job: hvm's `core/`, `dashboard/version_usage/`,
   `src/validate.ts`.
 - A test for the happy path and for each failure case the story names. Tests never write to the real home: hvm's tests

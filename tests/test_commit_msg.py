@@ -6,7 +6,6 @@ import json
 import os
 import shutil
 import subprocess
-import sysconfig
 from pathlib import Path
 
 import pytest
@@ -15,9 +14,6 @@ REPO = Path(__file__).resolve().parents[1]
 CHECK = REPO / "scripts" / "commit-msg.sh"
 HOOK = REPO / ".husky" / "commit-msg"
 HUSKY = REPO / "node_modules" / ".bin" / "husky"
-SHELLCHECK = shutil.which(
-    "shellcheck", path=os.pathsep.join((sysconfig.get_path("scripts"), os.environ["PATH"]))
-)
 TRAILERS = (
     "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n"
     "Claude-Session: https://claude.ai/code/session_0123456789abcdef\n"
@@ -477,15 +473,3 @@ def test_husky_sets_the_hooks_path_and_writes_its_wrappers(repo: Path) -> None:
     assert done.returncode == 0, done.stderr
     assert git(repo, "config", "core.hooksPath").stdout.strip() == ".husky/_"
     assert (repo / ".husky" / "_" / "commit-msg").exists()
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("script", [CHECK, HOOK], ids=["check", "hook"])
-def test_the_check_and_the_hook_pass_shellcheck(script: Path) -> None:
-    assert SHELLCHECK is not None, "shellcheck comes with the dev dependencies: run uv sync"
-
-    result = subprocess.run(
-        [SHELLCHECK, "--shell=sh", str(script)], capture_output=True, text=True, check=False
-    )
-
-    assert result.returncode == 0, result.stdout

@@ -15,7 +15,6 @@ import os
 import re
 import shutil
 import subprocess
-import sysconfig
 from collections.abc import Callable
 from functools import cache
 from pathlib import Path
@@ -34,9 +33,6 @@ COPIED = (
     "scripts/recheck-commits.sh",
     "scripts/commit-msg.sh",
     "scripts/privacy-check.sh",
-)
-SHELLCHECK = shutil.which(
-    "shellcheck", path=os.pathsep.join((sysconfig.get_path("scripts"), os.environ["PATH"]))
 )
 AT = "@"
 NO_REPLY = "12345+someone" + AT + "users.noreply.github.com"
@@ -634,16 +630,6 @@ def test_a_wrong_call_is_a_usage_error(clone: Path, args: list[str]) -> None:
 
     assert result.returncode == 2
     assert result.stderr.startswith("usage: sh scripts/push-checks.sh <remote> [<url>]")
-
-
-@pytest.mark.slow
-def test_the_push_checks_pass_shellcheck() -> None:
-    assert SHELLCHECK is not None, "shellcheck comes with the dev dependencies: run uv sync"
-    result = subprocess.run(
-        [SHELLCHECK, "--shell=sh", str(CHECKS)], capture_output=True, text=True, check=False
-    )
-
-    assert result.returncode == 0, result.stdout
 
 
 def test_the_hook_runs_the_push_checks() -> None:

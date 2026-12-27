@@ -13,7 +13,6 @@ import json
 import os
 import shutil
 import subprocess
-import sysconfig
 from pathlib import Path
 
 import pytest
@@ -31,9 +30,6 @@ CONFIGURATION = (
 )
 NO_REPLY = "12345+someone@users.noreply.github.com"
 HOME = "/" + "home/"  # in two parts, which the privacy check of this file's own commit lets pass
-SHELLCHECK = shutil.which(
-    "shellcheck", path=os.pathsep.join((sysconfig.get_path("scripts"), os.environ["PATH"]))
-)
 
 CALC = "dashboard/version_usage/calc.py"
 CALC_DOCUMENTED = 'def double(n: int) -> int:\n    """Twice n."""\n    return n * 2\n'
@@ -605,16 +601,6 @@ def test_eslint_runs_with_the_options_of_the_gate() -> None:
     options = SCRIPTS["lint:ts"].split(" src ")[0].removeprefix("eslint ")
 
     assert f"node_modules/.bin/eslint {options} --\n" in CHECKS.read_text(encoding="utf-8")
-
-
-@pytest.mark.slow
-def test_the_staged_checks_pass_shellcheck() -> None:
-    assert SHELLCHECK is not None, "shellcheck comes with the dev dependencies: run uv sync"
-    result = subprocess.run(
-        [SHELLCHECK, "--shell=sh", str(CHECKS)], capture_output=True, text=True, check=False
-    )
-
-    assert result.returncode == 0, result.stdout
 
 
 # Through the hook

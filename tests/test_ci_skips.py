@@ -8,10 +8,8 @@ empty. The tests run it on throwaway suites, with the pytest of this environment
 from __future__ import annotations
 
 import os
-import shutil
 import subprocess
 import sys
-import sysconfig
 from pathlib import Path
 
 import pytest
@@ -19,9 +17,6 @@ import pytest
 REPO = Path(__file__).resolve().parents[1]
 SKIPS = REPO / "scripts" / "ci-skips.sh"
 LIST = REPO / "tests" / "expected-skips.txt"
-SHELLCHECK = shutil.which(
-    "shellcheck", path=os.pathsep.join((sysconfig.get_path("scripts"), os.environ["PATH"]))
-)
 SUITE = """\
 import pytest
 
@@ -182,13 +177,3 @@ def test_this_repositorys_list_expects_no_skip() -> None:
     ]
 
     assert entries == []
-
-
-@pytest.mark.slow
-def test_the_skip_check_passes_shellcheck() -> None:
-    assert SHELLCHECK is not None, "shellcheck comes with the dev dependencies: run uv sync"
-    result = subprocess.run(
-        [SHELLCHECK, "--shell=sh", str(SKIPS)], capture_output=True, text=True, check=False
-    )
-
-    assert result.returncode == 0, result.stdout
