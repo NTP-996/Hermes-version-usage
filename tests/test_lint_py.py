@@ -17,7 +17,8 @@ from pathlib import Path
 
 import pytest
 
-REPO = Path(__file__).resolve().parents[1]
+from throwaway import REPO
+
 PRODUCT = ("dashboard", "hvm", "lab", "plugin")
 MOST_LINES = 49  # as in eslint.config.ts; a docstring does not count
 

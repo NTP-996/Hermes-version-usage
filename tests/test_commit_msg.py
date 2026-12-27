@@ -10,7 +10,8 @@ from pathlib import Path
 
 import pytest
 
-REPO = Path(__file__).resolve().parents[1]
+from throwaway import REPO, git_user
+
 CHECK = REPO / "scripts" / "commit-msg.sh"
 HOOK = REPO / ".husky" / "commit-msg"
 HUSKY = REPO / "node_modules" / ".bin" / "husky"
@@ -42,13 +43,7 @@ def git(
         **({"LC_ALL": locale} if locale else {}),
         **(extra or {}),
         "PATH": "/usr/bin:/bin",
-        "HOME": str(repo),
-        "GIT_CONFIG_GLOBAL": os.devnull,
-        "GIT_CONFIG_NOSYSTEM": "1",
-        "GIT_AUTHOR_NAME": "test",
-        "GIT_AUTHOR_EMAIL": "test@example.com",
-        "GIT_COMMITTER_NAME": "test",
-        "GIT_COMMITTER_EMAIL": "test@example.com",
+        **git_user(repo),
     }
     return subprocess.run(
         ["git", "-C", str(repo), *args],

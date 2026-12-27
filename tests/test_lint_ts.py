@@ -10,14 +10,13 @@ node_modules, plant breaches there, and run `lint:ts` as package.json writes it,
 from __future__ import annotations
 
 import json
-import shutil
 import subprocess
 from pathlib import Path
 
 import pytest
 
-REPO = Path(__file__).resolve().parents[1]
-SCRIPTS: dict[str, str] = json.loads((REPO / "package.json").read_text(encoding="utf-8"))["scripts"]
+from throwaway import REPO, SCRIPTS, copy_of
+
 SUPPRESSIONS = REPO / "eslint-suppressions.json"
 COPIED = ("src", "scripts", "package.json", "tsconfig.json", "eslint.config.ts", "vitest.config.ts")
 
@@ -206,19 +205,6 @@ SCRIPTS_PLANTED: dict[str, str] = {
 }
 
 
-def make_copy(root: Path) -> Path:
-    """A throwaway copy of what ESLint reads, with this repository's node_modules linked."""
-    root.mkdir()
-    for name in COPIED:
-        source = REPO / name
-        if source.is_dir():
-            shutil.copytree(source, root / name)
-        else:
-            shutil.copy(source, root / name)
-    (root / "node_modules").symlink_to(REPO / "node_modules")
-    return root
-
-
 def lint(root: Path) -> subprocess.CompletedProcess[str]:
     """Run lint:ts from `root` as package.json writes it, with ESLint's JSON report."""
     program, *args = SCRIPTS["lint:ts"].split()
@@ -246,7 +232,7 @@ def rules_by_file(result: subprocess.CompletedProcess[str], root: Path) -> dict[
 def planted(tmp_path_factory: pytest.TempPathFactory) -> dict[str, set[str]]:
     """Lint a copy with one breach per planted file, focused tests, a clean file, and a `let`
     added to scripts/build.ts."""
-    root = make_copy(tmp_path_factory.mktemp("planted") / "copy")
+    root = copy_of(COPIED, tmp_path_factory.mktemp("planted") / "copy")
     folder = root / "src" / "planted"
     folder.mkdir()
     for name, (code, _rule) in PLANTED.items():
@@ -320,7 +306,7 @@ def test_a_file_without_a_breach_passes_also_at_the_limits(
 @pytest.fixture(scope="module")
 def build_script(tmp_path_factory: pytest.TempPathFactory) -> list[dict[str, object]]:
     """The messages for scripts/build.ts in a copy where it mutates one object of its own."""
-    root = make_copy(tmp_path_factory.mktemp("build") / "copy")
+    root = copy_of(COPIED, tmp_path_factory.mktemp("build") / "copy")
     build = root / "scripts" / "build.ts"
     build.write_text(
         build.read_text(encoding="utf-8")

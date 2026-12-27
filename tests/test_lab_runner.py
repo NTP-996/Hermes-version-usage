@@ -3,8 +3,9 @@
 import subprocess
 from pathlib import Path
 
-import lab_runner
 import pytest
+
+import lab_runner
 
 SECRETS = {
     "OPENROUTER_API_KEY": "sk-or-secret",

@@ -10,8 +10,9 @@ import time
 from collections.abc import Iterator
 from pathlib import Path
 
-import lab_runner
 import pytest
+
+import lab_runner
 
 VERSION = "v0.23.4"
 

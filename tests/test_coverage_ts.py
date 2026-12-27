@@ -12,15 +12,14 @@ from __future__ import annotations
 import json
 import os
 import re
-import shutil
 import subprocess
 from pathlib import Path
 
 import pytest
 
-REPO = Path(__file__).resolve().parents[1]
+from throwaway import REPO, SCRIPTS, copy_of
+
 PACKAGE = json.loads((REPO / "package.json").read_text(encoding="utf-8"))
-SCRIPTS: dict[str, str] = PACKAGE["scripts"]
 VITEST = REPO / "node_modules" / ".bin" / "vitest"
 COPIED = ("src", "package.json", "tsconfig.json", "vitest.config.ts")
 MEASURES = ("lines", "branches", "functions", "statements")
@@ -50,18 +49,6 @@ def untested(functions: int) -> str:
         "}\n\n"
         for i in range(functions)
     )
-
-
-def make_copy(root: Path) -> Path:
-    root.mkdir()
-    for name in COPIED:
-        source = REPO / name
-        if source.is_dir():
-            shutil.copytree(source, root / name)
-        else:
-            shutil.copy2(source, root / name)
-    (root / "node_modules").symlink_to(REPO / "node_modules")
-    return root
 
 
 def coverage(root: Path, *extra: str) -> subprocess.CompletedProcess[str]:
@@ -104,7 +91,7 @@ def totals(root: Path) -> dict[str, float]:
 
 @pytest.fixture(scope="module")
 def today(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    return make_copy(tmp_path_factory.mktemp("today") / "copy")
+    return copy_of(COPIED, tmp_path_factory.mktemp("today") / "copy")
 
 
 @pytest.mark.slow
@@ -131,7 +118,7 @@ def test_a_source_file_that_no_test_loads_lowers_the_figure(
     today: Path, tmp_path: Path, suffix: str
 ) -> None:
     before = totals(today)
-    copy = make_copy(tmp_path / "copy")
+    copy = copy_of(COPIED, tmp_path / "copy")
     (copy / "src" / f"untested{suffix}").write_text(untested(3), encoding="utf-8")
 
     after = totals(copy)
@@ -141,7 +128,7 @@ def test_a_source_file_that_no_test_loads_lowers_the_figure(
 
 @pytest.mark.slow
 def test_coverage_under_the_floor_fails_and_says_so(tmp_path: Path) -> None:
-    copy = make_copy(tmp_path / "copy")
+    copy = copy_of(COPIED, tmp_path / "copy")
     (copy / "src" / "untested.ts").write_text(untested(400), encoding="utf-8")
 
     result = coverage(copy)
@@ -156,7 +143,7 @@ def test_coverage_under_the_floor_fails_and_says_so(tmp_path: Path) -> None:
 @pytest.mark.slow
 @pytest.mark.parametrize("folder", ["stray", ".claude/worktrees/w/src", "dashboard/dist"])
 def test_a_test_outside_src_is_not_collected(tmp_path: Path, folder: str) -> None:
-    copy = make_copy(tmp_path / "copy")
+    copy = copy_of(COPIED, tmp_path / "copy")
     (copy / folder).mkdir(parents=True)
     failing = (
         'import { expect, it } from "vitest";\n\n'

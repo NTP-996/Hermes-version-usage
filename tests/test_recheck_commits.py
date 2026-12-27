@@ -7,20 +7,19 @@ commit on, and each commit from the privacy check's first commit on, passes that
 
 from __future__ import annotations
 
-import os
 import shutil
 import subprocess
 from pathlib import Path
 
 import pytest
 
+from throwaway import REPO, git_user
+
 # It starts programs: the commit hook leaves it to the push gate (D-040).
 pytestmark = pytest.mark.slow
 
-REPO = Path(__file__).resolve().parents[1]
 RECHECK = REPO / "scripts" / "recheck-commits.sh"
 AT = "@"
-NO_REPLY = "12345+someone" + AT + "users.noreply.github.com"
 HOME = "/" + "home/"
 
 
@@ -28,13 +27,7 @@ def git(repo: Path, *args: str) -> subprocess.CompletedProcess[str]:
     """Run git in `repo` with no global or system configuration, as a throwaway user."""
     env = {
         "PATH": "/usr/bin:/bin",
-        "HOME": str(repo),
-        "GIT_CONFIG_GLOBAL": os.devnull,
-        "GIT_CONFIG_NOSYSTEM": "1",
-        "GIT_AUTHOR_NAME": "someone",
-        "GIT_AUTHOR_EMAIL": NO_REPLY,
-        "GIT_COMMITTER_NAME": "someone",
-        "GIT_COMMITTER_EMAIL": NO_REPLY,
+        **git_user(repo),
     }
     return subprocess.run(
         ["git", "-C", str(repo), *args],

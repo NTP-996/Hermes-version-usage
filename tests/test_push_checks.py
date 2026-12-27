@@ -21,7 +21,8 @@ from pathlib import Path
 
 import pytest
 
-REPO = Path(__file__).resolve().parents[1]
+from throwaway import REPO, git_user
+
 CHECKS = REPO / "scripts" / "push-checks.sh"
 # What a clone needs to push through the hook: the hook, its scripts, and Husky's wrapper.
 COPIED = (
@@ -35,7 +36,6 @@ COPIED = (
     "scripts/privacy-check.sh",
 )
 AT = "@"
-NO_REPLY = "12345+someone" + AT + "users.noreply.github.com"
 PRIVATE = "someone" + AT + "example.org"
 HOME = "/" + "home/"  # in two parts, which the privacy check of this file's own commit lets pass
 # The git variables that reach the gate: the user's configuration files and git's own programs, as
@@ -83,14 +83,8 @@ def environment(tmp_path: Path) -> dict[str, str]:
     return {
         **keep,
         "PATH": os.pathsep.join((str(tmp_path / "bin"), keep["PATH"])),
-        "HOME": str(tmp_path),
-        "GIT_CONFIG_GLOBAL": os.devnull,
-        "GIT_CONFIG_NOSYSTEM": "1",
+        **git_user(tmp_path),
         "GIT_EXEC_PATH": programs(),
-        "GIT_AUTHOR_NAME": "someone",
-        "GIT_AUTHOR_EMAIL": NO_REPLY,
-        "GIT_COMMITTER_NAME": "someone",
-        "GIT_COMMITTER_EMAIL": NO_REPLY,
         "STAND_IN_RECORD": str(tmp_path / "record.txt"),
     }
 

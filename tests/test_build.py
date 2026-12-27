@@ -7,18 +7,16 @@ that links this repository's node_modules, and run there what package.json runs.
 
 from __future__ import annotations
 
-import json
-import shutil
 import subprocess
 from pathlib import Path
 
 import pytest
 
+from throwaway import REPO, SCRIPTS, copy_of
+
 # It starts programs: the commit hook leaves it to the push gate (D-040).
 pytestmark = pytest.mark.slow
 
-REPO = Path(__file__).resolve().parents[1]
-SCRIPTS: dict[str, str] = json.loads((REPO / "package.json").read_text(encoding="utf-8"))["scripts"]
 TSC = REPO / "node_modules" / ".bin" / "tsc"
 BANNER = (
     "/* hermes-version-usage dashboard plugin, built from src/ by scripts/build.ts; do not edit */"
@@ -28,14 +26,7 @@ BANNER = (
 @pytest.fixture
 def copy(tmp_path: Path) -> Path:
     """A throwaway copy of what the build and the type check read."""
-    root = tmp_path / "copy"
-    root.mkdir()
-    for folder in ("src", "scripts"):
-        shutil.copytree(REPO / folder, root / folder)
-    for name in ("package.json", "tsconfig.json"):
-        shutil.copy(REPO / name, root / name)
-    (root / "node_modules").symlink_to(REPO / "node_modules")
-    return root
+    return copy_of(("src", "scripts", "package.json", "tsconfig.json"), tmp_path / "copy")
 
 
 def build_script(root: Path) -> Path:

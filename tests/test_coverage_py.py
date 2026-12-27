@@ -7,7 +7,6 @@ the floor, and on one covered at it.
 
 from __future__ import annotations
 
-import json
 import os
 import shlex
 import subprocess
@@ -16,8 +15,8 @@ from pathlib import Path
 
 import pytest
 
-REPO = Path(__file__).resolve().parents[1]
-SCRIPTS: dict[str, str] = json.loads((REPO / "package.json").read_text(encoding="utf-8"))["scripts"]
+from throwaway import SCRIPTS
+
 MEASURED = ["dashboard", "hvm", "plugin"]
 # Five functions: their five `def` lines run when the package is imported, and each call covers
 # one more of its ten statements.

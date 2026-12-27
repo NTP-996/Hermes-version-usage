@@ -8,18 +8,16 @@ repository's node_modules, change it there, and run `format:check:ts` as package
 
 from __future__ import annotations
 
-import json
-import shutil
 import subprocess
 from pathlib import Path
 
 import pytest
 
+from throwaway import REPO, SCRIPTS, copy_of
+
 # It starts programs: the commit hook leaves it to the push gate (D-040).
 pytestmark = pytest.mark.slow
 
-REPO = Path(__file__).resolve().parents[1]
-SCRIPTS: dict[str, str] = json.loads((REPO / "package.json").read_text(encoding="utf-8"))["scripts"]
 COPIED = (
     "src",
     "scripts",
@@ -41,14 +39,7 @@ def statement(width: int) -> str:
 @pytest.fixture
 def copy(tmp_path: Path) -> Path:
     """What Prettier reads, copied, with this repository's node_modules linked."""
-    for name in COPIED:
-        source = REPO / name
-        if source.is_dir():
-            shutil.copytree(source, tmp_path / name)
-        else:
-            shutil.copy2(source, tmp_path / name)
-    (tmp_path / "node_modules").symlink_to(REPO / "node_modules")
-    return tmp_path
+    return copy_of(COPIED, tmp_path)
 
 
 def check(root: Path) -> subprocess.CompletedProcess[str]:

@@ -5,15 +5,14 @@ The gate writes a line for each check, and `verify` has a name of its own (01.2.
 
 from __future__ import annotations
 
-import json
 import os
 import subprocess
 from pathlib import Path
 
 import pytest
 
-REPO = Path(__file__).resolve().parents[1]
-SCRIPTS: dict[str, str] = json.loads((REPO / "package.json").read_text(encoding="utf-8"))["scripts"]
+from throwaway import REPO, SCRIPTS
+
 GATE = REPO / "scripts" / "gate.sh"
 VITEST = REPO / "node_modules" / ".bin" / "vitest"
 

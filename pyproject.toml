@@ -32,6 +32,7 @@ patch = ["subprocess"]
 [tool.ruff]
 target-version = "py312"
 line-length = 100
+src = [".", "dashboard", "tests"]  # where our own modules lie, for the order of the imports
 
 [tool.ruff.lint]
 select = [
@@ -63,9 +64,6 @@ max-positional-args = 3
 
 [tool.ruff.format]
 exclude = ["*.md"]  # the Python only: ruff would format code blocks too, in the lab's fixtures as well
-
-[tool.ruff.lint.isort]
-known-first-party = ["version_usage", "hvm"]
 
 [tool.mypy]
 strict = true

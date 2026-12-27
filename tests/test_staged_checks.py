@@ -17,9 +17,9 @@ from pathlib import Path
 
 import pytest
 
-REPO = Path(__file__).resolve().parents[1]
+from throwaway import REPO, SCRIPTS, git_user
+
 CHECKS = REPO / "scripts" / "staged-checks.sh"
-SCRIPTS: dict[str, str] = json.loads((REPO / "package.json").read_text(encoding="utf-8"))["scripts"]
 CONFIGURATION = (
     "pyproject.toml",
     "package.json",
@@ -28,7 +28,6 @@ CONFIGURATION = (
     "vitest.config.ts",
     ".prettierrc.json",
 )
-NO_REPLY = "12345+someone@users.noreply.github.com"
 HOME = "/" + "home/"  # in two parts, which the privacy check of this file's own commit lets pass
 
 CALC = "dashboard/version_usage/calc.py"
@@ -152,13 +151,7 @@ def environment(root: Path) -> dict[str, str]:
     }
     return {
         **keep,
-        "HOME": str(root),
-        "GIT_CONFIG_GLOBAL": os.devnull,
-        "GIT_CONFIG_NOSYSTEM": "1",
-        "GIT_AUTHOR_NAME": "someone",
-        "GIT_AUTHOR_EMAIL": NO_REPLY,
-        "GIT_COMMITTER_NAME": "someone",
-        "GIT_COMMITTER_EMAIL": NO_REPLY,
+        **git_user(root),
         "MYPY_CACHE_DIR": str(root.parent.parent / "mypy-cache"),
         "NO_COLOR": "1",
     }
@@ -240,7 +233,8 @@ def test_unformatted_python_is_refused(repo: Path, folder: str) -> None:
 
 @pytest.mark.slow
 def test_a_python_function_that_is_too_long_is_refused(repo: Path) -> None:
-    shutil.copy(REPO / "tests" / "test_lint_py.py", repo / "tests")
+    for name in ("test_lint_py.py", "throwaway.py"):
+        shutil.copy(REPO / "tests" / name, repo / "tests")
     lines = "    n += 1\n" * 48
     stage(repo, "dashboard/version_usage/long.py", f"def f(n: int) -> int:\n{lines}    return n\n")
 

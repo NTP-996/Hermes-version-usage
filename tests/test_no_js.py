@@ -14,10 +14,11 @@ from pathlib import Path
 
 import pytest
 
+from throwaway import REPO, git_user
+
 # It starts programs: the commit hook leaves it to the push gate (D-040).
 pytestmark = pytest.mark.slow
 
-REPO = Path(__file__).resolve().parents[1]
 CHECK = REPO / "scripts" / "no-js.sh"
 CODE = "export const answer = 42;\n"
 
@@ -26,14 +27,8 @@ def environment(root: Path) -> dict[str, str]:
     """git with no user or system configuration, a made-up identity, and no repository above."""
     return {
         "PATH": os.environ["PATH"],
-        "HOME": str(root),
-        "GIT_CONFIG_GLOBAL": os.devnull,
-        "GIT_CONFIG_NOSYSTEM": "1",
+        **git_user(root),
         "GIT_CEILING_DIRECTORIES": str(root.parent),
-        "GIT_AUTHOR_NAME": "someone",
-        "GIT_AUTHOR_EMAIL": "someone@example.com",
-        "GIT_COMMITTER_NAME": "someone",
-        "GIT_COMMITTER_EMAIL": "someone@example.com",
     }
 
 

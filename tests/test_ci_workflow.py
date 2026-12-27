@@ -9,11 +9,11 @@ from __future__ import annotations
 
 import re
 import subprocess
-from pathlib import Path
 
 import pytest
 
-REPO = Path(__file__).resolve().parents[1]
+from throwaway import REPO
+
 WORKFLOW = REPO / ".github" / "workflows" / "ci.yml"
 README = REPO / "README.md"
 PYTHON = (REPO / ".python-version").read_text(encoding="utf-8").strip()

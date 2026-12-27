@@ -12,10 +12,10 @@ from pathlib import Path
 from types import ModuleType
 from typing import IO
 
-import plugin_api
 import pytest
-from plugin_http import load_alone, request
 
+import plugin_api
+from plugin_http import load_alone, request
 from version_usage.hermes_state import PLUGIN_NAME
 
 NOW = 1797000000.0

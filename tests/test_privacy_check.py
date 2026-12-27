@@ -15,12 +15,12 @@ from pathlib import Path
 
 import pytest
 
-REPO = Path(__file__).resolve().parents[1]
+from throwaway import NO_REPLY, REPO, git_user
+
 CHECK = REPO / "scripts" / "privacy-check.sh"
 HOOK = REPO / ".husky" / "pre-commit"
 MERGE_HOOK = REPO / ".husky" / "pre-merge-commit"
 AT = "@"
-NO_REPLY = "12345+someone" + AT + "users.noreply.github.com"
 # What GitHub writes: [<id>+]<login>@users.noreply.github.com, a bot's login ending in [bot].
 GENUINE_NO_REPLY = [
     NO_REPLY,
@@ -132,13 +132,8 @@ def environment(
     return {
         **({"LC_ALL": locale} if locale else {}),
         "PATH": "/usr/bin:/bin",
-        "HOME": str(repo),
-        "GIT_CONFIG_GLOBAL": os.devnull,
-        "GIT_CONFIG_NOSYSTEM": "1",
-        "GIT_AUTHOR_NAME": "someone",
+        **git_user(repo),
         "GIT_AUTHOR_EMAIL": author,
-        "GIT_COMMITTER_NAME": "someone",
-        "GIT_COMMITTER_EMAIL": NO_REPLY,
         **(extra or {}),
     }
 

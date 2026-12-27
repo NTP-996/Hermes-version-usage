@@ -14,7 +14,8 @@ from pathlib import Path
 
 import pytest
 
-REPO = Path(__file__).resolve().parents[1]
+from throwaway import REPO
+
 VERIFY = REPO / "scripts" / "verify.sh"
 GATE = REPO / "scripts" / "gate.sh"
 # A stand-in for pnpm. It records each call, with Volta's switch and pnpm's `if-present`.

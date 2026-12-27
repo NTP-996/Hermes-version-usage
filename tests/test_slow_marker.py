@@ -17,7 +17,8 @@ from pathlib import Path
 
 import pytest
 
-REPO = Path(__file__).resolve().parents[1]
+from throwaway import REPO
+
 PROJECT = '[tool.pytest.ini_options]\ntestpaths = ["tests"]\nmarkers = ["slow: starts programs"]\n'
 SLOW = "@pytest.mark.slow"
 START = '    subprocess.run(["true"], check=True)'

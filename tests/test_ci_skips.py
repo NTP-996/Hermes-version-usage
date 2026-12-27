@@ -14,7 +14,8 @@ from pathlib import Path
 
 import pytest
 
-REPO = Path(__file__).resolve().parents[1]
+from throwaway import REPO
+
 SKIPS = REPO / "scripts" / "ci-skips.sh"
 LIST = REPO / "tests" / "expected-skips.txt"
 SUITE = """\
