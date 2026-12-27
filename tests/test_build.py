@@ -7,6 +7,7 @@ that links this repository's node_modules, and run there what package.json runs.
 
 from __future__ import annotations
 
+import json
 import subprocess
 from pathlib import Path
 
@@ -21,6 +22,21 @@ TSC = REPO / "node_modules" / ".bin" / "tsc"
 BANNER = (
     "/* hermes-version-usage dashboard plugin, built from src/ by scripts/build.ts; do not edit */"
 )
+MANIFEST = json.loads((REPO / "dashboard" / "manifest.json").read_text(encoding="utf-8"))
+# What the dashboard gives a plugin before it runs its script. This one prints the panel it gets. A
+# page has no require(): a bundle that asks for its React that way is dead in the dashboard.
+DASHBOARD = """
+const React = require("react");
+const { renderToStaticMarkup } = require("react-dom/server");
+const Box = ({ children }) => React.createElement("div", null, children);
+const print = (_name, _slot, Panel) =>
+  console.log(renderToStaticMarkup(React.createElement(Panel)));
+const page = {
+  __HERMES_PLUGIN_SDK__: { React, components: { Card: Box, CardContent: Box } },
+  __HERMES_PLUGINS__: { register: () => {}, registerSlot: print },
+};
+require("vm").runInNewContext(require("fs").readFileSync(process.argv[1], "utf8"), page);
+"""
 
 
 @pytest.fixture
@@ -47,14 +63,31 @@ def build(root: Path) -> subprocess.CompletedProcess[str]:
     )
 
 
-def test_the_build_writes_the_bundle_and_the_style_and_names_its_script(copy: Path) -> None:
+def test_the_build_writes_the_files_that_the_manifest_names_with_a_note_on_top(copy: Path) -> None:
     result = build(copy)
 
     assert result.returncode == 0, result.stderr
-    bundle = (copy / "dashboard" / "dist" / "index.js").read_text(encoding="utf-8")
-    style = (copy / "dashboard" / "dist" / "style.css").read_text(encoding="utf-8")
+    bundle = (copy / "dashboard" / MANIFEST["entry"]).read_text(encoding="utf-8")
+    style = (copy / "dashboard" / MANIFEST["css"]).read_text(encoding="utf-8")
     assert bundle.startswith(BANNER + "\n")
     assert style.startswith(BANNER + "\n")
+
+
+def test_the_bundle_draws_both_cards_with_the_react_of_the_dashboard(copy: Path) -> None:
+    built = build(copy)
+    assert built.returncode == 0, built.stderr
+
+    page = subprocess.run(
+        ["node", "-e", DASHBOARD, str(copy / "dashboard" / MANIFEST["entry"])],
+        cwd=copy,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert page.returncode == 0, page.stderr
+    assert "Tokens by Hermes version" in page.stdout
+    assert "Version lab" in page.stdout
 
 
 @pytest.mark.parametrize(

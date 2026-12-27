@@ -313,12 +313,14 @@ def test_an_unknown_source_is_refused_before_hermes_is_asked(
     assert (hermes.git_asked, hermes.queries) == ([], [])
 
 
-def test_the_manifest_names_the_data_folder_and_the_module_of_the_routes() -> None:
-    module = Path(plugin_api.__file__)
+def test_the_manifest_names_the_parts_of_the_plugin_and_hides_its_tab() -> None:
+    routes = Path(plugin_api.__file__)
 
-    manifest = json.loads(module.with_name("manifest.json").read_text(encoding="utf-8"))
+    manifest = json.loads(routes.with_name("manifest.json").read_text(encoding="utf-8"))
 
-    assert (manifest["name"], manifest["api"]) == (PLUGIN_NAME, module.name)
+    assert (manifest["name"], manifest["api"]) == (PLUGIN_NAME, routes.name)
+    assert manifest["slots"] == ["analytics:top"]  # the slot of the page: src/index.test.tsx
+    assert manifest["tab"]["hidden"] is True  # the panel is on the Analytics page, not in the menu
 
 
 def test_the_timeline_is_saved_when_it_changed_and_only_then(

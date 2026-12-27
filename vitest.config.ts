@@ -3,6 +3,7 @@
 // counts every TypeScript file of src/ but the tests, declarations and .mts and .cts files included, also one that no
 // test loads (R-066, R-083), and fails under 80 % for lines, branches, functions or statements. The text report
 // prints the measured figures. A test refuses a coverage hint in src/, which would take code out of the count.
+// The tests run in UTC, because the panel shows a day in the time zone of the computer it runs on.
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
@@ -10,6 +11,7 @@ export default defineConfig({
   esbuild: { include: /\.(m?ts|cts|[jt]sx)$/ },
   test: {
     include: ["src/**/*.test.{ts,tsx}"],
+    env: { TZ: "UTC" },
     coverage: {
       provider: "v8",
       include: ["src/**/*.{ts,tsx,mts,cts}"],

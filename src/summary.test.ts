@@ -48,16 +48,21 @@ function summaryOf(raw: unknown): Summary {
 
 describe("parseSummary", () => {
   it("accepts the API response as-is", () => {
-    const raw = payload([row("v0.24.0", 3), row("v0.23.4", 9)]);
+    // A value of its own for each field, so that none can be read under another one's name.
+    const figures = {
+      cache_read_tokens: 11,
+      reasoning_tokens: 12,
+      estimated_cost_usd: 0.13,
+      actual_cost_usd: 0.14,
+      cost_per_session: 0.15,
+      cache_read_per_session: 16,
+      change_pct: { tokens_per_session: 17, tokens_per_call: 18, cost_per_session: 19 },
+      flags: { tokens_per_session: "up", tokens_per_call: "down", cost_per_session: "flat" },
+      low_sample: true,
+    };
+    const raw = payload([row("v0.24.0", 3, figures), row("v0.23.4", 9), row("earlier install", 0)]);
 
-    const parsed = summaryOf(raw);
-
-    expect(parsed.current_version).toBe("v0.24.0");
-    expect(parsed.versions.map((v) => [v.version, v.sessions])).toEqual([
-      ["v0.24.0", 3],
-      ["v0.23.4", 9],
-    ]);
-    expect(parsed.versions[1]?.since).toBe(1795700000);
+    expect(parseSummary(raw)).toEqual({ ok: true, value: raw });
   });
 
   it.each(["up", "down", "flat", null])("accepts a row whose changes are flagged %s", (flag) => {
@@ -92,7 +97,7 @@ describe("parseSummary", () => {
 describe("defaultSelection", () => {
   it("shows the running version compared with the newest older version that has sessions", () => {
     const summary = summaryOf(
-      payload([row("v0.24.0", 0), row("v0.23.9", 0), row("v0.23.4", 7), row("earlier install", 2)]),
+      payload([row("v0.24.0", 0), row("v0.23.9", 0), row("v0.23.4", 1), row("earlier install", 2)]),
     );
 
     expect(defaultSelection(summary)).toEqual({ version: "v0.24.0", compareWith: "v0.23.4" });

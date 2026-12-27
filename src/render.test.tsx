@@ -213,7 +213,7 @@ it.each([
 it.each([
   [10, true],
   [50, false],
-])("with a threshold of %i %% from the server, a change of 21.7 %% is marked: %s", (threshold, marked) => {
+])("with a threshold of %i percent from the server, a change of 21.7 percent is marked: %s", (threshold, marked) => {
   const summary = { ...SUMMARY, flag_threshold_pct: threshold };
   const newer = row("v2", 12, { tokens_per_session: 1400 });
 
@@ -261,7 +261,8 @@ it("the version panel loads the summary of its filters, and again when one of th
   const cancel = load?.();
 
   expect(sdk.fetchJSON).toHaveBeenCalledWith("/api/plugins/version-usage/summary?model=some%2Fmodel&source=automated");
-  expect(changes).toEqual([sdk, "some/model", "automated"]);
+  // In any order, and with the sdk or without it, but with nothing else: or it would load without end.
+  expect(new Set([sdk, ...(changes ?? [])])).toEqual(new Set([sdk, "some/model", "automated"]));
   expect(cancel).toBeTypeOf("function"); // for React, before the next load
 });
 
@@ -311,7 +312,7 @@ it.each([
     effect.mock.calls.forEach(([start]) => start());
     vi.advanceTimersByTime(10_000);
 
-    const load = effect.mock.calls[0]?.[0];
+    const load = memo.mock.calls[0]?.[0];
     expect(sdk.fetchJSON.mock.calls).toEqual(Array.from({ length: loads }, () => [LAB_URL]));
     expect(changed).not.toHaveBeenCalled(); // what is shown stays until the answer arrives
     expect(effect.mock.calls.map(([, changes]) => changes)).toEqual([[load], [runs, load]]);
@@ -332,6 +333,16 @@ it("the lab section names the prompts of its suite, and marks a change of more t
   const html = renderWith([{ ...LAB, comparisons }, null, false], <Lab />);
 
   expect(html).toMatch(/Read a file.*vu-flat.*Search a folder.*vu-up/);
+});
+
+it.each([
+  [0, "Run tests"],
+  [1, "Run again"],
+])("the button of a version with %i finished runs says: %s", (runs, label) => {
+  const running = version("v0.23.4", { runs, job: { ...JOB, version: "v0.23.4", state: "running", done: runs } });
+  const Lab = makeLabSection(SDK);
+
+  expect(renderWith([{ ...LAB, versions: [running] }, null, false], <Lab />)).toContain(`>${label}</button>`);
 });
 
 it("a button of the lab section starts the tests of its version", () => {

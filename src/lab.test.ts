@@ -8,7 +8,7 @@ function stats(runs: number, tokens: number | null, change: number | null = null
     runs,
     tokens_per_session: tokens,
     tokens_per_call: tokens === null ? null : tokens / 2,
-    api_calls_per_session: runs ? 2 : null,
+    api_calls_per_session: runs ? 3 : null,
     change_pct: change,
   };
 }
@@ -51,15 +51,9 @@ function labOf(raw: unknown): LabState {
 
 describe("parseLab", () => {
   it("accepts the API response as-is", () => {
-    const lab = labOf(payload({ "v0.23.5": job("v0.23.5", "running") }));
+    const raw = payload({ "v0.23.5": job("v0.23.5", "running") });
 
-    expect(lab.versions.map((v) => [v.version, v.job?.state ?? null])).toEqual([
-      ["v0.23.4", null],
-      ["v0.23.5", "running"],
-      ["v0.23.6", null],
-    ]);
-    expect(lab.comparisons[0]?.versions["v0.23.6"]?.change_pct).toBe(17.6);
-    expect(lab.prompts.map((p) => p.id)).toEqual(["plain", "read", "search"]);
+    expect(parseLab(raw)).toEqual({ ok: true, value: raw });
   });
 
   it.each(["running", "finished", "failed"])("accepts a job that is %s", (state) => {
