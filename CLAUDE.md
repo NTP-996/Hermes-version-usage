@@ -33,8 +33,11 @@ tracing; the routes stay under Hermes' plugin path.
 - Pure functions and immutable data: in force for TypeScript, the target for Python and Rust until the owner answers
   Q-016 (R-029). Errors are values in TypeScript, not exceptions. Files, processes, the network and the clock stay at
   the edges, passed in as parameters.
-- Layers: route handlers are thin; `dashboard/version_usage/` holds the logic. In hvm: `cli/` → `usecases/` → `core/`,
-  with `ports.py` and `adapters/` for everything outside.
+- Layers: a route in `dashboard/plugin_api.py` checks its input, calls one service of `dashboard/version_usage/`, and
+  turns the result or the failure into an answer. `summary_service.py` returns a type of its own; apart from the clock,
+  it gets what is outside from `hermes_state.py`, `gitinfo.py` and `store.py`. `lab_service.py` still returns JSON, and
+  reads the lab's files and starts its runner itself, until 05.3.3 removes the lab. The other modules only compute. In
+  hvm: `cli/` → `usecases/` → `core/`, with `ports.py` and `adapters/` for everything outside.
 - Functions stay under 50 lines, 3 levels of nesting and a complexity of 10. The linter checks this in TypeScript only.
 - Code that Hermes loads uses only the standard library and what Hermes itself provides. It never changes Hermes' own
   code, and reads the session store of the live Hermes only through Hermes' public readers. (The Version lab reads
@@ -144,7 +147,7 @@ coverage tool (01.6.1).
 ## Layout
 
 `src/` the dashboard UI (TypeScript and React), bundled by `scripts/build.ts` into `dashboard/dist/` ·
-`dashboard/plugin_api.py` the API routes the dashboard loads · `dashboard/version_usage/` the pure logic ·
+`dashboard/plugin_api.py` the API routes the dashboard loads · `dashboard/version_usage/` the work behind them ·
 `dashboard/lab_runner.py` and `lab/` the Version lab · `plugin/` the `plugin.yaml` and a `register(ctx)` that does
 nothing, which the gateway imports · `hvm/` the version manager (R1, Python) and `tests/hvm_tests/` ·
 `scripts/` install, build, check and lab scripts.

@@ -12,8 +12,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
 
+import plugin_api
 import pytest
-from plugin_http import load_plugin_api, request
+from plugin_http import load_alone, request
+
+from version_usage.hermes_state import PLUGIN_NAME
 
 NOW = 1797000000.0
 REFLOG = (
@@ -113,6 +116,11 @@ def hermes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Hermes:
     return fake
 
 
+@pytest.fixture
+def api(monkeypatch: pytest.MonkeyPatch) -> ModuleType:
+    return load_alone(plugin_api.__file__, monkeypatch)
+
+
 SESSIONS = [
     Row(1795800000.0, input_tokens=70, output_tokens=30, api_call_count=1),
     Row(
@@ -136,11 +144,11 @@ TIMELINE = [
 
 
 def test_the_summary_holds_the_figures_of_each_version_newest_first(
-    hermes: Hermes, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    hermes: Hermes, tmp_path: Path, api: ModuleType
 ) -> None:
     hermes.rows = SESSIONS
 
-    status, body = request(load_plugin_api(monkeypatch), "GET", "/summary")
+    status, body = request(api, "GET", "/summary")
 
     assert status == 200
     assert body == {
@@ -257,11 +265,11 @@ def test_the_summary_holds_the_figures_of_each_version_newest_first(
     ],
 )
 def test_the_summary_counts_only_the_sessions_asked_for(
-    hermes: Hermes, monkeypatch: pytest.MonkeyPatch, query: str, sessions: list[int]
+    hermes: Hermes, api: ModuleType, query: str, sessions: list[int]
 ) -> None:
     hermes.rows = SESSIONS
 
-    status, body = request(load_plugin_api(monkeypatch), "GET", f"/summary{query}")
+    status, body = request(api, "GET", f"/summary{query}")
 
     assert status == 200
     assert isinstance(body, dict)
@@ -270,51 +278,52 @@ def test_the_summary_counts_only_the_sessions_asked_for(
 
 
 def test_an_unknown_source_is_refused_before_hermes_is_asked(
-    hermes: Hermes, monkeypatch: pytest.MonkeyPatch
+    hermes: Hermes, api: ModuleType
 ) -> None:
-    answer = request(load_plugin_api(monkeypatch), "GET", "/summary?source=robots")
+    answer = request(api, "GET", "/summary?source=robots")
 
     detail = "source must be one of ['all', 'automated', 'interactive']"
     assert answer == (400, {"detail": detail})
     assert (hermes.git_asked, hermes.queries) == ([], [])
 
 
-def test_the_timeline_is_saved_when_it_changed_and_only_then(
-    hermes: Hermes, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    saved = hermes.data / "version-usage" / "timeline.json"
-    plugin_api = load_plugin_api(monkeypatch)
+def test_the_data_folder_has_the_name_that_the_manifest_gives_the_plugin() -> None:
+    manifest = Path(plugin_api.__file__).with_name("manifest.json")
 
-    request(plugin_api, "GET", "/summary")
+    assert json.loads(manifest.read_text(encoding="utf-8"))["name"] == PLUGIN_NAME
+
+
+def test_the_timeline_is_saved_when_it_changed_and_only_then(
+    hermes: Hermes, api: ModuleType
+) -> None:
+    saved = hermes.data / PLUGIN_NAME / "timeline.json"
+
+    request(api, "GET", "/summary")
     first = saved.stat().st_ino
-    request(plugin_api, "GET", "/summary")
+    request(api, "GET", "/summary")
 
     assert json.loads(saved.read_text(encoding="utf-8")) == TIMELINE
     assert saved.stat().st_ino == first  # a save replaces the file
 
 
-def test_a_version_seen_for_the_first_time_starts_now(
-    hermes: Hermes, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_a_version_seen_for_the_first_time_starts_now(hermes: Hermes, api: ModuleType) -> None:
     hermes.commit = "ddd4444444"
 
-    _, body = request(load_plugin_api(monkeypatch), "GET", "/summary")
+    _, body = request(api, "GET", "/summary")
 
     assert isinstance(body, dict)
     assert body["current_version"] == "v0.25.0"
+    assert [(row["version"], row["sessions"]) for row in body["versions"]] == [("v0.25.0", 0)]
     assert body["timeline"] == [
         *TIMELINE,
         {"label": "v0.25.0", "commit": "ddd4444444", "since": NOW},
     ]
 
 
-def test_git_names_each_commit_once_for_all_requests(
-    hermes: Hermes, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    plugin_api = load_plugin_api(monkeypatch)
+def test_git_names_each_commit_once_for_all_requests(hermes: Hermes, api: ModuleType) -> None:
 
-    request(plugin_api, "GET", "/summary")
-    request(plugin_api, "GET", "/summary")
+    request(api, "GET", "/summary")
+    request(api, "GET", "/summary")
 
     assert hermes.git_asked == [
         "describe aaa1111111",
@@ -325,22 +334,22 @@ def test_git_names_each_commit_once_for_all_requests(
 
 
 def test_the_checked_out_commit_names_the_version_when_hermes_states_none(
-    hermes: Hermes, monkeypatch: pytest.MonkeyPatch
+    hermes: Hermes, api: ModuleType
 ) -> None:
     hermes.commit = None
 
-    _, body = request(load_plugin_api(monkeypatch), "GET", "/summary")
+    _, body = request(api, "GET", "/summary")
 
     assert isinstance(body, dict)
     assert body["current_version"] == "v0.24.0"
 
 
 def test_without_git_the_panel_uses_the_version_that_hermes_states(
-    hermes: Hermes, monkeypatch: pytest.MonkeyPatch
+    hermes: Hermes, api: ModuleType
 ) -> None:
     hermes.git_works, hermes.commit = False, None
 
-    status, body = request(load_plugin_api(monkeypatch), "GET", "/summary")
+    status, body = request(api, "GET", "/summary")
 
     assert status == 200
     assert isinstance(body, dict)

@@ -185,8 +185,8 @@ Layout: `src/` is the panel and the Version lab card (TypeScript + React from th
 bundled by `scripts/build.ts` into `dashboard/dist/`); `dashboard/plugin_api.py` holds the FastAPI routes
 under `/api/plugins/version-usage/`: `GET summary?model=&source=`, `GET lab`, and `POST lab/run?version=`,
 which starts `dashboard/lab_runner.py` in the background (one test run at a time); `dashboard/version_usage/`
-holds the pure, unit-tested logic (timeline, aggregation, git reading, the persisted record, the lab's test
-prompts and comparison). `lab/` holds the lab's settings and fixtures; `plugin/` the `plugin.yaml` and an empty
+does the work behind them: a service for the summary and one for the lab, the modules that read Hermes, git and the
+plugin's own files, and those that only compute. `lab/` holds the lab's settings and fixtures; `plugin/` the `plugin.yaml` and an empty
 `register(ctx)` that the gateway loads; `hvm/` the version manager and `tests/hvm_tests/` its tests. A new or changed
 API route needs a dashboard restart; a front-end change needs only the Plugins page's rescan.
 

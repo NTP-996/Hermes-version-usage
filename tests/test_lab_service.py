@@ -12,8 +12,11 @@ from pathlib import Path
 from types import ModuleType
 from typing import IO
 
+import plugin_api
 import pytest
-from plugin_http import load_plugin_api, request
+from plugin_http import load_alone, request
+
+from version_usage.hermes_state import PLUGIN_NAME
 
 NOW = 1797000000.0
 NOBODY = 2**22 + 1  # above the highest process id that Linux gives
@@ -42,8 +45,13 @@ def lab(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     return root
 
 
+@pytest.fixture
+def api(monkeypatch: pytest.MonkeyPatch) -> ModuleType:
+    return load_alone(plugin_api.__file__, monkeypatch)
+
+
 def results(lab: Path, version: str) -> Path:
-    folder = lab.parent / "data" / "version-usage" / "lab" / version
+    folder = lab.parent / "data" / PLUGIN_NAME / "lab" / version
     folder.mkdir(parents=True, exist_ok=True)
     return folder
 
@@ -101,14 +109,14 @@ def versions_of(body: object) -> dict[str, dict[str, object]]:
 
 
 def test_the_lab_answers_with_each_version_its_job_and_the_comparison(
-    lab: Path, monkeypatch: pytest.MonkeyPatch
+    lab: Path, api: ModuleType
 ) -> None:
     save_runs(lab, "v0.23.4", {"s1": (3000, 100, 1), "s2": (3200, None, 1)})
     save_runs(lab, "v0.23.6", {"s3": (6000, 300, 3)})
     save_job(lab, job("v0.23.4", "finished", None))
     save_job(lab, job("v0.23.6", "running", os.getpid()))
 
-    status, body = request(load_plugin_api(monkeypatch), "GET", "/lab")
+    status, body = request(api, "GET", "/lab")
 
     assert status == 200
     assert isinstance(body, dict)
@@ -165,7 +173,7 @@ def test_the_lab_answers_with_each_version_its_job_and_the_comparison(
 
 @pytest.mark.parametrize("database", ["missing", "not a database", "another schema"])
 def test_a_lab_home_whose_tokens_cannot_be_read_counts_no_run(
-    lab: Path, monkeypatch: pytest.MonkeyPatch, database: str
+    lab: Path, api: ModuleType, database: str
 ) -> None:
     save_runs(lab, "v0.23.4", {"s1": (3000, 100, 1)})
     db = lab / "v0.23.4" / "home" / "state.db"
@@ -177,7 +185,7 @@ def test_a_lab_home_whose_tokens_cannot_be_read_counts_no_run(
         con.execute("create table sessions (id text)")
         con.close()
 
-    status, body = request(load_plugin_api(monkeypatch), "GET", "/lab")
+    status, body = request(api, "GET", "/lab")
 
     assert status == 200
     assert versions_of(body)["v0.23.4"]["runs"] == 1
@@ -185,9 +193,7 @@ def test_a_lab_home_whose_tokens_cannot_be_read_counts_no_run(
     assert body["comparisons"][0]["versions"]["v0.23.4"] == EMPTY
 
 
-def test_a_running_job_whose_process_is_gone_reads_as_failed(
-    lab: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_a_running_job_whose_process_is_gone_reads_as_failed(lab: Path, api: ModuleType) -> None:
     record = {
         **job("v0.23.4", "running", NOBODY),
         "finished_at": 90.0,
@@ -195,7 +201,7 @@ def test_a_running_job_whose_process_is_gone_reads_as_failed(
     }
     save_job(lab, record)
 
-    _, body = request(load_plugin_api(monkeypatch), "GET", "/lab")
+    _, body = request(api, "GET", "/lab")
 
     assert versions_of(body)["v0.23.4"]["job"] == {
         **record,
@@ -206,7 +212,7 @@ def test_a_running_job_whose_process_is_gone_reads_as_failed(
 
 
 def test_a_job_whose_process_belongs_to_another_user_still_runs(
-    lab: Path, monkeypatch: pytest.MonkeyPatch
+    lab: Path, monkeypatch: pytest.MonkeyPatch, api: ModuleType
 ) -> None:
     def refused(pid: int, signal: int) -> None:
         raise PermissionError
@@ -214,22 +220,22 @@ def test_a_job_whose_process_belongs_to_another_user_still_runs(
     save_job(lab, job("v0.23.4", "running", 1))
     monkeypatch.setattr(os, "kill", refused)
 
-    _, body = request(load_plugin_api(monkeypatch), "GET", "/lab")
+    _, body = request(api, "GET", "/lab")
 
     assert versions_of(body)["v0.23.4"]["job"] == job("v0.23.4", "running", 1)
 
 
-def test_a_version_folder_without_its_launcher_is_not_installed(
-    lab: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_a_version_folder_without_its_launcher_is_not_installed(lab: Path, api: ModuleType) -> None:
     (lab / "v0.23.6" / "hermes").unlink()
 
-    _, body = request(load_plugin_api(monkeypatch), "GET", "/lab")
+    _, body = request(api, "GET", "/lab")
 
     assert versions_of(body)["v0.23.6"]["installed"] is False
 
 
-def test_the_lab_databases_are_opened_read_only(lab: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_the_lab_databases_are_opened_read_only(
+    lab: Path, monkeypatch: pytest.MonkeyPatch, api: ModuleType
+) -> None:
     save_runs(lab, "v0.23.4", {"s1": (3000, 100, 1)})
     opened: list[str] = []
     connect = sqlite3.connect
@@ -240,13 +246,13 @@ def test_the_lab_databases_are_opened_read_only(lab: Path, monkeypatch: pytest.M
 
     monkeypatch.setattr(sqlite3, "connect", spy)
 
-    request(load_plugin_api(monkeypatch), "GET", "/lab")
+    request(api, "GET", "/lab")
 
     assert opened == [f"file:{lab / 'v0.23.4' / 'home' / 'state.db'}?mode=ro"]
 
 
 def test_the_lab_databases_are_closed_after_reading(
-    lab: Path, monkeypatch: pytest.MonkeyPatch
+    lab: Path, monkeypatch: pytest.MonkeyPatch, api: ModuleType
 ) -> None:
     save_runs(lab, "v0.23.4", {"s1": (3000, 100, 1)})
     closed: list[bool] = []
@@ -262,17 +268,15 @@ def test_the_lab_databases_are_closed_after_reading(
 
     monkeypatch.setattr(sqlite3, "connect", spy)
 
-    request(load_plugin_api(monkeypatch), "GET", "/lab")
+    request(api, "GET", "/lab")
 
     assert closed == [True]
 
 
-def test_a_job_record_that_cannot_be_read_is_no_job(
-    lab: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_a_job_record_that_cannot_be_read_is_no_job(lab: Path, api: ModuleType) -> None:
     (results(lab, "v0.23.4") / "job.json").write_text("{half", encoding="utf-8")
 
-    _, body = request(load_plugin_api(monkeypatch), "GET", "/lab")
+    _, body = request(api, "GET", "/lab")
 
     assert versions_of(body)["v0.23.4"]["job"] is None
 
@@ -291,7 +295,7 @@ class Child:
 
 
 def test_a_started_run_is_recorded_and_a_second_one_is_refused(
-    lab: Path, monkeypatch: pytest.MonkeyPatch
+    lab: Path, monkeypatch: pytest.MonkeyPatch, api: ModuleType
 ) -> None:
     commands: list[list[str]] = []
     options_given: list[dict[str, object]] = []
@@ -302,26 +306,49 @@ def test_a_started_run_is_recorded_and_a_second_one_is_refused(
         return Child()
 
     monkeypatch.setattr(subprocess, "Popen", popen)
-    plugin_api = load_plugin_api(monkeypatch)
-    data = lab.parent / "data" / "version-usage" / "lab"
+    data = lab.parent / "data" / PLUGIN_NAME / "lab"
 
-    first = request(plugin_api, "POST", "/lab/run?version=v0.23.4")
-    second = request(plugin_api, "POST", "/lab/run?version=v0.23.6")
+    first = request(api, "POST", "/lab/run?version=v0.23.4")
+    second = request(api, "POST", "/lab/run?version=v0.23.6")
 
     started = {**job("v0.23.4", "running", Child.pid), "started_at": NOW, "done": 0}
     assert first == (200, {"job": started})
     assert json.loads((data / "v0.23.4" / "job.json").read_text(encoding="utf-8")) == started
     assert second == (409, {"detail": "a test run is already going on v0.23.4"})
     [[python, runner, *options]] = commands
-    assert (python, Path(runner).name) == (sys.executable, "lab_runner.py")
+    assert python == sys.executable
+    assert Path(runner).samefile(Path(plugin_api.__file__).with_name("lab_runner.py"))
     assert options == ["--version", "v0.23.4", "--lab", str(lab), "--data-dir", str(data)]
     [given] = options_given
     assert (given["stdin"], given["stderr"]) == (subprocess.DEVNULL, subprocess.STDOUT)
     assert given["start_new_session"] is True  # it outlives the dashboard
 
 
+def test_the_runner_process_gets_no_secret_of_the_dashboard(
+    lab: Path, monkeypatch: pytest.MonkeyPatch, api: ModuleType
+) -> None:
+    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-secret")
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "123:secret")
+    monkeypatch.setenv("PATH", "/usr/bin")
+    given: list[dict[str, str]] = []
+
+    def popen(cmd: list[str], *, env: dict[str, str], **_: object) -> Child:
+        given.append(env)
+        return Child()
+
+    monkeypatch.setattr(subprocess, "Popen", popen)
+
+    status, _ = request(api, "POST", "/lab/run?version=v0.23.4")
+
+    assert status == 200
+    [env] = given
+    assert "OPENROUTER_API_KEY" not in env
+    assert "TELEGRAM_BOT_TOKEN" not in env
+    assert env["PATH"] == "/usr/bin"
+
+
 def test_the_runners_output_is_added_to_the_versions_log(
-    lab: Path, monkeypatch: pytest.MonkeyPatch
+    lab: Path, monkeypatch: pytest.MonkeyPatch, api: ModuleType
 ) -> None:
     log = results(lab, "v0.23.4") / "runner.log"
     log.write_text("an earlier run\n", encoding="utf-8")
@@ -332,29 +359,28 @@ def test_the_runners_output_is_added_to_the_versions_log(
 
     monkeypatch.setattr(subprocess, "Popen", popen)
 
-    request(load_plugin_api(monkeypatch), "POST", "/lab/run?version=v0.23.4")
+    request(api, "POST", "/lab/run?version=v0.23.4")
 
     assert log.read_text(encoding="utf-8") == "an earlier run\nthis run\n"
 
 
 def test_a_started_runner_is_asked_later_whether_it_ended(
-    lab: Path, monkeypatch: pytest.MonkeyPatch
+    lab: Path, monkeypatch: pytest.MonkeyPatch, api: ModuleType
 ) -> None:
     # A child that ends stays a zombie until its parent asks for its exit code.
     child = Child()
     monkeypatch.setattr(subprocess, "Popen", lambda *_, **__: child)
-    plugin_api = load_plugin_api(monkeypatch)
-    request(plugin_api, "POST", "/lab/run?version=v0.23.4")
+    request(api, "POST", "/lab/run?version=v0.23.4")
 
-    request(plugin_api, "GET", "/lab")
+    request(api, "GET", "/lab")
 
     assert child.polls == 1
 
 
 @pytest.mark.parametrize("version", ["v0.23.5", "v9.9.9", "../lab/v0.23.4"])
 def test_a_version_that_the_lab_does_not_hold_is_refused(
-    lab: Path, monkeypatch: pytest.MonkeyPatch, version: str
+    lab: Path, api: ModuleType, version: str
 ) -> None:
-    answer = request(load_plugin_api(monkeypatch), "POST", f"/lab/run?version={version}")
+    answer = request(api, "POST", f"/lab/run?version={version}")
 
     assert answer == (404, {"detail": f"{version} is not installed in the version lab"})

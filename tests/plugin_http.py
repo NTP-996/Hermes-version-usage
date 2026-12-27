@@ -1,4 +1,4 @@
-"""Loads the plugin's API file as Hermes does, and calls its routes over HTTP in the test process.
+"""Loads the plugin's API file as Hermes does, and asks its routes over HTTP in the test process.
 
 Hermes imports ``dashboard/plugin_api.py`` alone, by its path, without its folder on ``sys.path``.
 The tests' own ``pythonpath`` holds that folder, so only a load like this one shows a module that
@@ -19,17 +19,17 @@ import pytest
 from fastapi import FastAPI
 from starlette.types import Message
 
-DASHBOARD = Path(__file__).resolve().parents[1] / "dashboard"
 PREFIX = "/api/plugins/version-usage"
 LOADED_BY_PATH = ("version_usage", "hermes_version_usage_core", "plugin_api")
 
 
-def load_plugin_api(monkeypatch: pytest.MonkeyPatch) -> ModuleType:
-    """``plugin_api.py``, loaded alone and by its path, with none of its modules imported before."""
-    monkeypatch.setattr(sys, "path", [p for p in sys.path if Path(p).resolve() != DASHBOARD])
+def load_alone(api_file: str, monkeypatch: pytest.MonkeyPatch) -> ModuleType:
+    """The API file, loaded alone and by its path, with none of its modules imported before."""
+    folder = Path(api_file).resolve().parent
+    monkeypatch.setattr(sys, "path", [p for p in sys.path if Path(p).resolve() != folder])
     for name in [n for n in sys.modules if n.split(".")[0] in LOADED_BY_PATH]:
         monkeypatch.delitem(sys.modules, name)
-    spec = importlib.util.spec_from_file_location("stand_in_host", DASHBOARD / "plugin_api.py")
+    spec = importlib.util.spec_from_file_location("loaded_by_hermes", api_file)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     monkeypatch.setitem(sys.modules, spec.name, module)

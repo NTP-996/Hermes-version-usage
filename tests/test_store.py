@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-from version_usage.store import load_entries, save_entries, write_json
+from version_usage.store import load_entries, read_json, save_entries, write_json
 from version_usage.timeline import VersionEntry
 
 
@@ -35,6 +35,18 @@ def test_a_missing_or_corrupt_file_reads_as_empty(tmp_path: Path) -> None:
 
     assert load_entries(tmp_path / "absent.json") == []
     assert load_entries(corrupt) == []
+
+
+def test_read_json_gives_the_saved_value_and_nothing_for_a_missing_or_corrupt_file(
+    tmp_path: Path,
+) -> None:
+    saved, corrupt = tmp_path / "saved.json", tmp_path / "corrupt.json"
+    write_json(saved, {"state": "running"})
+    corrupt.write_bytes(b'{"state": "\xff"}')
+
+    assert read_json(saved) == {"state": "running"}
+    assert read_json(corrupt) is None
+    assert read_json(tmp_path / "absent.json") is None
 
 
 def test_write_json_replaces_the_file_atomically(tmp_path: Path) -> None:

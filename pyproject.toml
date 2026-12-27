@@ -45,7 +45,7 @@ python_version = "3.12"
 mypy_path = ["dashboard", "."]
 files = ["dashboard", "plugin", "hvm", "tests"]
 
-# Hermes itself is not installed here; plugin_api.py imports it lazily at runtime.
+# Hermes itself is not installed here; hermes_state.py imports it lazily at runtime.
 [[tool.mypy.overrides]]
 module = ["hermes_cli", "hermes_cli.*", "persistence.*", "persistence_assembly", "plugins.*"]
 ignore_missing_imports = true

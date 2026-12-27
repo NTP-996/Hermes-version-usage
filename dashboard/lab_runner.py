@@ -1,4 +1,4 @@
-"""Run the version-lab test suite on one Hermes version (started detached by plugin_api.py).
+"""Run the version-lab test suite on one Hermes version (started detached by lab_service.py).
 
     python lab_runner.py --version v0.23.5 --lab ~/.hermes-lab --data-dir <plugin-data>/lab
 

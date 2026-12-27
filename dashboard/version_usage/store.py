@@ -1,4 +1,4 @@
-"""The plugin's own record of the version timeline (survives git reflog expiry)."""
+"""The plugin's own files: the version timeline, which outlives git's reflog, and JSON records."""
 
 from __future__ import annotations
 
@@ -14,15 +14,20 @@ from .timeline import VersionEntry, entries_from_json, entries_to_json
 
 def load_entries(path: Path) -> list[VersionEntry]:
     """Entries saved at ``path``; a missing or unreadable file means no record yet."""
-    try:
-        raw = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return []
-    return entries_from_json(raw)
+    return entries_from_json(read_json(path))
 
 
 def save_entries(path: Path, entries: Sequence[VersionEntry]) -> None:
     write_json(path, entries_to_json(entries))
+
+
+def read_json(path: Path) -> object:
+    """The JSON value saved at ``path``, or ``None`` when the file is missing or unreadable."""
+    try:
+        value: object = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return value
 
 
 def write_json(path: Path, data: object) -> None:
