@@ -106,6 +106,10 @@ PLANTED: dict[str, tuple[str, str]] = {
         "  a + b + c + d;\n",
         "max-params",
     ),
+    "a-debug-log.ts": (
+        "export function planted(n: number): number {\n  console.log(n);\n  return n;\n}\n",
+        "no-console",
+    ),
     "a-floating-promise.ts": (
         "export function planted(): void {\n  Promise.resolve(1);\n}\n",
         "@typescript-eslint/no-floating-promises",

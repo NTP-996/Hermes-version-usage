@@ -52,6 +52,8 @@ export default defineConfig([
       "max-depth": ["error", { max: 3 }],
       "max-lines-per-function": ["error", { max: 49 }],
       "max-params": ["error", { max: 3 }],
+      // No debug log stays in the code; the build script's message to people goes to console.error.
+      "no-console": ["error", { allow: ["error", "warn"] }],
       "no-restricted-syntax": [
         "error",
         { selector: "MemberExpression[property.name='only']", message: focused },
