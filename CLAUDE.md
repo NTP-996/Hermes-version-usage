@@ -7,8 +7,9 @@ public.**
 **This repository holds only code.** The backlog, the order of work, the decisions and the designs are in the owner's
 notes. This file and `README.md` are the only documents here: add no backlog, to-do list, plan, design, report or
 spike. Comments name a story (01.3.4), a decision (D-041), a call made for the owner (R-089) or a question (Q-026) by
-its id. `git show 2d938dd:docs/pm/change-log.md` and `git show 2d938dd:docs/pm/backlog/EPIC-01-workspace.md` show the
-last public text of each.
+its id. Their last public text: `git show 2d938dd:docs/pm/change-log.md` for the decisions, calls and questions, and
+for the stories one file for each epic, which `git show 2d938dd:docs/pm/backlog/` lists. What is newer, such as story
+01.7.6, is only in the owner's notes.
 
 ## Start of a session
 
@@ -82,12 +83,12 @@ uv run pytest -q -p no:cacheprovider -rs   # lists every skipped test and why (6
 ```
 
 `git push` runs the pre-push hook (01.3.4): it pushes only the commit checked out, from a working tree that does not
-differ from it, re-checks the commits that the remote's `main` lacks, as CI does, then runs the gate, about 100 s. A push
-that stalls after the gate is stopped by its process id and sent again with
+differ from it, re-checks the commits that the remote's `main` lacks, as CI does, then runs the gate, about 100 s. A
+push that stalls after the gate is stopped by its process id and sent again with
 `GIT_SSH_COMMAND='ssh -o ServerAliveInterval=15'`. Only CI runs the audits, the shells that are missing here, the check
-for unexpected skips and the install from the lockfiles, so read its result too. uv takes the
-Python that `.python-version` names, the one CI uses: with 3.12.8, two tests of `tests/test_slow_marker.py` fail, and so
-does every push.
+for unexpected skips and the install from the lockfiles, so read its result too. uv takes the Python that
+`.python-version` names, the one CI uses: with 3.12.8, two tests of `tests/test_slow_marker.py` fail, and so does every
+push.
 
 ## Always
 
@@ -105,7 +106,7 @@ does every push.
   missing, ask the owner for the names first. Material from outside the repository also gets a privacy read by a fresh
   agent. A message that fixes a leak says what kind of detail it removed, never how to work it out.
 - Before "done": every criterion of the story has evidence (a test, or a command and its output), coverage did not drop
-  (on 2026-12-28, Python 98.33 % and TypeScript 99.59 % of lines; the gate fails only under 80 %), a fresh reviewer who
+  (on 2026-12-28, Python 98.42 % and TypeScript 99.59 % of lines; the gate fails only under 80 %), a fresh reviewer who
   did not write the change has checked it, and every "passes" was run again after the last change.
 - End a session with everything committed and pushed. Tell the owner what is done, and each decision, call and open
   question: they go into the owner's notes, not into this repository. A call leaves the owner's decisions and the
@@ -119,8 +120,8 @@ does every push.
   trailer: R-021), keys, hashes derived from home paths, details of the owner's own Hermes set-up (messaging platforms,
   number of profiles, ports, sign-ins, subscriptions) or machine (the OS and its version, hardware, also as ratios, the
   tools and their versions). Of a machine, say only what a fact allows or blocks, that it runs Linux, the Python
-  version, the installed shells and why a test skips (D-013); the raw facts stay in `.local/`. Do not name the owner's
-  other projects or publish the research on similar projects.
+  version, the installed shells and why a test skips (D-013, R-045); the raw facts stay in `.local/`. Do not name the
+  owner's other projects or publish the research on similar projects.
 - Touch a live Hermes: open its `.env`, `auth.json`, `config.yaml`, `state.db`, sessions, memories, logs or token
   files, or read its dashboard's session token; let tests write to its home, or lab and trial runs write there beyond
   the results the plugin keeps in its own data folder (the Version lab's install and remove scripts write git metadata
