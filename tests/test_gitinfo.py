@@ -5,11 +5,19 @@ from pathlib import Path
 
 import pytest
 
+from throwaway import git_user
 from version_usage.gitinfo import describe_many, head_commit, read_reflog
 from version_usage.timeline import parse_reflog
 
 # It starts programs: the commit hook leaves it to the push gate (D-040).
 pytestmark = pytest.mark.slow
+
+
+@pytest.fixture(autouse=True)
+def no_git_settings_of_the_real_user(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """For the whole test, because the code under test starts git with this environment, too."""
+    for name, value in git_user(tmp_path).items():
+        monkeypatch.setenv(name, value)
 
 
 def git(repo: Path, *args: str) -> str:
@@ -24,8 +32,6 @@ def checkout(tmp_path: Path) -> Path:
     repo = tmp_path / "hermes-agent"
     repo.mkdir()
     git(repo, "init", "-q", "-b", "main")
-    git(repo, "config", "user.email", "test@example.invalid")
-    git(repo, "config", "user.name", "Test")
     (repo / "a.txt").write_text("one\n")
     git(repo, "add", "a.txt")
     git(repo, "commit", "-q", "-m", "first")

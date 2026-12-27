@@ -6,15 +6,21 @@ from pathlib import Path
 
 import pytest
 
+from throwaway import REPO, git_user
+
 # It starts programs: the commit hook leaves it to the push gate (D-040).
 pytestmark = pytest.mark.slow
 
-SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "lab-remove.sh"
-GIT_IDENTITY = ("-c", "user.name=lab test", "-c", "user.email=lab-test@example.invalid")
+SCRIPT = REPO / "scripts" / "lab-remove.sh"
+
+
+def environment(live: Path) -> dict[str, str]:
+    """A throwaway home: the script deletes a folder, by default one in the home it is given."""
+    return {"PATH": os.environ["PATH"], **git_user(live)}
 
 
 def run_remove(lab: Path, live: Path, *args: str) -> subprocess.CompletedProcess[str]:
-    env = {**os.environ, "HERMES_LAB": str(lab), "HERMES_LIVE_CHECKOUT": str(live)}
+    env = {**environment(live), "HERMES_LAB": str(lab), "HERMES_LIVE_CHECKOUT": str(live)}
     return subprocess.run(
         ["bash", str(SCRIPT), *args], env=env, capture_output=True, text=True, check=False
     )
@@ -22,7 +28,11 @@ def run_remove(lab: Path, live: Path, *args: str) -> subprocess.CompletedProcess
 
 def git(repo: Path, *args: str) -> str:
     done = subprocess.run(
-        ["git", *GIT_IDENTITY, "-C", str(repo), *args], capture_output=True, text=True, check=True
+        ["git", "-C", str(repo), *args],
+        env=environment(repo),
+        capture_output=True,
+        text=True,
+        check=True,
     )
     return done.stdout
 
