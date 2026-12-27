@@ -60,6 +60,12 @@ describe("parseSummary", () => {
     expect(parsed.versions[1]?.since).toBe(1795700000);
   });
 
+  it.each(["up", "down", "flat", null])("accepts a row whose changes are flagged %s", (flag) => {
+    const flags = { tokens_per_session: flag, tokens_per_call: flag, cost_per_session: flag };
+
+    expect(summaryOf(payload([row("v1", 2, { flags })])).versions[0]?.flags).toEqual(flags);
+  });
+
   it("rejects a response without a version list", () => {
     expect(parseSummary({ ...payload([]), versions: "nope" })).toEqual({
       ok: false,

@@ -167,6 +167,37 @@ it.each([
   expect(html).toMatchSnapshot();
 });
 
+const PICKERS: readonly string[] = ["Version", "Compare with", "Model", "Sessions"];
+
+/** What a change of each picker runs, in the order of PICKERS: server rendering calls no handler. */
+function pickersOf(element: Readonly<React.ReactElement>): readonly ((value: string) => void)[] {
+  const create = vi.spyOn(React, "createElement");
+  renderToStaticMarkup(element);
+  const selects = create.mock.calls.filter(([type]) => (type as unknown) === "select");
+  return selects.map(([, props]) => (value) => {
+    const change = { target: { value } } as unknown as React.ChangeEvent<HTMLSelectElement>;
+    (props as React.ComponentProps<"select">).onChange?.(change);
+  });
+}
+
+it.each([
+  ["Version", "v0.23.4", { version: "v0.23.4", compareWith: "v0.23.9" }],
+  ["Version", "v0.23.9", { version: "v0.23.9", compareWith: null }], // never compared with itself
+  ["Compare with", "v0.23.4", { version: "v0.24.0", compareWith: "v0.23.4" }],
+  ["Compare with", "", { version: "v0.24.0", compareWith: null }],
+  ["Model", "openrouter/some-model", "openrouter/some-model"],
+  ["Sessions", "automated", "automated"],
+])('the picker "%s" passes on the pick "%s"', (label, value, pick) => {
+  const picked = vi.fn();
+  const picks = { version: "v0.24.0", compareWith: "v0.23.9" };
+  const handlers = { onSelect: picked, onModel: picked, onSource: picked };
+
+  const pickers = pickersOf(<Controls summary={SUMMARY} selection={picks} model="" source="all" {...handlers} />);
+  pickers[PICKERS.indexOf(label)]?.(value);
+
+  expect(picked.mock.calls).toEqual([[pick]]);
+});
+
 it.each([
   ["no comparison", ROWS[0], null],
   ["a comparison with enough sessions", ROWS[0], ROWS[2]],
@@ -193,6 +224,19 @@ it("the version panel starts with no filters, loading, and nothing picked", () =
   const Panel = makeVersionPanel(SDK);
 
   expect(initialStates(<Panel />)).toEqual(["", "all", { status: "loading", previous: null }, null]);
+});
+
+it("the version panel loads the summary of its filters, and again when one of them changes", () => {
+  const effect = vi.spyOn(React, "useEffect");
+  const fetchJSON = vi.fn(SDK.fetchJSON);
+  const Panel = makeVersionPanel({ ...SDK, fetchJSON });
+
+  renderWith(["some/model", "automated", { status: "loading", previous: null }, null], <Panel />);
+  const [load, changes] = effect.mock.calls[0] ?? [];
+  load?.();
+
+  expect(fetchJSON).toHaveBeenCalledWith("/api/plugins/version-usage/summary?model=some%2Fmodel&source=automated");
+  expect(changes).toEqual(expect.arrayContaining(["some/model", "automated"]));
 });
 
 it("the lab section starts with no data, no message, and no run starting", () => {

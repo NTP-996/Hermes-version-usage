@@ -60,6 +60,10 @@ describe("parseLab", () => {
     expect(lab.prompts.map((p) => p.id)).toEqual(["plain", "read", "search"]);
   });
 
+  it.each(["running", "finished", "failed"])("accepts a job that is %s", (state) => {
+    expect(labOf(payload({ "v0.23.4": job("v0.23.4", state) })).versions[0]?.job?.state).toBe(state);
+  });
+
   it("rejects a job in a state the panel does not know", () => {
     expect(parseLab(payload({ "v0.23.4": job("v0.23.4", "exploded") }))).toEqual({
       ok: false,
