@@ -50,3 +50,8 @@ export function formatSince(unixSeconds: number | null): string {
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`;
 }
+
+/** The text to show for a failed request: an error's own message, or what String() makes of anything else. */
+export function errorText(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}

@@ -2,6 +2,7 @@
 
 import React from "react";
 
+import { errorText } from "./format";
 import type { HermesPluginSdk } from "./sdk";
 import { hasOneRecordedVersion, parseSummary, reconcileSelection } from "./summary";
 import type { Selection, Summary } from "./summary";
@@ -49,8 +50,7 @@ export function startSummaryLoad(
       if (shown.status === "ready") setSelection((prev) => reconcileSelection(prev, shown.summary));
     })
     .catch((error: unknown) => {
-      if (!effect.signal.aborted)
-        setLoad({ status: "error", message: error instanceof Error ? error.message : String(error) });
+      if (!effect.signal.aborted) setLoad({ status: "error", message: errorText(error) });
     });
   return () => {
     effect.abort();

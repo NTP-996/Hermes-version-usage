@@ -2,7 +2,7 @@
 
 import React from "react";
 
-import { formatPct, formatTokens, trend } from "./format";
+import { errorText, formatPct, formatTokens, trend } from "./format";
 import { jobLabel, parseLab, runningVersion } from "./lab";
 import type { LabPromptStats, LabState } from "./lab";
 import type { HermesPluginSdk } from "./sdk";
@@ -15,10 +15,6 @@ const PROMPT_LABELS: Record<string, string> = {
   read: "Read a file",
   search: "Search a folder",
 };
-
-function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
 
 function Cell({ stats }: { readonly stats: LabPromptStats | undefined }): React.ReactElement {
   if (!stats || stats.runs === 0) return <span className="vu-none">–</span>;
