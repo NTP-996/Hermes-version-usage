@@ -108,7 +108,13 @@ def _results_dir(version: str) -> Path:
 
 def _job(version: str) -> lab.JobStatus | None:
     """The version's job record; a "running" job whose process is gone reads as failed."""
-    job = lab.job_from_json(store.read_json(_results_dir(version) / "job.json"))
+    try:
+        record = store.read_json(_results_dir(version) / "job.json")
+    except OSError:
+        # Hermes gives no data folder, for example when its profile was renamed or deleted (Hermes
+        # v0.23.6, plugin_storage.py:31-32).
+        return None
+    job = lab.job_from_json(record)
     if job is not None and lab.is_stale(job, _pid_alive):
         reason = "the test run stopped unexpectedly (process gone)"
         return replace(job, state="failed", error=reason, pid=None)

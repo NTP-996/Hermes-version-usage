@@ -302,6 +302,25 @@ def test_a_job_record_that_cannot_be_read_is_no_job(lab: Path, api: ModuleType) 
     assert versions_of(body)["v0.23.4"]["job"] is None
 
 
+def test_without_a_data_folder_the_lab_shows_its_versions_without_jobs_or_runs(
+    lab: Path, monkeypatch: pytest.MonkeyPatch, api: ModuleType
+) -> None:
+    def no_folder(name: str) -> Path:
+        raise FileNotFoundError(f"no profile for {name}")
+
+    save_runs(lab, "v0.23.4", {"s1": (3000, 100, 1)})
+    save_job(lab, job("v0.23.4", "finished", None))
+    monkeypatch.setattr(sys.modules["plugins.plugin_storage"], "plugin_data_dir", no_folder)
+
+    status, body = request(api, "GET", "/lab")
+
+    assert status == 200
+    assert versions_of(body) == {
+        version: {"version": version, "installed": installed, "job": None, "runs": 0}
+        for version, installed in (("v0.23.4", True), ("v0.23.5", False), ("v0.23.6", True))
+    }
+
+
 class Child:
     """A started runner, which runs as long as it has no exit code."""
 
