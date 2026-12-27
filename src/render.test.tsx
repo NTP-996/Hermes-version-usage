@@ -139,11 +139,21 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-/** Render `element` with its component's `useState` calls answered, in order, by `states`. */
-function renderWith(states: readonly unknown[], element: Readonly<React.ReactElement>): string {
+/**
+ * Render `element` with its component's `useState` calls answered, in order, by `states`; `change` hears each state
+ * that a handler sets, by its place in that order.
+ */
+function renderWith(
+  states: readonly unknown[],
+  element: Readonly<React.ReactElement>,
+  change: (state: number, value: unknown) => void = ignore,
+): string {
   const spy = vi.spyOn(React, "useState");
-  states.forEach((state) => {
-    spy.mockImplementationOnce((() => [state, ignore]) as unknown as typeof React.useState);
+  states.forEach((state, i) => {
+    const set = (value: unknown) => {
+      change(i, value);
+    };
+    spy.mockImplementationOnce((() => [state, set]) as unknown as typeof React.useState);
   });
   return renderToStaticMarkup(element);
 }
@@ -167,37 +177,6 @@ it.each([
   expect(html).toMatchSnapshot();
 });
 
-const PICKERS: readonly string[] = ["Version", "Compare with", "Model", "Sessions"];
-
-/** What a change of each picker runs, in the order of PICKERS: server rendering calls no handler. */
-function pickersOf(element: Readonly<React.ReactElement>): readonly ((value: string) => void)[] {
-  const create = vi.spyOn(React, "createElement");
-  renderToStaticMarkup(element);
-  const selects = create.mock.calls.filter(([type]) => (type as unknown) === "select");
-  return selects.map(([, props]) => (value) => {
-    const change = { target: { value } } as unknown as React.ChangeEvent<HTMLSelectElement>;
-    (props as React.ComponentProps<"select">).onChange?.(change);
-  });
-}
-
-it.each([
-  ["Version", "v0.23.4", { version: "v0.23.4", compareWith: "v0.23.9" }],
-  ["Version", "v0.23.9", { version: "v0.23.9", compareWith: null }], // never compared with itself
-  ["Compare with", "v0.23.4", { version: "v0.24.0", compareWith: "v0.23.4" }],
-  ["Compare with", "", { version: "v0.24.0", compareWith: null }],
-  ["Model", "openrouter/some-model", "openrouter/some-model"],
-  ["Sessions", "automated", "automated"],
-])('the picker "%s" passes on the pick "%s"', (label, value, pick) => {
-  const picked = vi.fn();
-  const picks = { version: "v0.24.0", compareWith: "v0.23.9" };
-  const handlers = { onSelect: picked, onModel: picked, onSource: picked };
-
-  const pickers = pickersOf(<Controls summary={SUMMARY} selection={picks} model="" source="all" {...handlers} />);
-  pickers[PICKERS.indexOf(label)]?.(value);
-
-  expect(picked.mock.calls).toEqual([[pick]]);
-});
-
 it.each([
   ["no comparison", ROWS[0], null],
   ["a comparison with enough sessions", ROWS[0], ROWS[2]],
@@ -219,6 +198,15 @@ it("the hint on few sessions names the minimum that the server gives", () => {
 
   expect(renderToStaticMarkup(<VersionTable summary={summary} selected="v0.24.0" />)).toContain(hint);
   expect(renderToStaticMarkup(<Tiles summary={summary} row={row("v2", 3)} compare={row("v1", 4)} />)).toContain(hint);
+});
+
+it.each([
+  [4, true],
+  [5, false], // the server's minimum is enough
+])("a comparison with a version of %i sessions is a hint only: %s", (sessions, few) => {
+  const html = renderToStaticMarkup(<Tiles summary={SUMMARY} row={row("v2", 12)} compare={row("v1", sessions)} />);
+
+  expect(html.includes("few sessions, treat as a hint")).toBe(few);
 });
 
 /** What a component passes to its `useState` calls, in order: its own initial states. */
@@ -247,10 +235,48 @@ it("the version panel loads the summary of its filters, and again when one of th
   expect(changes).toEqual(expect.arrayContaining(["some/model", "automated"]));
 });
 
+const PLACE = { model: 0, source: 1, selection: 3 }; // of the version panel's states; 2 is its data
+
+it.each([
+  ["Version", "v0.23.4", [PLACE.selection, { version: "v0.23.4", compareWith: "v0.23.9" }]],
+  ["Version", "v0.23.9", [PLACE.selection, { version: "v0.23.9", compareWith: null }]], // never compared with itself
+  ["Compare with", "v0.23.4", [PLACE.selection, { version: "v0.24.0", compareWith: "v0.23.4" }]],
+  ["Compare with", "", [PLACE.selection, { version: "v0.24.0", compareWith: null }]],
+  ["Model", "openrouter/some-model", [PLACE.model, "openrouter/some-model"]],
+  ["Sessions", "automated", [PLACE.source, "automated"]],
+])('the picker "%s" set to "%s" changes its own state, and nothing else', (label, value, change) => {
+  const picks = { version: "v0.24.0", compareWith: "v0.23.9" };
+  const changed = vi.fn();
+  const create = vi.spyOn(React, "createElement");
+  const Panel = makeVersionPanel(SDK);
+  renderWith(["", "all", { status: "ready", summary: SUMMARY }, picks], <Panel />, changed);
+
+  const field = create.mock.calls.find(([type, , text]) => (type as unknown) === "label" && text === label);
+  const select = field?.[3] as React.ReactElement<React.ComponentProps<"select">>;
+  select.props.onChange?.({ target: { value } } as unknown as React.ChangeEvent<HTMLSelectElement>);
+
+  expect(changed.mock.calls).toEqual([change]);
+});
+
 it("the lab section starts with no data, no message, and no run starting", () => {
   const Lab = makeLabSection(SDK);
 
   expect(initialStates(<Lab />)).toEqual([null, null, false]);
+});
+
+it("a button of the lab section starts the tests of its version", () => {
+  const changed = vi.fn();
+  const fetchJSON = vi.fn(SDK.fetchJSON);
+  const create = vi.spyOn(React, "createElement");
+  const Lab = makeLabSection({ ...SDK, fetchJSON });
+  renderWith([LAB, null, false], <Lab />, changed);
+
+  const buttons = create.mock.calls.filter(([type]) => (type as unknown) === "button");
+  const third = buttons[2]?.[1] as React.ComponentProps<"button">;
+  third.onClick?.({} as React.MouseEvent<HTMLButtonElement>);
+
+  expect(fetchJSON.mock.calls).toEqual([["/api/plugins/version-usage/lab/run?version=v0.23.6", { method: "POST" }]]);
+  expect(changed.mock.calls).toEqual([[2, true]]); // the third state: a run is starting
 });
 
 const PANEL_STATES: readonly (readonly [string, readonly unknown[]])[] = [
