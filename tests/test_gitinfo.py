@@ -46,6 +46,7 @@ def test_reflog_of_a_checkout_parses_into_its_head_moves(checkout: Path) -> None
 
     assert [m.subject.split(":")[0] for m in moves] == ["commit", "commit (initial)"]
     assert moves[0].sha == git(checkout, "rev-parse", "HEAD")
+    assert moves[0].at == float(git(checkout, "show", "--no-patch", "--format=%ct", "HEAD"))
 
 
 def test_versions_are_named_like_git_describe(checkout: Path) -> None:

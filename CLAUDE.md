@@ -105,7 +105,7 @@ does every push.
   missing, ask the owner for the names first. Material from outside the repository also gets a privacy read by a fresh
   agent. A message that fixes a leak says what kind of detail it removed, never how to work it out.
 - Before "done": every criterion of the story has evidence (a test, or a command and its output), coverage did not drop
-  (on 2026-12-28, Python 98.09 % and TypeScript 98.78 % of lines; the gate fails only under 80 %), a fresh reviewer who
+  (on 2026-12-28, Python 98.33 % and TypeScript 98.78 % of lines; the gate fails only under 80 %), a fresh reviewer who
   did not write the change has checked it, and every "passes" was run again after the last change.
 - End a session with everything committed and pushed. Tell the owner what is done, and each decision, call and open
   question: they go into the owner's notes, not into this repository. A call leaves the owner's decisions and the

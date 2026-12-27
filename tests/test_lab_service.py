@@ -8,6 +8,7 @@ import sqlite3
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from types import ModuleType
 from typing import IO
@@ -237,22 +238,38 @@ def test_a_version_folder_without_its_launcher_is_not_installed(lab: Path, api: 
     assert versions_of(body)["v0.23.6"]["installed"] is False
 
 
+@pytest.mark.parametrize("variable", ["not set", "empty"])
+def test_without_its_variable_the_lab_is_in_the_home_folder(
+    lab: Path, monkeypatch: pytest.MonkeyPatch, api: ModuleType, variable: str
+) -> None:
+    lab.rename(lab.with_name(".hermes-lab"))
+    monkeypatch.setenv("HOME", str(lab.parent))
+    monkeypatch.setenv("HERMES_LAB", "")
+    if variable == "not set":
+        monkeypatch.delenv("HERMES_LAB")
+
+    _, body = request(api, "GET", "/lab")
+
+    assert [row["installed"] for row in versions_of(body).values()] == [True, False, True]
+
+
 def test_the_lab_databases_are_opened_read_only(
     lab: Path, monkeypatch: pytest.MonkeyPatch, api: ModuleType
 ) -> None:
     save_runs(lab, "v0.23.4", {"s1": (3000, 100, 1)})
-    opened: list[str] = []
+    opened: list[tuple[str, float]] = []
     connect = sqlite3.connect
 
     def spy(database: str, *, uri: bool, timeout: float) -> sqlite3.Connection:
-        opened.append(database)
+        opened.append((database, timeout))
         return connect(database, uri=uri, timeout=timeout)
 
     monkeypatch.setattr(sqlite3, "connect", spy)
 
     request(api, "GET", "/lab")
 
-    assert opened == [f"file:{lab / 'v0.23.4' / 'home' / 'state.db'}?mode=ro"]
+    # A test run may be writing to the database: the read waits for it, up to five seconds.
+    assert opened == [(f"file:{lab / 'v0.23.4' / 'home' / 'state.db'}?mode=ro", 5)]
 
 
 def test_the_lab_databases_are_closed_after_reading(
@@ -286,16 +303,17 @@ def test_a_job_record_that_cannot_be_read_is_no_job(lab: Path, api: ModuleType) 
 
 
 class Child:
-    """A started runner that is still running."""
+    """A started runner, which runs as long as it has no exit code."""
 
-    pid = os.getpid()  # alive, so that the job stays "running"
+    pid = 1  # the first process of the system: always alive, and not the test's own
 
-    def __init__(self) -> None:
+    def __init__(self, exit_code: int | None = None) -> None:
+        self.exit_code = exit_code
         self.polls = 0
 
     def poll(self) -> int | None:
         self.polls += 1
-        return None
+        return self.exit_code
 
 
 def test_a_started_run_is_recorded_and_a_second_one_is_refused(
@@ -326,6 +344,79 @@ def test_a_started_run_is_recorded_and_a_second_one_is_refused(
     [given] = options_given
     assert (given["stdin"], given["stderr"]) == (subprocess.DEVNULL, subprocess.STDOUT)
     assert given["start_new_session"] is True  # it outlives the dashboard
+
+
+@pytest.mark.parametrize(
+    ("state", "status"), [("running", 409), ("finished", 200), ("failed", 200)]
+)
+def test_a_run_waits_only_for_one_that_is_still_going_on(
+    lab: Path, monkeypatch: pytest.MonkeyPatch, api: ModuleType, state: str, status: int
+) -> None:
+    save_job(lab, job("v0.23.6", state, Child.pid))
+    monkeypatch.setattr(subprocess, "Popen", lambda *_, **__: Child())
+
+    assert request(api, "POST", "/lab/run?version=v0.23.4")[0] == status
+
+
+def test_of_requests_that_come_at_once_only_one_starts_a_run(
+    lab: Path, monkeypatch: pytest.MonkeyPatch, api: ModuleType
+) -> None:
+    def popen(*_: object, **__: object) -> Child:
+        time.sleep(0.05)  # so that the other requests come while this one starts its run
+        return Child()
+
+    monkeypatch.setattr(subprocess, "Popen", popen)
+
+    with ThreadPoolExecutor(4) as pool:
+        answers = pool.map(lambda _: request(api, "POST", "/lab/run?version=v0.23.4"), range(4))
+
+    assert sorted(status for status, _ in answers) == [200, 409, 409, 409]
+
+
+def test_a_runner_that_was_killed_does_not_refuse_the_next_run(
+    lab: Path, monkeypatch: pytest.MonkeyPatch, api: ModuleType
+) -> None:
+    killed = Child(exit_code=-9)
+
+    def kill(pid: int, signal: int) -> None:
+        if killed.polls:  # until its parent asks for its exit code, it is a zombie with an id
+            raise ProcessLookupError
+
+    monkeypatch.setattr(os, "kill", kill)
+    monkeypatch.setattr(subprocess, "Popen", lambda *_, **__: killed)
+
+    answers = [request(api, "POST", "/lab/run?version=v0.23.4")[0] for _ in range(2)]
+
+    assert answers == [200, 200]
+
+
+def test_a_run_that_started_is_recorded_without_asking_hermes_again(
+    lab: Path, monkeypatch: pytest.MonkeyPatch, api: ModuleType
+) -> None:
+    def popen(cmd: list[str], **_: object) -> Child:
+        monkeypatch.delattr(sys.modules["plugins.plugin_storage"], "plugin_data_dir")
+        return Child()
+
+    monkeypatch.setattr(subprocess, "Popen", popen)
+
+    status, _ = request(api, "POST", "/lab/run?version=v0.23.4")
+
+    assert status == 200
+    assert (results(lab, "v0.23.4") / "job.json").exists()
+
+
+def test_a_run_that_cannot_start_fails_and_leaves_no_job(
+    lab: Path, monkeypatch: pytest.MonkeyPatch, api: ModuleType
+) -> None:
+    def popen(*_: object, **__: object) -> Child:
+        raise OSError("no more processes")
+
+    monkeypatch.setattr(subprocess, "Popen", popen)
+
+    with pytest.raises(OSError, match="no more processes"):
+        request(api, "POST", "/lab/run?version=v0.23.4")
+
+    assert not (results(lab, "v0.23.4") / "job.json").exists()
 
 
 def test_the_runner_process_gets_no_secret_of_the_dashboard(
@@ -368,17 +459,19 @@ def test_the_runners_output_is_added_to_the_versions_log(
     assert log.read_text(encoding="utf-8") == "an earlier run\nthis run\n"
 
 
-def test_a_started_runner_is_asked_later_whether_it_ended(
-    lab: Path, monkeypatch: pytest.MonkeyPatch, api: ModuleType
+@pytest.mark.parametrize(("exit_code", "polls"), [(None, 2), (0, 1)])
+def test_a_started_runner_is_asked_at_each_request_until_it_has_ended(
+    lab: Path, monkeypatch: pytest.MonkeyPatch, api: ModuleType, exit_code: int | None, polls: int
 ) -> None:
     # A child that ends stays a zombie until its parent asks for its exit code.
-    child = Child()
+    child = Child(exit_code)
     monkeypatch.setattr(subprocess, "Popen", lambda *_, **__: child)
     request(api, "POST", "/lab/run?version=v0.23.4")
 
     request(api, "GET", "/lab")
+    request(api, "GET", "/lab")
 
-    assert child.polls == 1
+    assert child.polls == polls
 
 
 @pytest.mark.parametrize("version", ["v0.23.5", "v9.9.9", "../lab/v0.23.4"])

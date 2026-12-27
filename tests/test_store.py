@@ -3,6 +3,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from version_usage.store import load_entries, read_json, save_entries, write_json
 from version_usage.timeline import VersionEntry
 
@@ -47,6 +49,17 @@ def test_read_json_gives_the_saved_value_and_nothing_for_a_missing_or_corrupt_fi
     assert read_json(saved) == {"state": "running"}
     assert read_json(corrupt) is None
     assert read_json(tmp_path / "absent.json") is None
+
+
+def test_a_value_that_is_no_json_leaves_the_saved_file_as_it_was(tmp_path: Path) -> None:
+    path = tmp_path / "job.json"
+    write_json(path, {"done": 1})
+
+    with pytest.raises(TypeError):
+        write_json(path, {"done": object()})
+
+    assert read_json(path) == {"done": 1}
+    assert [p.name for p in tmp_path.iterdir()] == ["job.json"]
 
 
 def test_write_json_replaces_the_file_atomically(tmp_path: Path) -> None:

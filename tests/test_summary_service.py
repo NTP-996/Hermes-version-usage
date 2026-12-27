@@ -50,6 +50,7 @@ class Hermes:
     root: Path
     data: Path
     commit: str | None = "aaa1111111"
+    derived_version: str | None = "0.24.0"
     git_works: bool = True
     rows: list[Row] = field(default_factory=list)
     git_asked: list[str] = field(default_factory=list)
@@ -88,12 +89,16 @@ def stand_in(monkeypatch: pytest.MonkeyPatch, name: str, **members: object) -> N
 @pytest.fixture
 def hermes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Hermes:
     fake = Hermes(root=tmp_path / "hermes-agent", data=tmp_path / "plugin-data")
-    version = SimpleNamespace(derived_version="0.24.0", base_version="0.24")
-    stand_in(monkeypatch, "hermes_cli", __file__=str(fake.root / "hermes_cli" / "__init__.py"))
+    imported = tmp_path / "site-packages" / "hermes_cli"  # a link that leads to the checkout
+    imported.parent.mkdir()
+    imported.symlink_to(fake.root / "hermes_cli")
+    stand_in(monkeypatch, "hermes_cli", __file__=str(imported / "__init__.py"))
     stand_in(
         monkeypatch,
         "hermes_cli.version_info",
-        get_version_info=lambda: SimpleNamespace(commit=fake.commit, **vars(version)),
+        get_version_info=lambda: SimpleNamespace(
+            commit=fake.commit, derived_version=fake.derived_version, base_version="0.24"
+        ),
     )
     stand_in(monkeypatch, "plugins")
     stand_in(monkeypatch, "plugins.plugin_storage", plugin_data_dir=lambda name: fake.data / name)
@@ -281,6 +286,18 @@ def test_the_summary_counts_only_the_sessions_asked_for(
     assert body["models"] == ["m", "big"]
 
 
+def test_a_session_without_a_start_time_belongs_to_the_earlier_install(
+    hermes: Hermes, api: ModuleType
+) -> None:
+    hermes.rows = [Row(None)]
+
+    _, body = request(api, "GET", "/summary")
+
+    assert isinstance(body, dict)
+    figures = [(row["version"], row["sessions"]) for row in body["versions"]]
+    assert figures == [("v0.24.0", 0), ("earlier install", 1)]
+
+
 def test_an_unknown_source_is_refused_before_hermes_is_asked(
     hermes: Hermes, api: ModuleType
 ) -> None:
@@ -308,6 +325,31 @@ def test_the_timeline_is_saved_when_it_changed_and_only_then(
 
     assert json.loads(saved.read_text(encoding="utf-8")) == TIMELINE
     assert saved.stat().st_ino == first  # a save replaces the file
+
+
+def test_the_timeline_goes_to_the_data_folder_of_each_requests_profile(
+    hermes: Hermes, api: ModuleType, tmp_path: Path
+) -> None:
+    request(api, "GET", "/summary")
+    hermes.data = tmp_path / "another-profile"
+
+    request(api, "GET", "/summary")
+
+    assert (hermes.data / PLUGIN_NAME / "timeline.json").exists()
+
+
+def test_when_the_sessions_cannot_be_read_the_request_fails_and_the_timeline_is_saved(
+    hermes: Hermes, api: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def refuse(profile_dir: Path) -> None:
+        raise PermissionError("no access to the sessions")
+
+    monkeypatch.setattr(sys.modules["persistence_assembly"], "open_persistence_reader", refuse)
+
+    with pytest.raises(PermissionError, match="no access to the sessions"):
+        request(api, "GET", "/summary")
+
+    assert (hermes.data / PLUGIN_NAME / "timeline.json").exists()
 
 
 def test_a_version_seen_for_the_first_time_starts_now(hermes: Hermes, api: ModuleType) -> None:
@@ -348,14 +390,28 @@ def test_the_checked_out_commit_names_the_version_when_hermes_states_none(
     assert body["current_version"] == "v0.24.0"
 
 
-def test_without_git_the_panel_uses_the_version_that_hermes_states(
-    hermes: Hermes, api: ModuleType
+def test_a_hermes_that_states_no_name_is_named_by_git(
+    hermes: Hermes, api: ModuleType, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    hermes.git_works, hermes.commit = False, None
+    states = SimpleNamespace(commit=hermes.commit)  # no derived_version, no base_version
+    monkeypatch.setattr(sys.modules["hermes_cli.version_info"], "get_version_info", lambda: states)
 
     status, body = request(api, "GET", "/summary")
 
     assert status == 200
     assert isinstance(body, dict)
-    assert body["current_version"] == "0.24.0"
-    assert body["timeline"] == [{"label": "0.24.0", "commit": "", "since": NOW}]
+    assert body["current_version"] == "v0.24.0"
+
+
+@pytest.mark.parametrize(("derived", "shown"), [("0.24.0", "0.24.0"), (None, "0.24")])
+def test_without_git_the_panel_uses_the_version_that_hermes_states(
+    hermes: Hermes, api: ModuleType, derived: str | None, shown: str
+) -> None:
+    hermes.git_works, hermes.commit, hermes.derived_version = False, None, derived
+
+    status, body = request(api, "GET", "/summary")
+
+    assert status == 200
+    assert isinstance(body, dict)
+    assert body["current_version"] == shown
+    assert body["timeline"] == [{"label": shown, "commit": "", "since": NOW}]
